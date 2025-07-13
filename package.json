@@ -1,0 +1,33 @@
+{
+  "name": "craftjs-mjml-email-editor",
+  "type": "module",
+  "scripts": {
+    "dev": "vite"
+  },
+  "private": true,
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.11",
+    "@types/bun": "latest",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^4.6.0",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^4.1.11",
+    "vite": "^7.0.2"
+  },
+  "peerDependencies": {
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "@consta/charts": "^1.0.0",
+    "@consta/icons": "^1.1.1",
+    "@consta/uikit": "^5.24.0",
+    "@craftjs/core": "^0.2.12",
+    "@craftjs/layers": "^0.2.7",
+    "mjml": "^4.15.3",
+    "mjml-react": "^2.0.8",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  }
+}
