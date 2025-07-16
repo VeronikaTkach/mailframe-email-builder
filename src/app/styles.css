@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+:root {
+  --primary:   #33363C;
+  --secondary: #687182;
+  --stroke:    #B8CAD5;
+  --accent:    #0078D2;
+  --default:   #A6B1B8;
+  --background:#F2F4F4;
+}
+
 /* Custom styles for email editor */
 .email-editor {
   @apply h-screen flex flex-col bg-gray-50;
@@ -32,3 +41,19 @@
 .canvas-placeholder {
   @apply bg-white border-2 border-dashed border-gray-300 rounded-lg p-8 text-center text-gray-500 min-h-96;
 } 
+
+/* Custom styles for Sidebar */
+
+.Text.ListItem.TabsTab_checked:not(.Text.ListItem.TabsTab_disabled) {
+  color: var(--color-typo-link) !important;
+  font-weight: 500 !important;
+}
+
+.MixFocus {
+    --mix-focus-color-one: transparent;
+    --mix-focus-color-two: transparent;
+}
+
+.TabsFitModeDropdownWrapper {
+    justify-content: center;
+}
