@@ -127,10 +127,6 @@ export const CanvasSettingsPanel: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <Text size="l" weight="bold" className="mb-2">
-        Дизайн
-      </Text>
-
       {/* Цвет фона */}
       <div>
         <Text size="xs" view="secondary" className="mb-1 block">Цвет фона</Text>
