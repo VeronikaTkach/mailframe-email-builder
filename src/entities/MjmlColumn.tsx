@@ -49,7 +49,7 @@ MjmlColumn.craft = {
   props: {
     width: '100%',
   },
-  name: 'Column',
+  name: 'Сетки',
   related: {
     settings: MjmlColumnSettings,
   },

@@ -168,7 +168,7 @@ MjmlButton.craft = {
     width: 'auto',
     align: 'center',
   },
-  name: 'Button',
+  name: 'Кнопка',
   related: {
     settings: MjmlButtonSettings,
   },

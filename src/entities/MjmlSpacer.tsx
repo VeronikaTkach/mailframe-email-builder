@@ -114,5 +114,5 @@ MjmlSpacer.craft = {
   related: {
     settings: MjmlSpacerSettings,
   },
-  displayName: 'MjmlSpacer',
+  name: 'Отступ',
 } 

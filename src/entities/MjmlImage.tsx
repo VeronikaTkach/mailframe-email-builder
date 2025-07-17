@@ -107,5 +107,5 @@ MjmlImage.craft = {
   related: {
     settings: MjmlImageSettings
   },
-  displayName: "MjmlImage"
+  name: "Картинка"
 }; 

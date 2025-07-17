@@ -370,7 +370,7 @@ MjmlText.craft = {
     marginBottom: "0px",
     marginLeft: "0px",
   },
-  name: "Text",
+  name: "Текст",
   related: {
     settings: TextSettings
   },

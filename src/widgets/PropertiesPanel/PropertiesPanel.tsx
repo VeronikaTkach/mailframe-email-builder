@@ -1,3 +1,4 @@
+// src/widgets/PropertiesPanel.tsx
 import { IconBackward } from '@consta/icons/IconBackward'
 import { IconForward } from '@consta/icons/IconForward'
 import { IconTrash } from '@consta/icons/IconTrash'
@@ -7,20 +8,33 @@ import { useEditor } from "@craftjs/core"
 import React from 'react'
 import { CanvasSettingsPanel } from './CanvasSettingsPanel'
 
-export const PropertiesPanel: React.FC = () => {
-  const { selected, actions } = useEditor((state, query) => {
-    const [currentNodeId] = state.events.selected;
-    let selected;
+// Универсальная функция для получения имени компонента
+function getNodeDisplayName(node: any) {
+  const type = node.data.type;
+  if (typeof type === 'function' && type.craft?.name) {
+    return type.craft.name;
+  }
+  if (typeof type === 'object' && type?.resolvedName) {
+    return type.resolvedName;
+  }
+  if (typeof type === 'string') {
+    return type;
+  }
+  return 'Компонент';
+}
 
+export const PropertiesPanel: React.FC = () => {
+  const { selected, actions } = useEditor((state) => {
+    const [currentNodeId] = state.events.selected || [];
+    let selected;
     if (currentNodeId && state.nodes[currentNodeId]) {
       const node = state.nodes[currentNodeId];
       selected = {
         id: currentNodeId,
-        name: node.data?.name || 'Component',
+        name: getNodeDisplayName(node),
         settings: node.related?.settings
       };
     }
-
     return { selected };
   });
 

@@ -203,7 +203,7 @@ MjmlSocialBlock.craft = {
   related: {
     settings: MjmlSocialBlockSettings,
   },
-  displayName: 'Блок соцсетей',
+  name: 'Соцсети',
   rules: {
     canMoveIn: (nodes) =>
       nodes.every((node) => node.data.type === MjmlSocialElement),
