@@ -2,6 +2,9 @@ import { useNode } from "@craftjs/core"
 
 export const Container = ({ children, style, ...props }: any) => {
   const { connectors: { connect, drag } } = useNode();
+
+  console.log('[CONTAINER] style', style);
+
   return (
     <div
       {...props}
@@ -22,7 +25,6 @@ Container.craft = {
     style: {
       minHeight: '500px',
       background: '#fff',
-      // border: '2px dashed #e2e8f0',
       borderRadius: '8px',
       padding: '20px',
       position: 'relative',

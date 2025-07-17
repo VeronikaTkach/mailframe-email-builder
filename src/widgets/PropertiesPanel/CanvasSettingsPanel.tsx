@@ -1,55 +1,129 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text } from '@consta/uikit/Text';
 import { Switch } from '@consta/uikit/Switch';
 import { Button } from '@consta/uikit/Button';
 import { IconUpload } from '@consta/icons/IconUpload';
-import { IconAdd} from '@consta/icons/IconAdd';
+import { IconAdd } from '@consta/icons/IconAdd';
 import { IconRemove } from '@consta/icons/IconRemove';
+import { useEditor } from '@craftjs/core';
+
+function isValidHex(str: string) {
+  return /^#[0-9a-fA-F]{6}$/.test(str);
+}
 
 export const CanvasSettingsPanel: React.FC = () => {
-  // Локальный стейт для параметров (замени на Redux/useEditor если надо)
-  const [background, setBackground] = useState<string>('#FFFFFF');
-  const [hasBgImage, setHasBgImage] = useState<boolean>(false);
-  const [bgImage, setBgImage] = useState<File | null>(null);
-  const [emailWidth, setEmailWidth] = useState<number>(730);
+  // Получаем actions и prop-ы root-элемента
+  const { rootNode } = useEditor((state) => {
 
-  // Отступы
-  const [padding, setPadding] = useState({
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
+    const entry = Object.entries(state.nodes).find(
+      ([, node]: any) =>
+        node.data?.name === 'Container' &&
+        !node.data?.parent
+    );
+    return { rootNode: entry ? entry[1] : undefined };
   });
 
-  const [underlineLinks, setUnderlineLinks] = useState<boolean>(true);
-  const [linkColor, setLinkColor] = useState<string>('#33363C');
+  // Локальные значения для input[type=text]
+  const [bgInput, setBgInput] = useState('#FFFFFF');
+  const [linkInput, setLinkInput] = useState('#33363C');
 
-  // Обработчик загрузки файла
+  // Получаем текущие style из rootNode
+  const style = rootNode?.data?.props?.style || {};
+
+  const { actions } = useEditor();
+
+  // Извлекаем параметры
+  const background = style.background || '#FFFFFF';
+  const emailWidth = style.width || 730;
+  const padding = {
+    top: style.paddingTop || 0,
+    right: style.paddingRight || 0,
+    bottom: style.paddingBottom || 0,
+    left: style.paddingLeft || 0,
+  };
+  const hasBgImage = style.hasBgImage || false;
+  const bgImage = style.bgImage || null;
+  const underlineLinks = style.underlineLinks ?? true;
+  const linkColor = style.linkColor || '#33363C';
+
+  // Синхронизация с инпутами
+  useEffect(() => setBgInput(background), [background]);
+  useEffect(() => setLinkInput(linkColor), [linkColor]);
+
+  // --- Handlers ---
+
+  // Цвет фона
+  const handleSetBackground = (value: string) => {
+    if (!rootNode?.id) return;
+    actions.setProp(rootNode.id, (props: any) => {
+      props.style = { ...props.style, background: value };
+    });
+  };
+
+  // Ширина письма
+  const handleSetWidth = (value: number) => {
+    if (!rootNode?.id) return;
+    actions.setProp(rootNode.id, (props: any) => {
+      props.style = { ...props.style, width: Math.max(320, Math.min(900, value)) };
+    });
+  };
+
+  // Padding
+  const handleSetPadding = (side: keyof typeof padding, value: number) => {
+    if (!rootNode?.id) return;
+    actions.setProp(rootNode.id, (props: any) => {
+      props.style = {
+        ...props.style,
+        [`padding${side.charAt(0).toUpperCase() + side.slice(1)}`]: Math.max(0, value),
+      };
+    });
+  };
+
+  // BgImage (bool)
+  const handleSetHasBgImage = (checked: boolean) => {
+    if (!rootNode?.id) return;
+    actions.setProp(rootNode.id, (props: any) => {
+      props.style = { ...props.style, hasBgImage: checked };
+      if (!checked) props.style.bgImage = null;
+    });
+  };
+
+  // BgImage (file)
   const handleBgImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      setBgImage(e.target.files[0]);
-      setHasBgImage(true);
-    }
+    if (!rootNode?.id) return;
+    const file = e.target.files?.[0] || null;
+    actions.setProp(rootNode.id, (props: any) => {
+      props.style = { ...props.style, bgImage: file, hasBgImage: !!file };
+    });
   };
 
-  // Управление шириной
-  const handleWidthChange = (delta: number) => {
-    setEmailWidth((w) => Math.max(320, Math.min(900, w + delta)));
-  };
-
-  // Управление отступами
-  const handlePaddingChange = (side: keyof typeof padding, delta: number) => {
-    setPadding((prev) => ({
-      ...prev,
-      [side]: Math.max(0, prev[side] + delta),
-    }));
-  };
-
-  // Сброс фонового изображения
+  // BgImage сброс
   const handleResetBgImage = () => {
-    setBgImage(null);
-    setHasBgImage(false);
+    if (!rootNode?.id) return;
+    actions.setProp(rootNode.id, (props: any) => {
+      props.style = { ...props.style, bgImage: null, hasBgImage: false };
+    });
   };
+
+  // Подчеркивание ссылок
+  const handleSetUnderlineLinks = (checked: boolean) => {
+    if (!rootNode?.id) return;
+    actions.setProp(rootNode.id, (props: any) => {
+      props.style = { ...props.style, underlineLinks: checked };
+    });
+  };
+
+  // Цвет ссылки
+  const handleSetLinkColor = (value: string) => {
+    if (!rootNode?.id) return;
+    actions.setProp(rootNode.id, (props: any) => {
+      props.style = { ...props.style, linkColor: value };
+    });
+  };
+
+  if (!rootNode) {
+    return <div>Canvas не найден</div>;
+  }
 
   return (
     <div className="space-y-5">
@@ -59,21 +133,27 @@ export const CanvasSettingsPanel: React.FC = () => {
 
       {/* Цвет фона */}
       <div>
-        <Text size="xs" view="secondary" className="mb-1 block">
-          Цвет фона
-        </Text>
+        <Text size="xs" view="secondary" className="mb-1 block">Цвет фона</Text>
         <div className="flex items-center space-x-3">
           <input
             type="color"
-            value={background}
-            onChange={(e) => setBackground(e.target.value)}
+            value={isValidHex(bgInput) ? bgInput : "#ffffff"}
+            onChange={(e) => {
+              handleSetBackground(e.target.value);
+              setBgInput(e.target.value);
+            }}
             className="w-7 h-7 border rounded"
           />
           <input
             type="text"
-            value={background}
-            onChange={(e) => setBackground(e.target.value)}
+            value={bgInput}
+            onChange={e => setBgInput(e.target.value)}
+            onBlur={() => {
+              if (isValidHex(bgInput)) handleSetBackground(bgInput);
+              else setBgInput(background);
+            }}
             className="border px-2 py-1 w-24 text-xs rounded"
+            maxLength={7}
           />
         </div>
       </div>
@@ -81,21 +161,17 @@ export const CanvasSettingsPanel: React.FC = () => {
       {/* Фоновое изображение */}
       <div>
         <div className="flex items-center justify-between mb-1">
-          <Text size="xs" view="secondary">
-            Фоновое изображение
-          </Text>
+          <Text size="xs" view="secondary">Фоновое изображение</Text>
           <Switch
             checked={hasBgImage}
-            onChange={({ checked }) => setHasBgImage(checked)}
+            onChange={e => handleSetHasBgImage(e.target.checked)}
             size="xs"
           />
         </div>
         {hasBgImage && (
           <div className="border-2 border-dashed border-blue-200 rounded-lg p-3 mb-2 bg-blue-50 flex flex-col items-center">
             <IconUpload size="l" className="text-blue-400 mb-1" />
-            <div className="text-xs text-center text-gray-600 mb-2">
-              Перетащите сюда файл для загрузки
-            </div>
+            <div className="text-xs text-center text-gray-600 mb-2">Перетащите сюда файл для загрузки</div>
             <div className="text-xs text-gray-400 mb-2">
               Поддерживаемые форматы: PNG, TIFF, JPG. <br />
               Подходят файлы до 1,5 МБ.
@@ -133,22 +209,20 @@ export const CanvasSettingsPanel: React.FC = () => {
 
       {/* Ширина письма */}
       <div>
-        <Text size="xs" view="secondary" className="mb-1 block">
-          Ширина письма
-        </Text>
+        <Text size="xs" view="secondary" className="mb-1 block">Ширина письма</Text>
         <div className="flex items-center space-x-2">
           <Button
             size="xs"
             iconLeft={IconRemove}
             view="clear"
-            onClick={() => handleWidthChange(-10)}
+            onClick={() => handleSetWidth(emailWidth - 10)}
           />
           <input
             type="number"
             value={emailWidth}
             min={320}
             max={900}
-            onChange={(e) => setEmailWidth(Number(e.target.value))}
+            onChange={e => handleSetWidth(Number(e.target.value))}
             className="border px-2 py-1 w-16 text-center rounded text-xs"
           />
           <span className="text-xs">px</span>
@@ -156,149 +230,87 @@ export const CanvasSettingsPanel: React.FC = () => {
             size="xs"
             iconLeft={IconAdd}
             view="clear"
-            onClick={() => handleWidthChange(10)}
+            onClick={() => handleSetWidth(emailWidth + 10)}
           />
         </div>
       </div>
 
       {/* Отступы */}
       <div>
-        <Text size="xs" view="secondary" className="mb-1 block">
-          Отступы
-        </Text>
+        <Text size="xs" view="secondary" className="mb-1 block">Отступы</Text>
         <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-xs">
-          <div className="flex items-center space-x-1">
-            <span className="w-10">Верх</span>
-            <Button
-              size="xs"
-              iconLeft={IconRemove}
-              view="clear"
-              onClick={() => handlePaddingChange('top', -1)}
-            />
-            <input
-              type="number"
-              value={padding.top}
-              min={0}
-              className="border px-1 py-1 w-9 text-center rounded"
-              onChange={(e) =>
-                setPadding({ ...padding, top: Number(e.target.value) })
-              }
-            />
-            <Button
-              size="xs"
-              iconLeft={IconAdd}
-              view="clear"
-              onClick={() => handlePaddingChange('top', 1)}
-            />
-          </div>
-          <div className="flex items-center space-x-1">
-            <span className="w-10">Правая</span>
-            <Button
-              size="xs"
-              iconLeft={IconRemove}
-              view="clear"
-              onClick={() => handlePaddingChange('right', -1)}
-            />
-            <input
-              type="number"
-              value={padding.right}
-              min={0}
-              className="border px-1 py-1 w-9 text-center rounded"
-              onChange={(e) =>
-                setPadding({ ...padding, right: Number(e.target.value) })
-              }
-            />
-            <Button
-              size="xs"
-              iconLeft={IconAdd}
-              view="clear"
-              onClick={() => handlePaddingChange('right', 1)}
-            />
-          </div>
-          <div className="flex items-center space-x-1">
-            <span className="w-10">Низ</span>
-            <Button
-              size="xs"
-              iconLeft={IconRemove}
-              view="clear"
-              onClick={() => handlePaddingChange('bottom', -1)}
-            />
-            <input
-              type="number"
-              value={padding.bottom}
-              min={0}
-              className="border px-1 py-1 w-9 text-center rounded"
-              onChange={(e) =>
-                setPadding({ ...padding, bottom: Number(e.target.value) })
-              }
-            />
-            <Button
-              size="xs"
-              iconLeft={IconAdd}
-              view="clear"
-              onClick={() => handlePaddingChange('bottom', 1)}
-            />
-          </div>
-          <div className="flex items-center space-x-1">
-            <span className="w-10">Левая</span>
-            <Button
-              size="xs"
-              iconLeft={IconRemove}
-              view="clear"
-              onClick={() => handlePaddingChange('left', -1)}
-            />
-            <input
-              type="number"
-              value={padding.left}
-              min={0}
-              className="border px-1 py-1 w-9 text-center rounded"
-              onChange={(e) =>
-                setPadding({ ...padding, left: Number(e.target.value) })
-              }
-            />
-            <Button
-              size="xs"
-              iconLeft={IconAdd}
-              view="clear"
-              onClick={() => handlePaddingChange('left', 1)}
-            />
-          </div>
+          {(['top', 'right', 'bottom', 'left'] as const).map((side) => (
+            <div className="flex items-center space-x-1" key={side}>
+              <span className="w-10 capitalize">
+                {{
+                  top: 'Верх',
+                  right: 'Правая',
+                  bottom: 'Низ',
+                  left: 'Левая',
+                }[side]}
+              </span>
+              <Button
+                size="xs"
+                iconLeft={IconRemove}
+                view="clear"
+                onClick={() => handleSetPadding(side, padding[side] - 1)}
+              />
+              <input
+                type="number"
+                value={padding[side]}
+                min={0}
+                className="border px-1 py-1 w-9 text-center rounded"
+                onChange={e =>
+                  handleSetPadding(side, Number(e.target.value))
+                }
+              />
+              <Button
+                size="xs"
+                iconLeft={IconAdd}
+                view="clear"
+                onClick={() => handleSetPadding(side, padding[side] + 1)}
+              />
+            </div>
+          ))}
         </div>
       </div>
 
       {/* Подчеркивание ссылок */}
       <div className="flex items-center justify-between">
-        <Text size="xs" view="secondary">
-          Подчеркивание ссылок
-        </Text>
+        <Text size="xs" view="secondary">Подчеркивание ссылок</Text>
         <Switch
           checked={underlineLinks}
-          onChange={({ checked }) => setUnderlineLinks(checked)}
+          onChange={e => handleSetUnderlineLinks(e.target.checked)}
           size="xs"
         />
       </div>
 
       {/* Цвет ссылки */}
       <div>
-        <Text size="xs" view="secondary" className="mb-1 block">
-          Цвет ссылки
-        </Text>
+        <Text size="xs" view="secondary" className="mb-1 block">Цвет ссылки</Text>
         <div className="flex items-center space-x-3">
           <input
             type="color"
-            value={linkColor}
-            onChange={(e) => setLinkColor(e.target.value)}
+            value={isValidHex(linkInput) ? linkInput : "#33363C"}
+            onChange={e => {
+              handleSetLinkColor(e.target.value);
+              setLinkInput(e.target.value);
+            }}
             className="w-7 h-7 border rounded"
           />
           <input
             type="text"
-            value={linkColor}
-            onChange={(e) => setLinkColor(e.target.value)}
+            value={linkInput}
+            onChange={e => setLinkInput(e.target.value)}
+            onBlur={() => {
+              if (isValidHex(linkInput)) handleSetLinkColor(linkInput);
+              else setLinkInput(linkColor);
+            }}
             className="border px-2 py-1 w-24 text-xs rounded"
+            maxLength={7}
           />
         </div>
       </div>
     </div>
   );
 };
-

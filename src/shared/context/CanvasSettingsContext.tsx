@@ -1,25 +1,31 @@
 import React, { createContext, useContext, useState } from 'react';
 
-type Padding = { top: number; right: number; bottom: number; left: number };
+export type Padding = { top: number; right: number; bottom: number; left: number };
 
-interface CanvasSettings {
+export interface CanvasSettingsContextValue {
   background: string;
-  hasBgImage: boolean;
-  bgImage: File | null;
-  emailWidth: number;
-  padding: Padding;
-  underlineLinks: boolean;
-  linkColor: string;
   setBackground: (v: string) => void;
+
+  hasBgImage: boolean;
   setHasBgImage: (v: boolean) => void;
+
+  bgImage: File | null;
   setBgImage: (v: File | null) => void;
+
+  emailWidth: number;
   setEmailWidth: (v: number) => void;
+
+  padding: Padding;
   setPadding: (v: Padding) => void;
+
+  underlineLinks: boolean;
   setUnderlineLinks: (v: boolean) => void;
+
+  linkColor: string;
   setLinkColor: (v: string) => void;
 }
 
-const CanvasSettingsContext = createContext<CanvasSettings | undefined>(undefined);
+const CanvasSettingsContext = createContext<CanvasSettingsContextValue | undefined>(undefined);
 
 export const CanvasSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [background, setBackground] = useState<string>('#FFFFFF');
@@ -33,20 +39,13 @@ export const CanvasSettingsProvider: React.FC<{ children: React.ReactNode }> = (
   return (
     <CanvasSettingsContext.Provider
       value={{
-        background,
-        hasBgImage,
-        bgImage,
-        emailWidth,
-        padding,
-        underlineLinks,
-        linkColor,
-        setBackground,
-        setHasBgImage,
-        setBgImage,
-        setEmailWidth,
-        setPadding,
-        setUnderlineLinks,
-        setLinkColor,
+        background, setBackground,
+        hasBgImage, setHasBgImage,
+        bgImage, setBgImage,
+        emailWidth, setEmailWidth,
+        padding, setPadding,
+        underlineLinks, setUnderlineLinks,
+        linkColor, setLinkColor
       }}
     >
       {children}
