@@ -14,7 +14,6 @@ function isValidHex(str: string) {
 export const CanvasSettingsPanel: React.FC = () => {
   // Получаем actions и prop-ы root-элемента
   const { rootNode } = useEditor((state) => {
-
     const entry = Object.entries(state.nodes).find(
       ([, node]: any) =>
         node.data?.name === 'Container' &&
@@ -27,24 +26,20 @@ export const CanvasSettingsPanel: React.FC = () => {
   const [bgInput, setBgInput] = useState('#FFFFFF');
   const [linkInput, setLinkInput] = useState('#33363C');
 
-  // Получаем текущие style из rootNode
-  const style = rootNode?.data?.props?.style || {};
+  // Получаем текущие props из rootNode
+  const props = rootNode?.data?.props || {};
 
   const { actions } = useEditor();
 
   // Извлекаем параметры
-  const background = style.background || '#FFFFFF';
-  const emailWidth = style.width || 730;
-  const padding = {
-    top: style.paddingTop || 0,
-    right: style.paddingRight || 0,
-    bottom: style.paddingBottom || 0,
-    left: style.paddingLeft || 0,
-  };
-  const hasBgImage = style.hasBgImage || false;
-  const bgImage = style.bgImage || null;
-  const underlineLinks = style.underlineLinks ?? true;
-  const linkColor = style.linkColor || '#33363C';
+  const background = props.background || '#FFFFFF';
+  const emailWidth = props.emailWidth || 730;
+  const borderRadius = props.borderRadius || 8;
+  const padding = props.padding || { top: 0, right: 0, bottom: 0, left: 0 };
+  const hasBgImage = props.hasBgImage || false;
+  const bgImage = props.bgImage || null;
+  const underlineLinks = props.underlineLinks ?? true;
+  const linkColor = props.linkColor || '#33363C';
 
   // Синхронизация с инпутами
   useEffect(() => setBgInput(background), [background]);
@@ -52,73 +47,58 @@ export const CanvasSettingsPanel: React.FC = () => {
 
   // --- Handlers ---
 
-  // Цвет фона
-  const handleSetBackground = (value: string) => {
+  const updateProps = (partial: any) => {
     if (!rootNode?.id) return;
     actions.setProp(rootNode.id, (props: any) => {
-      props.style = { ...props.style, background: value };
+      Object.assign(props, partial);
     });
+  };
+
+  // Цвет фона
+  const handleSetBackground = (value: string) => {
+    updateProps({ background: value });
   };
 
   // Ширина письма
   const handleSetWidth = (value: number) => {
-    if (!rootNode?.id) return;
-    actions.setProp(rootNode.id, (props: any) => {
-      props.style = { ...props.style, width: Math.max(320, Math.min(900, value)) };
-    });
+    updateProps({ emailWidth: Math.max(320, Math.min(900, value)) });
+  };
+
+  // Border radius
+  const handleSetBorderRadius = (value: number) => {
+    updateProps({ borderRadius: Math.max(0, Math.min(50, value)) });
   };
 
   // Padding
   const handleSetPadding = (side: keyof typeof padding, value: number) => {
-    if (!rootNode?.id) return;
-    actions.setProp(rootNode.id, (props: any) => {
-      props.style = {
-        ...props.style,
-        [`padding${side.charAt(0).toUpperCase() + side.slice(1)}`]: Math.max(0, value),
-      };
-    });
+    updateProps({ padding: { ...padding, [side]: Math.max(0, value) } });
   };
 
   // BgImage (bool)
   const handleSetHasBgImage = (checked: boolean) => {
-    if (!rootNode?.id) return;
-    actions.setProp(rootNode.id, (props: any) => {
-      props.style = { ...props.style, hasBgImage: checked };
-      if (!checked) props.style.bgImage = null;
-    });
+    if (checked) updateProps({ hasBgImage: true });
+    else updateProps({ hasBgImage: false, bgImage: null });
   };
 
   // BgImage (file)
   const handleBgImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!rootNode?.id) return;
     const file = e.target.files?.[0] || null;
-    actions.setProp(rootNode.id, (props: any) => {
-      props.style = { ...props.style, bgImage: file, hasBgImage: !!file };
-    });
+    updateProps({ bgImage: file, hasBgImage: !!file });
   };
 
   // BgImage сброс
   const handleResetBgImage = () => {
-    if (!rootNode?.id) return;
-    actions.setProp(rootNode.id, (props: any) => {
-      props.style = { ...props.style, bgImage: null, hasBgImage: false };
-    });
+    updateProps({ bgImage: null, hasBgImage: false });
   };
 
   // Подчеркивание ссылок
   const handleSetUnderlineLinks = (checked: boolean) => {
-    if (!rootNode?.id) return;
-    actions.setProp(rootNode.id, (props: any) => {
-      props.style = { ...props.style, underlineLinks: checked };
-    });
+    updateProps({ underlineLinks: checked });
   };
 
   // Цвет ссылки
   const handleSetLinkColor = (value: string) => {
-    if (!rootNode?.id) return;
-    actions.setProp(rootNode.id, (props: any) => {
-      props.style = { ...props.style, linkColor: value };
-    });
+    updateProps({ linkColor: value });
   };
 
   if (!rootNode) {
@@ -227,6 +207,34 @@ export const CanvasSettingsPanel: React.FC = () => {
             iconLeft={IconAdd}
             view="clear"
             onClick={() => handleSetWidth(emailWidth + 10)}
+          />
+        </div>
+      </div>
+
+      {/* Border radius */}
+      <div>
+        <Text size="xs" view="secondary" className="mb-1 block">Скругление</Text>
+        <div className="flex items-center space-x-2">
+          <Button
+            size="xs"
+            iconLeft={IconRemove}
+            view="clear"
+            onClick={() => handleSetBorderRadius(borderRadius - 2)}
+          />
+          <input
+            type="number"
+            value={borderRadius}
+            min={0}
+            max={50}
+            onChange={e => handleSetBorderRadius(Number(e.target.value))}
+            className="border px-2 py-1 w-16 text-center rounded text-xs"
+          />
+          <span className="text-xs">px</span>
+          <Button
+            size="xs"
+            iconLeft={IconAdd}
+            view="clear"
+            onClick={() => handleSetBorderRadius(borderRadius + 2)}
           />
         </div>
       </div>

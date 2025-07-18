@@ -38,11 +38,31 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose }) => 
     }
 
     switch (componentName) {
-      case 'Container':
       case 'MjmlWrapper': // MjmlWrapper и Container используют одинаковую логику
-        return `<div style="padding: 20px; min-height: 500px;">
+      case 'Container': {
+        // Извлекаем props с дефолтами
+        const background = props.background || '#fff';
+        const borderRadius = props.borderRadius || 8;
+        const emailWidth = props.emailWidth || 730;
+        const padding = props.padding || { top: 0, right: 0, bottom: 0, left: 0 };
+        const bgImage = props.bgImageUrl; // строка base64 или ссылка
+        const hasBgImage = props.hasBgImage;
+
+        // Inline style для корня
+        const style = [
+          `background:${background}`,
+          `border-radius:${borderRadius}px`,
+          `width:${emailWidth}px`,
+          `margin:0 auto`,
+          `padding:${padding.top ?? 0}px ${padding.right ?? 0}px ${padding.bottom ?? 0}px ${padding.left ?? 0}px`,
+          hasBgImage && bgImage ? `background-image:url('${bgImage}');background-size:cover;` : '',
+          `box-sizing:border-box`
+        ].filter(Boolean).join(';');
+
+        return `<div style="${style}">
           ${childrenHtml}
         </div>`;
+      }
       
       case 'MjmlSection':
         return `<div style="display: flex; gap: 10px; padding: 10px 0;">
