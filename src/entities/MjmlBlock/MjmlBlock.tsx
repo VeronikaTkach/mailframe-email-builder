@@ -1,4 +1,5 @@
 import { useNode } from '@craftjs/core'
+import { MjmlBlockSettings } from './index';
 
 // Editor component
 export const MjmlBlock = ({ children, style = {}, ...props }: any) => {
@@ -22,15 +23,6 @@ export const MjmlBlock = ({ children, style = {}, ...props }: any) => {
       }}
     >
       {children}
-    </div>
-  );
-};
-
-// Settings Panel
-const MjmlBlockSettings = () => {
-  return (
-    <div>
-      <p>Настройки для блока появятся здесь.</p>
     </div>
   );
 };
