@@ -1,17 +1,22 @@
 import { useNode } from '@craftjs/core';
+import React from 'react';
 
 export const Container = ({
   children,
-  background = '#fff',
+  background = '',
   borderRadius = 8,
   padding = 20,
-  emailWidth = 730,
+  emailWidth = 724,
+  emailHeight = 399,
   style = {},
   ...props
 }: any) => {
   const {
     connectors: { connect, drag },
   } = useNode();
+
+  // Проверка: есть ли дети?
+  const isEmpty = !children || (Array.isArray(children) && children.length === 0);
 
   return (
     <div
@@ -27,20 +32,43 @@ export const Container = ({
         margin: '0 auto',
         minHeight: 500,
         position: 'relative',
+        border: '1px dashed #687182',
+        boxSizing: 'border-box',
         ...style,
       }}
     >
-      {children}
+      {isEmpty ? (
+        <div
+          style={{
+            color: '#687182',
+            opacity: 0.6,
+            textAlign: 'center',
+            fontSize: 14,
+            fontWeight: 400,
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: '50%',
+            transform: 'translateY(-50%)',
+            pointerEvents: 'none',
+            userSelect: 'none',
+          }}
+        >
+          Перетащите сюда элемент <br /> или готовый блок из левого меню
+        </div>
+      ) : (
+        children
+      )}
     </div>
   );
 };
 
 Container.craft = {
   props: {
-    background: '#fff',
+    background: '',
     borderRadius: 8,
     padding: 20,
-    emailWidth: 730,
+    emailWidth: 724,
     style: {},
   },
   name: 'Container',

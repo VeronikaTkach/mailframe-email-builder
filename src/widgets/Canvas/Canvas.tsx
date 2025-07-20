@@ -5,7 +5,7 @@ import { Container } from '../../entities/Container';
 export const Canvas: React.FC = () => {
   return (
     <div className="editor-canvas">
-      <div className="mx-auto" style={{ maxWidth: 900 }}>
+      <div className="mx-auto pt-[20px]" style={{ maxWidth: 900 }}>
         <Frame>
           <Element is={Container} canvas id="ROOT_CANVAS" />
         </Frame>
