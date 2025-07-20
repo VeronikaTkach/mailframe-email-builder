@@ -1,5 +1,5 @@
 import { useNode } from '@craftjs/core'
-import { MjmlBlockSettings } from './index';
+import { MjmlBlockSettings } from './MjmlBlockSettings';
 
 export const MjmlBlock = ({ children, style = {}, ...props }: any) => {
   const {

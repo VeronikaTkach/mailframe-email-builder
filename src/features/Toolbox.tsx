@@ -1,7 +1,7 @@
 import { Element, useEditor } from "@craftjs/core";
 import { MjmlButton } from "../entities/MjmlButton";
 import { MjmlText } from "../entities/MjmlText/MjmlText";
-import { MjmlSection } from "../entities/MjmlSection/MjmlSection";
+import { MjmlSection } from "../entities/MjmlSection";
 import { MjmlColumn } from "../entities/MjmlColumn";
 
 export const Toolbox = () => {
@@ -26,7 +26,7 @@ export const Toolbox = () => {
 
   return (
     <div style={{ padding: '10px', borderBottom: '1px solid #444', background: '#282c34', display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
-      <button ref={(ref: any) => connectors.create(ref, <MjmlText text="New Text" />)} style={buttonStyle}>
+      <button ref={(ref: any) => connectors.create(ref, <MjmlText text="New Text" tag={"h1"} fontSize={""} fontFamily={""} fontWeight={"bold"} fontStyle={"normal"} textDecoration={"none"} textTransform={"none"} textAlign={"center"} lineHeight={""} color={""} marginTop={""} marginRight={""} marginBottom={""} marginLeft={""} />)} style={buttonStyle}>
         Text
       </button>
       <button ref={(ref: any) => connectors.create(ref, <MjmlButton />)} style={buttonStyle}>

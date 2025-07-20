@@ -6,11 +6,13 @@ export const SettingsPanel = () => {
     const [currentNodeId] = state.events.selected;
     let selected;
 
-    if (currentNodeId) {
+    const currentNode = currentNodeId && state.nodes[currentNodeId];
+
+    if (currentNode && currentNode.data) {
       selected = {
         id: currentNodeId,
-        name: state.nodes[currentNodeId].data.name,
-        settings: state.nodes[currentNodeId].related && state.nodes[currentNodeId].related.settings
+        name: currentNode.data.name,
+        settings: currentNode.related?.settings,
       };
     }
 

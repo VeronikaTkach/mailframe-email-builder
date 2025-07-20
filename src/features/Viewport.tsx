@@ -1,5 +1,4 @@
 import { useEditor } from "@craftjs/core";
-import React from "react";
 
 export const Viewport = ({ children }: any) => {
   const { connectors } = useEditor();

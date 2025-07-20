@@ -1,4 +1,3 @@
-// src/widgets/PropertiesPanel.tsx
 import { IconBackward } from '@consta/icons/IconBackward'
 import { IconForward } from '@consta/icons/IconForward'
 import { IconTrash } from '@consta/icons/IconTrash'
