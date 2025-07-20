@@ -1,6 +1,7 @@
 import { Editor } from "@craftjs/core"
 import { useEffect, useState } from 'react'
 import { Container } from "../entities/Container"
+import { MjmlBlock } from "../entities/MjmlBlock"
 import { MjmlButton } from "../entities/MjmlButton"
 import { MjmlColumn } from "../entities/MjmlColumn"
 import { MjmlImage } from "../entities/MjmlImage"
@@ -59,6 +60,7 @@ const EmailEditor = () => {
         MjmlSpacer,
         MjmlSocialBlock,
         MjmlSocialElement,
+        MjmlBlock,
       }}
     >
       <div className="email-editor">

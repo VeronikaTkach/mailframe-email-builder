@@ -1,6 +1,7 @@
 import { useEditor, useNode } from '@craftjs/core'
 import type { DragEvent, MouseEvent } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { copyNode } from './copyNode'
 
 export const useNodeToolbar = () => {
   const {
@@ -77,8 +78,7 @@ export const useNodeToolbar = () => {
 
   const handleCopy = (e: MouseEvent) => {
     e.stopPropagation();
-
-    console.log(JSON.stringify(query.getSerializedNodes(), null, 2));
+    copyNode(actions, query, id);
   };
 
   const handleSave = (e: MouseEvent) => {

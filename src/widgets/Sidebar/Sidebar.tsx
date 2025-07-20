@@ -1,27 +1,29 @@
-import React, { useState } from 'react';
-import { Tabs } from '@consta/uikit/Tabs';
-import { IconArrowUp } from '@consta/icons/IconArrowUp';
-import { IconColumns } from '@consta/icons/IconColumns';
-import { IconType } from '@consta/icons/IconType';
-import { IconShare } from '@consta/icons/IconShare';
-import { IconPanelBottom } from '@consta/icons/IconPanelBottom';
-import { IconPhoto } from '@consta/icons/IconPhoto';
-import { IconDraggable } from '@consta/icons/IconDraggable';
-import { Text } from '@consta/uikit/Text';
-import { Element, useEditor } from '@craftjs/core';
+import { IconArrowUp } from '@consta/icons/IconArrowUp'
+import { IconColumns } from '@consta/icons/IconColumns'
+import { IconDraggable } from '@consta/icons/IconDraggable'
+import { IconPanelBottom } from '@consta/icons/IconPanelBottom'
+import { IconPhoto } from '@consta/icons/IconPhoto'
+import { IconShare } from '@consta/icons/IconShare'
+import { IconType } from '@consta/icons/IconType'
+import { Tabs } from '@consta/uikit/Tabs'
+import { Text } from '@consta/uikit/Text'
+import { Element, useEditor } from '@craftjs/core'
+import React, { useState } from 'react'
 
-import { MjmlButton } from '../../entities/MjmlButton';
-import { MjmlImage } from '../../entities/MjmlImage';
-import { MjmlSection } from '../../entities/MjmlSection';
-import { MjmlSocialBlock, MjmlSocialElement } from '../../entities/MjmlSocial';
-import { MjmlSpacer } from '../../entities/MjmlSpacer';
-import { MjmlText } from '../../entities/MjmlText';
+import { MjmlBlock } from '../../entities/MjmlBlock'
+import { MjmlButton } from '../../entities/MjmlButton'
+import { MjmlImage } from '../../entities/MjmlImage'
+import { MjmlSection } from '../../entities/MjmlSection'
+import { MjmlSocialBlock, MjmlSocialElement } from '../../entities/MjmlSocial'
+import { MjmlSpacer } from '../../entities/MjmlSpacer'
+import { MjmlText } from '../../entities/MjmlText'
 
 interface ComponentItemProps {
   icon: React.ComponentType<any>;
   title: string;
-  component?: React.ComponentType<any>;
+  component?: React.ComponentType<any> | React.ReactElement;
   componentProps?: any;
+  isCanvas?: boolean;
   onClick?: () => void;
 }
 
@@ -30,6 +32,7 @@ const ComponentItem: React.FC<ComponentItemProps> = ({
   title,
   component,
   componentProps = {},
+  isCanvas,
   onClick,
 }) => {
   const { connectors } = useEditor();
@@ -38,7 +41,17 @@ const ComponentItem: React.FC<ComponentItemProps> = ({
     <div
       ref={(ref) => {
         if (ref && component) {
-          connectors.create(ref, React.createElement(component, componentProps));
+          if (React.isValidElement(component)) {
+            connectors.create(ref, component);
+          } else {
+            const element = React.createElement(component, componentProps);
+            const finalElement = isCanvas ? (
+              <Element is={element.type} {...element.props} canvas />
+            ) : (
+              element
+            );
+            connectors.create(ref, finalElement);
+          }
         }
       }}
       className="flex flex-col items-center justify-between h-27 w-27 p-2 rounded-xl border border-gray-200 hover:shadow transition cursor-pointer bg-white relative group"
@@ -66,7 +79,18 @@ const COMPONENTS = [
   {
     icon: IconColumns,
     title: 'Сетки',
-    component: MjmlSection,
+    component: (
+      <MjmlSection>
+        <Element is={MjmlBlock} canvas />
+        <Element is={MjmlBlock} canvas />
+      </MjmlSection>
+    ),
+  },
+  {
+    icon: IconDraggable,
+    title: 'Блок',
+    component: MjmlBlock,
+    isCanvas: true,
   },
   {
     icon: IconType,
@@ -155,6 +179,7 @@ export const Sidebar: React.FC = () => {
                 title={item.title}
                 component={item.component}
                 componentProps={item.componentProps}
+                isCanvas={item.isCanvas}
               />
             ))}
           </div>
