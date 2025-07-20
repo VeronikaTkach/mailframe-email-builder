@@ -1,11 +1,11 @@
+import { IconList } from "@consta/icons/IconList"
+import { IconListNumbered } from "@consta/icons/IconListNumbered"
+import { IconTable } from "@consta/icons/IconTable"
 import { Button } from '@consta/uikit/Button'
 import { Select } from '@consta/uikit/Select'
 import { Text as CUIText } from '@consta/uikit/Text'
 import { TextField } from '@consta/uikit/TextField'
 import { useNode } from "@craftjs/core"
-import { IconTable } from "@consta/icons/IconTable"
-import { IconList } from "@consta/icons/IconList"
-import { IconListNumbered } from "@consta/icons/IconListNumbered"
 import { useRef } from 'react'
 
 const insertTypes = [

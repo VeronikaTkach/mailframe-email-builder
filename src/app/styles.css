@@ -40,7 +40,16 @@
 
 .canvas-placeholder {
   @apply bg-white border-2 border-dashed border-gray-300 rounded-lg p-8 text-center text-gray-500 min-h-96;
-} 
+}
+
+/* Стили для выделения компонента */
+.component-selected {
+  @apply relative;
+}
+.component-selected::after {
+  content: ' ';
+  @apply border-[var(--accent)] border border-dashed w-full h-full absolute left-0 top-0 pointer-events-none block z-10;
+}
 
 /* Custom styles for Sidebar */
 

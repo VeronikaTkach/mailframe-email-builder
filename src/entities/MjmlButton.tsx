@@ -11,6 +11,10 @@ export const MjmlButton = ({
   borderRadius,
   width,
   align,
+  paddingTop,
+  paddingRight,
+  paddingBottom,
+  paddingLeft,
   ...props
 }: any) => {
   const {
@@ -18,18 +22,17 @@ export const MjmlButton = ({
   } = useNode()
   return (
     <div
+      ref={(ref: any) => connect(drag(ref))}
       style={{
         textAlign: align,
-        padding: '5px 0',
+        paddingTop,
+        paddingRight,
+        paddingBottom,
+        paddingLeft,
       }}
     >
       <button
         {...props}
-        ref={(ref: any) => {
-          if (ref) {
-            connect(drag(ref))
-          }
-        }}
         style={{
           color,
           backgroundColor,
@@ -155,6 +158,60 @@ const MjmlButtonSettings = () => {
           ))}
         </div>
       </div>
+      <div>
+        <CUIText size="s" weight="medium" className="block mb-3">
+          Внутренние отступы
+        </CUIText>
+        <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-xs">
+          {(
+            [
+              { side: 'paddingTop', label: 'Верх' },
+              { side: 'paddingRight', label: 'Правая' },
+              { side: 'paddingBottom', label: 'Низ' },
+              { side: 'paddingLeft', label: 'Левая' },
+            ] as const
+          ).map(({ side, label }) => (
+            <div className="flex items-center space-x-1" key={side}>
+              <span className="w-10">{label}</span>
+              <Button
+                size="xs"
+                view="secondary"
+                onClick={() =>
+                  setProp(
+                    (props: any) =>
+                      (props[side] = `${
+                        (parseInt(props[side], 10) || 0) - 1
+                      }px`),
+                  )
+                }
+                label="-"
+              />
+              <TextField
+                type="number"
+                value={String(parseInt(props[side], 10) || 0)}
+                onChange={(value) =>
+                  setProp((props: any) => (props[side] = `${value}px`))
+                }
+                size="xs"
+                className="w-12"
+              />
+              <Button
+                size="xs"
+                view="secondary"
+                onClick={() =>
+                  setProp(
+                    (props: any) =>
+                      (props[side] = `${
+                        (parseInt(props[side], 10) || 0) + 1
+                      }px`),
+                  )
+                }
+                label="+"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }
@@ -167,6 +224,10 @@ MjmlButton.craft = {
     borderRadius: '3px',
     width: 'auto',
     align: 'center',
+    paddingTop: '5px',
+    paddingRight: '0px',
+    paddingBottom: '5px',
+    paddingLeft: '0px',
   },
   name: 'Кнопка',
   related: {

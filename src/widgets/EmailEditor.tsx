@@ -9,6 +9,7 @@ import { MjmlSocialBlock, MjmlSocialElement } from "../entities/MjmlSocial"
 import { MjmlSpacer } from "../entities/MjmlSpacer"
 import { MjmlText } from "../entities/MjmlText"
 import { MjmlWrapper } from "../entities/MjmlWrapper"
+import { RenderNodeWithToolbar } from "../features/NodeToolbar"
 import { Canvas } from "./Canvas/Canvas"
 import { ExportModal } from "./ExportModal/ExportModal"
 import { Header } from "./Header/Header"
@@ -46,6 +47,7 @@ const EmailEditor = () => {
   return (
     <Editor
       key={editorKey}
+      onRender={RenderNodeWithToolbar}
       resolver={{
         Container,
         MjmlText,
