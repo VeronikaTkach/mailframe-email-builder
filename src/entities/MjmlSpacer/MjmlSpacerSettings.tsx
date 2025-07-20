@@ -1,38 +1,10 @@
+import { useNode } from '@craftjs/core'
 import { Select } from '@consta/uikit/Select'
 import { Text } from '@consta/uikit/Text'
 import { TextField } from '@consta/uikit/TextField'
-import { useNode } from '@craftjs/core'
-import React from 'react'
+import type { MjmlSpacerProps } from './MjmlSpacer.types'
 
-interface MjmlSpacerProps {
-  thickness: string
-  lineStyle: 'solid' | 'dashed' | 'dotted'
-  color: string
-}
-
-export const MjmlSpacer = ({
-  thickness,
-  lineStyle,
-  color,
-}: MjmlSpacerProps) => {
-  const {
-    connectors: { connect, drag },
-  } = useNode()
-  return (
-    <div
-      ref={(ref: HTMLDivElement | null) => {
-        if (ref) connect(drag(ref))
-      }}
-      style={{
-        padding: '10px 0',
-        width: '100%',
-        borderTop: `${thickness} ${lineStyle} ${color}`,
-      }}
-    />
-  )
-}
-
-const MjmlSpacerSettings: React.FC = () => {
+export const MjmlSpacerSettings: React.FC = () => {
   const {
     actions: { setProp },
     thickness,
@@ -104,15 +76,3 @@ const MjmlSpacerSettings: React.FC = () => {
     </div>
   )
 }
-
-MjmlSpacer.craft = {
-  props: {
-    thickness: '2px',
-    lineStyle: 'dashed',
-    color: '#dddddd',
-  },
-  related: {
-    settings: MjmlSpacerSettings,
-  },
-  name: 'Отступ',
-} 

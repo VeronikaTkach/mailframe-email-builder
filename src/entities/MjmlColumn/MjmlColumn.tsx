@@ -1,8 +1,6 @@
-
 import { useNode } from "@craftjs/core"
 import { MjmlColumnSettings } from "./MjmlColumnSettings";
 
-// Editor component
 export const MjmlColumn = ({ children, width, ...props }: any) => {
   const { connectors: { connect, drag } } = useNode();
   return (

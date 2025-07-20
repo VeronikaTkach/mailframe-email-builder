@@ -1,7 +1,6 @@
 import { useNode } from '@craftjs/core'
 import { MjmlButtonSettings } from './MjmlButtonSettings'
 
-// Editor component
 export const MjmlButton = ({
   text,
   color,

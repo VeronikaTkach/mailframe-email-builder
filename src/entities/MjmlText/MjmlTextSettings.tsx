@@ -1,37 +1,35 @@
-import { IconList } from "@consta/icons/IconList"
-import { IconListNumbered } from "@consta/icons/IconListNumbered"
-import { IconTable } from "@consta/icons/IconTable"
+import React from 'react'
+import { useNode } from '@craftjs/core'
 import { Button } from '@consta/uikit/Button'
 import { Select } from '@consta/uikit/Select'
 import { Text as CUIText } from '@consta/uikit/Text'
 import { TextField } from '@consta/uikit/TextField'
-import { useNode } from "@craftjs/core"
-import { useRef } from 'react'
+import type { MjmlTextProps } from './MjmlText.types'
 
 const insertTypes = [
   {
-    icon: (props: any) => <IconTable {...props} />,
+    icon: (props: any) => <svg width="18" height="18" viewBox="0 0 24 24"><rect width="24" height="24" fill="#d4d4d4"/><rect x="4" y="4" width="16" height="16" fill="#fff" stroke="#aaa" strokeWidth="1"/><rect x="7" y="7" width="4" height="4" fill="#eee" stroke="#aaa" strokeWidth="0.5"/><rect x="13" y="7" width="4" height="4" fill="#eee" stroke="#aaa" strokeWidth="0.5"/><rect x="7" y="13" width="4" height="4" fill="#eee" stroke="#aaa" strokeWidth="0.5"/><rect x="13" y="13" width="4" height="4" fill="#eee" stroke="#aaa" strokeWidth="0.5"/></svg>,
     value: 'table',
     label: 'Таблица',
   },
   {
-    icon: (props: any) => <IconList {...props} />,
+    icon: (props: any) => <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="7" cy="7" r="2" fill="#aaa" /><rect x="11" y="6" width="8" height="2" fill="#eee" /><circle cx="7" cy="17" r="2" fill="#aaa" /><rect x="11" y="16" width="8" height="2" fill="#eee" /></svg>,
     value: 'ul',
     label: 'Список',
   },
   {
-    icon: (props: any) => <IconListNumbered {...props} />,
+    icon: (props: any) => <svg width="18" height="18" viewBox="0 0 24 24"><text x="5" y="9" fontSize="6" fill="#aaa">1.</text><rect x="11" y="6" width="8" height="2" fill="#eee" /><text x="5" y="19" fontSize="6" fill="#aaa">2.</text><rect x="11" y="16" width="8" height="2" fill="#eee" /></svg>,
     value: 'ol',
     label: 'Нумерованный',
   },
 ];
 
-export const TextSettings: React.FC = () => {
+export const MjmlTextSettings: React.FC = () => {
   const {
     actions: { setProp },
     props,
   } = useNode((node) => ({
-    props: node.data.props,
+    props: node.data.props as MjmlTextProps,
   }));
 
   const fontOptions = [
@@ -79,7 +77,6 @@ export const TextSettings: React.FC = () => {
           ))}
         </div>
       </div>
-
       {/* Шрифт */}
       <div>
         <CUIText size="s" weight="medium" className="block mb-3">
@@ -95,7 +92,6 @@ export const TextSettings: React.FC = () => {
           className="w-full"
         />
       </div>
-
       {/* Начертание */}
       <div>
         <CUIText size="s" weight="medium" className="block mb-3">
@@ -134,7 +130,6 @@ export const TextSettings: React.FC = () => {
           />
         </div>
       </div>
-
       {/* Размер шрифта */}
       <div>
         <CUIText size="s" weight="medium" className="block mb-3">
@@ -162,7 +157,6 @@ export const TextSettings: React.FC = () => {
           />
         </div>
       </div>
-
       {/* Выравнивание */}
       <div>
         <CUIText size="s" weight="medium" className="block mb-3">
@@ -181,7 +175,6 @@ export const TextSettings: React.FC = () => {
           ))}
         </div>
       </div>
-
       {/* Интервал */}
       <div>
         <CUIText size="s" weight="medium" className="block mb-3">
@@ -197,7 +190,6 @@ export const TextSettings: React.FC = () => {
           className="w-full"
         />
       </div>
-
       {/* Вставка */}
       <div>
         <CUIText size="s" weight="medium" className="block mb-3">
@@ -216,7 +208,6 @@ export const TextSettings: React.FC = () => {
           ))}
         </div>
       </div>
-
       {/* Цвет текста */}
       <div>
         <CUIText size="s" weight="medium" className="block mb-3">
@@ -230,7 +221,6 @@ export const TextSettings: React.FC = () => {
           className="w-full"
         />
       </div>
-
       {/* Внешние отступы */}
       <div>
         <CUIText size="s" weight="medium" className="block mb-3">
@@ -270,108 +260,4 @@ export const TextSettings: React.FC = () => {
       </div>
     </div>
   );
-};
-
-
-// Editor component
-export interface MjmlTextProps {
-  text: string;
-  tag: 'h1' | 'h2' | 'h3' | 'h4' | 'p';
-  fontSize: string;
-  fontFamily: string;
-  fontWeight: 'normal' | 'bold';
-  fontStyle: 'normal' | 'italic';
-  textDecoration: 'none' | 'underline' | 'line-through';
-  textTransform: 'none' | 'uppercase';
-  textAlign: 'left' | 'center' | 'right' | 'justify';
-  lineHeight: string;
-  color: string;
-  marginTop: string;
-  marginRight: string;
-  marginBottom: string;
-  marginLeft: string;
-}
-
-export const MjmlText = ({
-  text,
-  tag,
-  fontSize,
-  fontFamily,
-  fontWeight,
-  fontStyle,
-  textDecoration,
-  textTransform,
-  textAlign,
-  lineHeight,
-  color,
-  marginTop,
-  marginRight,
-  marginBottom,
-  marginLeft,
-  ...props
-}: any) => {
-  const { connectors: { connect, drag }, setProp } = useNode();
-  const ref = useRef<HTMLElement>(null);
-
-  const handleBlur = (e: React.FocusEvent<HTMLElement>) => {
-    setProp((props: any) => {
-      props.text = e.currentTarget.innerText;
-    });
-  };
-
-  const Tag = tag || "p";
-  return (
-    <Tag
-      {...props}
-      ref={(node: HTMLElement | null) => {
-        if (node) {
-          connect(drag(node));
-          ref.current = node;
-        }
-      }}
-      style={{
-        fontSize,
-        fontFamily,
-        fontWeight,
-        fontStyle,
-        textDecoration,
-        textAlign,
-        lineHeight,
-        color,
-        padding: "5px 0",
-        outline: "none",
-        cursor: "text",
-      }}
-      contentEditable
-      suppressContentEditableWarning
-      onBlur={handleBlur}
-      spellCheck={false}
-    >
-      {text || "Новый текст"}
-    </Tag>
-  );
-};
-
-MjmlText.craft = {
-  props: {
-    text: "Введите текст...",
-    tag: "p",
-    fontSize: "14px",
-    fontFamily: "Inter",
-    fontWeight: "normal",
-    fontStyle: "normal",
-    textDecoration: "none",
-    textTransform: "none",
-    textAlign: "left",
-    lineHeight: "1.5",
-    color: "#33363C",
-    marginTop: "0px",
-    marginRight: "0px",
-    marginBottom: "0px",
-    marginLeft: "0px",
-  },
-  name: "Текст",
-  related: {
-    settings: TextSettings
-  },
 };

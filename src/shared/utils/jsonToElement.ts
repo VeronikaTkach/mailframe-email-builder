@@ -4,11 +4,11 @@ import { Container } from '../../entities/Container'
 import { MjmlButton } from '../../entities/MjmlButton'
 import { MjmlColumn } from '../../entities/MjmlColumn'
 import { MjmlImage } from '../../entities/MjmlImage'
-import { MjmlSection } from '../../entities/MjmlSection'
-import { MjmlSocialBlock } from '../../entities/MjmlSocial'
-import { MjmlSpacer } from '../../entities/MjmlSpacer'
-import { MjmlText } from '../../entities/MjmlText'
-import { MjmlWrapper } from '../../entities/MjmlWrapper'
+import { MjmlSection } from '../../entities/MjmlSection/MjmlSection'
+import { MjmlSocialBlock } from '../../entities/MjmlSocialElement/MjmlSocialElement'
+import { MjmlSpacer } from '../../entities/MjmlSpacer/MjmlSpacer'
+import { MjmlText } from '../../entities/MjmlText/MjmlText'
+import { MjmlWrapper } from '../../entities/MjmlWrapper/MjmlWrapper'
 
 export const components = {
   Container,

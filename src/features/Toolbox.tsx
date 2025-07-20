@@ -1,7 +1,7 @@
 import { Element, useEditor } from "@craftjs/core";
 import { MjmlButton } from "../entities/MjmlButton";
-import { MjmlText } from "../entities/MjmlText";
-import { MjmlSection } from "../entities/MjmlSection";
+import { MjmlText } from "../entities/MjmlText/MjmlText";
+import { MjmlSection } from "../entities/MjmlSection/MjmlSection";
 import { MjmlColumn } from "../entities/MjmlColumn";
 
 export const Toolbox = () => {

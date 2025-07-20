@@ -1,6 +1,6 @@
 import { useNode } from "@craftjs/core"
+import { MjmlWrapperSettings } from "./MjmlWrapperSettings";
 
-// Editor component
 export const MjmlWrapper = ({ children, ...props }: any) => {
   const { connectors: { connect } } = useNode();
   return (
@@ -22,13 +22,6 @@ export const MjmlWrapper = ({ children, ...props }: any) => {
     </div>
   );
 };
-
-// Settings Panel
-const MjmlWrapperSettings = () => (
-  <div style={{ color: '#ccc' }}>
-    <p>This is the main wrapper for your email.</p>
-  </div>
-);
 
 MjmlWrapper.craft = {
   props: {},

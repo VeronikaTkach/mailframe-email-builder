@@ -1,7 +1,6 @@
 import { useNode } from '@craftjs/core'
 import { MjmlBlockSettings } from './index';
 
-// Editor component
 export const MjmlBlock = ({ children, style = {}, ...props }: any) => {
   const {
     connectors: { connect, drag },

@@ -13,10 +13,10 @@ import React, { useState } from 'react'
 import { MjmlBlock } from '../../entities/MjmlBlock'
 import { MjmlButton } from '../../entities/MjmlButton'
 import { MjmlImage } from '../../entities/MjmlImage'
-import { MjmlSection } from '../../entities/MjmlSection'
-import { MjmlSocialBlock, MjmlSocialElement } from '../../entities/MjmlSocial'
-import { MjmlSpacer } from '../../entities/MjmlSpacer'
-import { MjmlText } from '../../entities/MjmlText'
+import { MjmlSection } from '../../entities/MjmlSection/MjmlSection'
+import { MjmlSocialBlock, MjmlSocialElement } from '../../entities/MjmlSocialElement/MjmlSocialElement'
+import { MjmlSpacer } from '../../entities/MjmlSpacer/MjmlSpacer'
+import { MjmlText } from '../../entities/MjmlText/MjmlText'
 
 interface ComponentItemProps {
   icon: React.ComponentType<any>;
