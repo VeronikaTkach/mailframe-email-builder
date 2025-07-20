@@ -1,14 +1,14 @@
-import React from 'react'
+import React from 'react';
 
-import { Container } from '../../entities/Container'
-import { MjmlButton } from '../../entities/MjmlButton'
-import { MjmlColumn } from '../../entities/MjmlColumn'
-import { MjmlImage } from '../../entities/MjmlImage'
-import { MjmlSection } from '../../entities/MjmlSection/MjmlSection'
-import { MjmlSocialBlock } from '../../entities/MjmlSocialBlock'
-import { MjmlSpacer } from '../../entities/MjmlSpacer/MjmlSpacer'
-import { MjmlText } from '../../entities/MjmlText/MjmlText'
-import { MjmlWrapper } from '../../entities/MjmlWrapper/MjmlWrapper'
+import { Container } from '../../entities/Container';
+import { MjmlButton } from '../../entities/MjmlButton';
+import { MjmlColumn } from '../../entities/MjmlColumn';
+import { MjmlImage } from '../../entities/MjmlImage';
+import { MjmlSection } from '../../entities/MjmlSection/MjmlSection';
+import { MjmlSocialBlock } from '../../entities/MjmlSocialBlock';
+import { MjmlSpacer } from '../../entities/MjmlSpacer/MjmlSpacer';
+import { MjmlText } from '../../entities/MjmlText/MjmlText';
+import { MjmlWrapper } from '../../entities/MjmlWrapper/MjmlWrapper';
 
 export const components = {
   Container,
@@ -33,9 +33,7 @@ export type NodeData = {
   linkedNodes?: Record<string, string>;
 };
 
-export const jsonToElement = (
-  nodeData: NodeData,
-): React.ReactElement | null => {
+export const jsonToElement = (nodeData: NodeData): React.ReactElement | null => {
   const {
     type: { resolvedName },
     props,
@@ -53,4 +51,4 @@ export const jsonToElement = (
   const children = nodes.map(jsonToElement).filter(Boolean);
 
   return React.createElement(Component, props, ...children);
-}; 
+};

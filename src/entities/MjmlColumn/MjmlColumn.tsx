@@ -1,8 +1,10 @@
-import { useNode } from "@craftjs/core"
-import { MjmlColumnSettings } from "./MjmlColumnSettings";
+import { useNode } from '@craftjs/core';
+import { MjmlColumnSettings } from './MjmlColumnSettings';
 
 export const MjmlColumn = ({ children, width, ...props }: any) => {
-  const { connectors: { connect, drag } } = useNode();
+  const {
+    connectors: { connect, drag },
+  } = useNode();
   return (
     <div
       {...props}
@@ -35,5 +37,5 @@ MjmlColumn.craft = {
   },
   rules: {
     canMoveIn: () => true,
-  }
+  },
 };

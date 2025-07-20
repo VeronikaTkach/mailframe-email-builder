@@ -1,7 +1,7 @@
-import { useNode } from '@craftjs/core'
-import { Button } from '@consta/uikit/Button'
-import { Text as CUIText } from '@consta/uikit/Text'
-import { TextField } from '@consta/uikit/TextField'
+import { useNode } from '@craftjs/core';
+import { Button } from '@consta/uikit/Button';
+import { Text as CUIText } from '@consta/uikit/Text';
+import { TextField } from '@consta/uikit/TextField';
 
 export const MjmlButtonSettings = () => {
   const {
@@ -9,13 +9,13 @@ export const MjmlButtonSettings = () => {
     props,
   } = useNode((node) => ({
     props: node.data.props,
-  }))
+  }));
 
   const alignOptions = [
     { label: 'По левому краю', value: 'left' },
     { label: 'По центру', value: 'center' },
     { label: 'По правому краю', value: 'right' },
-  ]
+  ];
 
   return (
     <div className="space-y-6">
@@ -62,8 +62,8 @@ export const MjmlButtonSettings = () => {
           type="number"
           value={String(parseInt(props.borderRadius) || 3)}
           onChange={(value) => {
-            const num = parseInt(value || '0', 10)
-            setProp((props: any) => (props.borderRadius = `${num}px`))
+            const num = parseInt(value || '0', 10);
+            setProp((props: any) => (props.borderRadius = `${num}px`));
           }}
           size="s"
           className="w-full"
@@ -101,13 +101,7 @@ export const MjmlButtonSettings = () => {
               view={props.align === align.value ? 'primary' : 'secondary'}
               size="xs"
               onClick={() => setProp((props: any) => (props.align = align.value))}
-              label={
-                align.value === 'left'
-                  ? '⬅'
-                  : align.value === 'center'
-                  ? '↔'
-                  : '➡'
-              }
+              label={align.value === 'left' ? '⬅' : align.value === 'center' ? '↔' : '➡'}
             />
           ))}
         </div>
@@ -132,10 +126,7 @@ export const MjmlButtonSettings = () => {
                 view="secondary"
                 onClick={() =>
                   setProp(
-                    (props: any) =>
-                      (props[side] = `${
-                        (parseInt(props[side], 10) || 0) - 1
-                      }px`),
+                    (props: any) => (props[side] = `${(parseInt(props[side], 10) || 0) - 1}px`),
                   )
                 }
                 label="-"
@@ -143,9 +134,7 @@ export const MjmlButtonSettings = () => {
               <TextField
                 type="number"
                 value={String(parseInt(props[side], 10) || 0)}
-                onChange={(value) =>
-                  setProp((props: any) => (props[side] = `${value}px`))
-                }
+                onChange={(value) => setProp((props: any) => (props[side] = `${value}px`))}
                 size="xs"
                 className="w-12"
               />
@@ -154,10 +143,7 @@ export const MjmlButtonSettings = () => {
                 view="secondary"
                 onClick={() =>
                   setProp(
-                    (props: any) =>
-                      (props[side] = `${
-                        (parseInt(props[side], 10) || 0) + 1
-                      }px`),
+                    (props: any) => (props[side] = `${(parseInt(props[side], 10) || 0) + 1}px`),
                   )
                 }
                 label="+"
@@ -167,5 +153,5 @@ export const MjmlButtonSettings = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};

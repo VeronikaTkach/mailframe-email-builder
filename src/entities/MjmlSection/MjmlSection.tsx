@@ -1,5 +1,5 @@
 import { useNode, type Node } from '@craftjs/core';
-import { MjmlBlock } from '../MjmlBlock'
+import { MjmlBlock } from '../MjmlBlock';
 import { MjmlSectionSettings } from './MjmlSectionSettings';
 
 export const MjmlSection = ({ children, ...props }: any) => {
@@ -29,14 +29,12 @@ export const MjmlSection = ({ children, ...props }: any) => {
 };
 
 MjmlSection.craft = {
-  props: {
-  },
+  props: {},
   name: 'Section',
   related: {
     settings: MjmlSectionSettings,
   },
   rules: {
-    canMoveIn: (nodes: Node[]) =>
-      nodes.every((node) => node.data.type === MjmlBlock),
+    canMoveIn: (nodes: Node[]) => nodes.every((node) => node.data.type === MjmlBlock),
   },
 };

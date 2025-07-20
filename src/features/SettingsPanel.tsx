@@ -1,5 +1,5 @@
-import { useEditor } from "@craftjs/core";
-import React from "react";
+import { useEditor } from '@craftjs/core';
+import React from 'react';
 
 export const SettingsPanel = () => {
   const { selected, actions } = useEditor((state, query) => {
@@ -20,19 +20,62 @@ export const SettingsPanel = () => {
   });
 
   return (
-    <div style={{ width: '280px', background: '#282c34', padding: '20px', borderLeft: '1px solid #444', color: '#fff', overflowY: 'auto' }}>
+    <div
+      style={{
+        width: '280px',
+        background: '#282c34',
+        padding: '20px',
+        borderLeft: '1px solid #444',
+        color: '#fff',
+        overflowY: 'auto',
+      }}
+    >
       {selected ? (
         <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '20px',
+            }}
+          >
             <h3 style={{ color: '#fff', margin: 0 }}>{selected.name}</h3>
             <div style={{ display: 'flex', gap: '10px' }}>
-              <button onClick={() => actions.delete(selected.id)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '18px' }}>
+              <button
+                onClick={() => actions.delete(selected.id)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#fff',
+                  cursor: 'pointer',
+                  fontSize: '18px',
+                }}
+              >
                 🗑️
               </button>
-              <button onClick={() => actions.history.undo()} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '18px' }}>
+              <button
+                onClick={() => actions.history.undo()}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#fff',
+                  cursor: 'pointer',
+                  fontSize: '18px',
+                }}
+              >
                 ↩️
               </button>
-              <button onClick={() => actions.history.redo()} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '18px' }}>
+              <button
+                onClick={() => actions.history.redo()}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#fff',
+                  cursor: 'pointer',
+                  fontSize: '18px',
+                }}
+              >
                 ↪️
               </button>
             </div>

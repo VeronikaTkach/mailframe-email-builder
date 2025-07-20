@@ -1,7 +1,7 @@
-import { Copy, GripVertical, Save, Trash2 } from 'lucide-react'
-import React, { type DragEvent, type MouseEvent } from 'react'
-import ReactDOM from 'react-dom'
-import { PanelButton } from './PanelButton'
+import { Copy, GripVertical, Save, Trash2 } from 'lucide-react';
+import React, { type DragEvent, type MouseEvent } from 'react';
+import ReactDOM from 'react-dom';
+import { PanelButton } from './PanelButton';
 
 type NodeToolbarProps = {
   deletable: boolean;
@@ -55,4 +55,4 @@ export const NodeToolbar = ({
     </div>,
     document.body,
   );
-}; 
+};

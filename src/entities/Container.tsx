@@ -1,28 +1,32 @@
-import { useNode } from "@craftjs/core";
+import { useNode } from '@craftjs/core';
 
 export const Container = ({
   children,
-  background = "#fff",
+  background = '#fff',
   borderRadius = 8,
   padding = 20,
   emailWidth = 730,
   style = {},
   ...props
 }: any) => {
-  const { connectors: { connect, drag } } = useNode();
+  const {
+    connectors: { connect, drag },
+  } = useNode();
 
   return (
     <div
       {...props}
-      ref={ref => { if (ref) connect(drag(ref)); }}
+      ref={(ref) => {
+        if (ref) connect(drag(ref));
+      }}
       style={{
         background,
         borderRadius,
         padding,
         width: emailWidth,
-        margin: "0 auto",
+        margin: '0 auto',
         minHeight: 500,
-        position: "relative",
+        position: 'relative',
         ...style,
       }}
     >

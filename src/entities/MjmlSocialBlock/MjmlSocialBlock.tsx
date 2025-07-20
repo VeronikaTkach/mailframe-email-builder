@@ -1,8 +1,8 @@
-import React from 'react'
-import type { UserComponent } from '@craftjs/core'
-import { useNode } from '@craftjs/core'
-import type { MjmlSocialBlockProps } from './MjmlSocialBlock.types'
-import { MjmlSocialBlockSettings } from './MjmlSocialBlockSettings'
+import React from 'react';
+import type { UserComponent } from '@craftjs/core';
+import { useNode } from '@craftjs/core';
+import type { MjmlSocialBlockProps } from './MjmlSocialBlock.types';
+import { MjmlSocialBlockSettings } from './MjmlSocialBlockSettings';
 
 export const MjmlSocialBlock: UserComponent<MjmlSocialBlockProps> = ({
   align,
@@ -11,10 +11,10 @@ export const MjmlSocialBlock: UserComponent<MjmlSocialBlockProps> = ({
 }) => {
   const {
     connectors: { connect, drag },
-  } = useNode()
+  } = useNode();
 
   const justifyContent =
-    align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center'
+    align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center';
 
   return (
     <div
@@ -31,8 +31,8 @@ export const MjmlSocialBlock: UserComponent<MjmlSocialBlockProps> = ({
     >
       {children}
     </div>
-  )
-}
+  );
+};
 
 MjmlSocialBlock.craft = {
   props: {
@@ -46,4 +46,4 @@ MjmlSocialBlock.craft = {
     canMoveIn: (nodes: any[]) =>
       nodes.every((node) => node.data.type && node.data.type.displayName === 'Иконка соцсети'),
   },
-}
+};

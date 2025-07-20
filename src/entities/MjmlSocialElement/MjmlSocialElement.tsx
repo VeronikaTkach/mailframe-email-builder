@@ -1,17 +1,13 @@
-import React from 'react'
-import type { UserComponent } from '@craftjs/core'
-import { useNode } from '@craftjs/core'
-import type { MjmlSocialElementProps } from './MjmlSocialElement.types'
-import { MjmlSocialElementSettings } from './MjmlSocialElementSettings'
+import React from 'react';
+import type { UserComponent } from '@craftjs/core';
+import { useNode } from '@craftjs/core';
+import type { MjmlSocialElementProps } from './MjmlSocialElement.types';
+import { MjmlSocialElementSettings } from './MjmlSocialElementSettings';
 
-export const MjmlSocialElement: UserComponent<MjmlSocialElementProps> = ({
-  href,
-  src,
-  alt,
-}) => {
+export const MjmlSocialElement: UserComponent<MjmlSocialElementProps> = ({ href, src, alt }) => {
   const {
     connectors: { connect, drag },
-  } = useNode()
+  } = useNode();
   return (
     <a
       ref={(ref: any) => connect(drag(ref))}
@@ -21,8 +17,8 @@ export const MjmlSocialElement: UserComponent<MjmlSocialElementProps> = ({
     >
       <img src={src} alt={alt} style={{ width: '32px' }} />
     </a>
-  )
-}
+  );
+};
 
 MjmlSocialElement.craft = {
   props: {
@@ -34,4 +30,4 @@ MjmlSocialElement.craft = {
   related: {
     settings: MjmlSocialElementSettings,
   },
-}
+};

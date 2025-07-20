@@ -11,11 +11,7 @@ interface HeaderProps {
   onExport: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({
-  templateName,
-  onTemplateNameChange,
-  onExport,
-}) => {
+export const Header: React.FC<HeaderProps> = ({ templateName, onTemplateNameChange, onExport }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [localName, setLocalName] = useState(templateName);
 
@@ -47,13 +43,13 @@ export const Header: React.FC<HeaderProps> = ({
             boxShadow: '0px 2px 8px 0px rgba(0,32,51,0.16)',
             border: '1px solid #E5E6EB',
             width: '40px',
-            height: '40px'
+            height: '40px',
           }}
         />
         {isEditing ? (
           <TextField
             value={localName}
-            onChange={v => setLocalName(v || '')}
+            onChange={(v) => setLocalName(v || '')}
             onBlur={handleNameSubmit}
             onKeyDown={handleKeyDown}
             size="s"
@@ -88,14 +84,9 @@ export const Header: React.FC<HeaderProps> = ({
           iconLeft={IconKebab}
           size="m"
           className="rounded-full"
-          style={{ color: '#0078D2'}}
+          style={{ color: '#0078D2' }}
         />
-        <Button
-          view="primary"
-          size="m"
-          label="Создать рассылку"
-          onClick={onExport}
-        />
+        <Button view="primary" size="m" label="Создать рассылку" onClick={onExport} />
       </div>
     </header>
   );

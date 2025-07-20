@@ -1,4 +1,4 @@
-import React from 'react'
+import React from 'react';
 
 type PanelButtonProps = {
   children: React.ReactNode;
@@ -20,4 +20,4 @@ export const PanelButton = React.forwardRef<HTMLButtonElement, PanelButtonProps>
   ),
 );
 
-PanelButton.displayName = 'PanelButton'; 
+PanelButton.displayName = 'PanelButton';

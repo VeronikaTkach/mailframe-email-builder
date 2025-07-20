@@ -1,5 +1,5 @@
 export interface MjmlSocialElementProps {
-  href: string
-  src: string
-  alt: string
+  href: string;
+  src: string;
+  alt: string;
 }

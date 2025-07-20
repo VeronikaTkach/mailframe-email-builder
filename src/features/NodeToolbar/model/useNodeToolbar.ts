@@ -1,7 +1,7 @@
-import { useEditor, useNode } from '@craftjs/core'
-import type { DragEvent, MouseEvent } from 'react'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { copyNode } from './copyNode'
+import { useEditor, useNode } from '@craftjs/core';
+import type { DragEvent, MouseEvent } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { copyNode } from './copyNode';
 
 export const useNodeToolbar = () => {
   const {
@@ -91,9 +91,12 @@ export const useNodeToolbar = () => {
     if (deletable) actions.delete(id);
   };
 
-  const dragRef = useCallback((el: HTMLButtonElement | null) => {
-    if (el) drag(el);
-  }, [drag]);
+  const dragRef = useCallback(
+    (el: HTMLButtonElement | null) => {
+      if (el) drag(el);
+    },
+    [drag],
+  );
 
   return {
     id,
@@ -108,4 +111,4 @@ export const useNodeToolbar = () => {
     handleDelete,
     handleSave,
   };
-}; 
+};

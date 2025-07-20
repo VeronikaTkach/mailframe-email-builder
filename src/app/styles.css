@@ -1,12 +1,12 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
-  --primary:   #33363C;
+  --primary: #33363c;
   --secondary: #687182;
-  --stroke:    #B8CAD5;
-  --accent:    #0078D2;
-  --default:   #A6B1B8;
-  --background:#F2F4F4;
+  --stroke: #b8cad5;
+  --accent: #0078d2;
+  --default: #a6b1b8;
+  --background: #f2f4f4;
 }
 
 /* Custom styles for email editor */
@@ -59,10 +59,10 @@
 }
 
 .MixFocus {
-    --mix-focus-color-one: transparent;
-    --mix-focus-color-two: transparent;
+  --mix-focus-color-one: transparent;
+  --mix-focus-color-two: transparent;
 }
 
 .TabsFitModeDropdownWrapper {
-    justify-content: center;
+  justify-content: center;
 }

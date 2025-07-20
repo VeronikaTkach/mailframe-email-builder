@@ -1,23 +1,23 @@
-import { IconArrowUp } from '@consta/icons/IconArrowUp'
-import { IconColumns } from '@consta/icons/IconColumns'
-import { IconDraggable } from '@consta/icons/IconDraggable'
-import { IconPanelBottom } from '@consta/icons/IconPanelBottom'
-import { IconPhoto } from '@consta/icons/IconPhoto'
-import { IconShare } from '@consta/icons/IconShare'
-import { IconType } from '@consta/icons/IconType'
-import { Tabs } from '@consta/uikit/Tabs'
-import { Text } from '@consta/uikit/Text'
-import { Element, useEditor } from '@craftjs/core'
-import React, { useState } from 'react'
+import { IconArrowUp } from '@consta/icons/IconArrowUp';
+import { IconColumns } from '@consta/icons/IconColumns';
+import { IconDraggable } from '@consta/icons/IconDraggable';
+import { IconPanelBottom } from '@consta/icons/IconPanelBottom';
+import { IconPhoto } from '@consta/icons/IconPhoto';
+import { IconShare } from '@consta/icons/IconShare';
+import { IconType } from '@consta/icons/IconType';
+import { Tabs } from '@consta/uikit/Tabs';
+import { Text } from '@consta/uikit/Text';
+import { Element, useEditor } from '@craftjs/core';
+import React, { useState } from 'react';
 
-import { MjmlBlock } from '../../entities/MjmlBlock'
-import { MjmlButton } from '../../entities/MjmlButton'
-import { MjmlImage } from '../../entities/MjmlImage'
-import { MjmlSection } from '../../entities/MjmlSection'
-import { MjmlSocialBlock } from '../../entities/MjmlSocialBlock'
-import { MjmlSocialElement } from '../../entities/MjmlSocialElement'
-import { MjmlSpacer } from '../../entities/MjmlSpacer'
-import { MjmlText } from '../../entities/MjmlText'
+import { MjmlBlock } from '../../entities/MjmlBlock';
+import { MjmlButton } from '../../entities/MjmlButton';
+import { MjmlImage } from '../../entities/MjmlImage';
+import { MjmlSection } from '../../entities/MjmlSection';
+import { MjmlSocialBlock } from '../../entities/MjmlSocialBlock';
+import { MjmlSocialElement } from '../../entities/MjmlSocialElement';
+import { MjmlSpacer } from '../../entities/MjmlSpacer';
+import { MjmlText } from '../../entities/MjmlText';
 
 interface ComponentItemProps {
   icon: React.ComponentType<any>;
@@ -67,10 +67,7 @@ const ComponentItem: React.FC<ComponentItemProps> = ({
         </Text>
       </div>
       <div className="flex justify-center pb-2">
-        <IconDraggable
-          size="s"
-          className="transform rotate-90 text-gray-300"
-        />
+        <IconDraggable size="s" className="transform rotate-90 text-gray-300" />
       </div>
     </div>
   );
@@ -160,12 +157,14 @@ export const Sidebar: React.FC = () => {
       <div className="pt-4 pb-2 w-full flex justify-center">
         <Tabs
           value={tab ?? tabs[0]}
-          onChange={value => { if (value) setTab(value); }}
+          onChange={(value) => {
+            if (value) setTab(value);
+          }}
           items={tabs}
           size="m"
           view="clear"
           linePosition="bottom"
-          getItemLabel={item => item.name}
+          getItemLabel={(item) => item.name}
           className="custom-sidebar-tabs"
         />
       </div>
@@ -193,5 +192,3 @@ export const Sidebar: React.FC = () => {
     </div>
   );
 };
-
-

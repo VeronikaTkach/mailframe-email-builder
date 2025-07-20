@@ -15,9 +15,7 @@ export const CanvasSettingsPanel: React.FC = () => {
   // Получаем actions и prop-ы root-элемента
   const { rootNode } = useEditor((state) => {
     const entry = Object.entries(state.nodes).find(
-      ([, node]: any) =>
-        node.data?.name === 'Container' &&
-        !node.data?.parent
+      ([, node]: any) => node.data?.name === 'Container' && !node.data?.parent,
     );
     return { rootNode: entry ? entry[1] : undefined };
   });
@@ -109,11 +107,13 @@ export const CanvasSettingsPanel: React.FC = () => {
     <div className="space-y-5">
       {/* Цвет фона */}
       <div>
-        <Text size="xs" view="secondary" className="mb-1 block">Цвет фона</Text>
+        <Text size="xs" view="secondary" className="mb-1 block">
+          Цвет фона
+        </Text>
         <div className="flex items-center space-x-3">
           <input
             type="color"
-            value={isValidHex(bgInput) ? bgInput : "#ffffff"}
+            value={isValidHex(bgInput) ? bgInput : '#ffffff'}
             onChange={(e) => {
               handleSetBackground(e.target.value);
               setBgInput(e.target.value);
@@ -123,7 +123,7 @@ export const CanvasSettingsPanel: React.FC = () => {
           <input
             type="text"
             value={bgInput}
-            onChange={e => setBgInput(e.target.value)}
+            onChange={(e) => setBgInput(e.target.value)}
             onBlur={() => {
               if (isValidHex(bgInput)) handleSetBackground(bgInput);
               else setBgInput(background);
@@ -137,17 +137,21 @@ export const CanvasSettingsPanel: React.FC = () => {
       {/* Фоновое изображение */}
       <div>
         <div className="flex items-center justify-between mb-1">
-          <Text size="xs" view="secondary">Фоновое изображение</Text>
+          <Text size="xs" view="secondary">
+            Фоновое изображение
+          </Text>
           <Switch
             checked={hasBgImage}
-            onChange={e => handleSetHasBgImage(e.target.checked)}
+            onChange={(e) => handleSetHasBgImage(e.target.checked)}
             size="xs"
           />
         </div>
         {hasBgImage && (
           <div className="border-2 border-dashed border-blue-200 rounded-lg p-3 mb-2 bg-blue-50 flex flex-col items-center">
             <IconUpload size="l" className="text-blue-400 mb-1" />
-            <div className="text-xs text-center text-gray-600 mb-2">Перетащите сюда файл для загрузки</div>
+            <div className="text-xs text-center text-gray-600 mb-2">
+              Перетащите сюда файл для загрузки
+            </div>
             <div className="text-xs text-gray-400 mb-2">
               Поддерживаемые форматы: PNG, TIFF, JPG. <br />
               Подходят файлы до 1,5 МБ.
@@ -171,12 +175,7 @@ export const CanvasSettingsPanel: React.FC = () => {
             {bgImage && (
               <div className="mt-2 flex items-center space-x-2">
                 <span className="text-xs text-gray-500">{bgImage.name}</span>
-                <Button
-                  size="xs"
-                  view="clear"
-                  label="Удалить"
-                  onClick={handleResetBgImage}
-                />
+                <Button size="xs" view="clear" label="Удалить" onClick={handleResetBgImage} />
               </div>
             )}
           </div>
@@ -185,7 +184,9 @@ export const CanvasSettingsPanel: React.FC = () => {
 
       {/* Ширина письма */}
       <div>
-        <Text size="xs" view="secondary" className="mb-1 block">Ширина письма</Text>
+        <Text size="xs" view="secondary" className="mb-1 block">
+          Ширина письма
+        </Text>
         <div className="flex items-center space-x-2">
           <Button
             size="xs"
@@ -198,7 +199,7 @@ export const CanvasSettingsPanel: React.FC = () => {
             value={emailWidth}
             min={320}
             max={900}
-            onChange={e => handleSetWidth(Number(e.target.value))}
+            onChange={(e) => handleSetWidth(Number(e.target.value))}
             className="border px-2 py-1 w-16 text-center rounded text-xs"
           />
           <span className="text-xs">px</span>
@@ -213,7 +214,9 @@ export const CanvasSettingsPanel: React.FC = () => {
 
       {/* Border radius */}
       <div>
-        <Text size="xs" view="secondary" className="mb-1 block">Скругление</Text>
+        <Text size="xs" view="secondary" className="mb-1 block">
+          Скругление
+        </Text>
         <div className="flex items-center space-x-2">
           <Button
             size="xs"
@@ -226,7 +229,7 @@ export const CanvasSettingsPanel: React.FC = () => {
             value={borderRadius}
             min={0}
             max={50}
-            onChange={e => handleSetBorderRadius(Number(e.target.value))}
+            onChange={(e) => handleSetBorderRadius(Number(e.target.value))}
             className="border px-2 py-1 w-16 text-center rounded text-xs"
           />
           <span className="text-xs">px</span>
@@ -241,17 +244,21 @@ export const CanvasSettingsPanel: React.FC = () => {
 
       {/* Отступы */}
       <div>
-        <Text size="xs" view="secondary" className="mb-1 block">Отступы</Text>
+        <Text size="xs" view="secondary" className="mb-1 block">
+          Отступы
+        </Text>
         <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-xs">
           {(['top', 'right', 'bottom', 'left'] as const).map((side) => (
             <div className="flex items-center space-x-1" key={side}>
               <span className="w-10 capitalize">
-                {{
-                  top: 'Верх',
-                  right: 'Правая',
-                  bottom: 'Низ',
-                  left: 'Левая',
-                }[side]}
+                {
+                  {
+                    top: 'Верх',
+                    right: 'Правая',
+                    bottom: 'Низ',
+                    left: 'Левая',
+                  }[side]
+                }
               </span>
               <Button
                 size="xs"
@@ -264,9 +271,7 @@ export const CanvasSettingsPanel: React.FC = () => {
                 value={padding[side]}
                 min={0}
                 className="border px-1 py-1 w-9 text-center rounded"
-                onChange={e =>
-                  handleSetPadding(side, Number(e.target.value))
-                }
+                onChange={(e) => handleSetPadding(side, Number(e.target.value))}
               />
               <Button
                 size="xs"
@@ -281,22 +286,26 @@ export const CanvasSettingsPanel: React.FC = () => {
 
       {/* Подчеркивание ссылок */}
       <div className="flex items-center justify-between">
-        <Text size="xs" view="secondary">Подчеркивание ссылок</Text>
+        <Text size="xs" view="secondary">
+          Подчеркивание ссылок
+        </Text>
         <Switch
           checked={underlineLinks}
-          onChange={e => handleSetUnderlineLinks(e.target.checked)}
+          onChange={(e) => handleSetUnderlineLinks(e.target.checked)}
           size="xs"
         />
       </div>
 
       {/* Цвет ссылки */}
       <div>
-        <Text size="xs" view="secondary" className="mb-1 block">Цвет ссылки</Text>
+        <Text size="xs" view="secondary" className="mb-1 block">
+          Цвет ссылки
+        </Text>
         <div className="flex items-center space-x-3">
           <input
             type="color"
-            value={isValidHex(linkInput) ? linkInput : "#33363C"}
-            onChange={e => {
+            value={isValidHex(linkInput) ? linkInput : '#33363C'}
+            onChange={(e) => {
               handleSetLinkColor(e.target.value);
               setLinkInput(e.target.value);
             }}
@@ -305,7 +314,7 @@ export const CanvasSettingsPanel: React.FC = () => {
           <input
             type="text"
             value={linkInput}
-            onChange={e => setLinkInput(e.target.value)}
+            onChange={(e) => setLinkInput(e.target.value)}
             onBlur={() => {
               if (isValidHex(linkInput)) handleSetLinkColor(linkInput);
               else setLinkInput(linkColor);

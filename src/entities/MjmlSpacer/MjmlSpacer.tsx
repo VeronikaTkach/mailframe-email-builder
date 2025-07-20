@@ -1,19 +1,15 @@
-import { useNode } from '@craftjs/core'
-import { MjmlSpacerSettings } from './MjmlSpacerSettings'
-import type { MjmlSpacerProps } from './MjmlSpacer.types'
+import { useNode } from '@craftjs/core';
+import { MjmlSpacerSettings } from './MjmlSpacerSettings';
+import type { MjmlSpacerProps } from './MjmlSpacer.types';
 
-export const MjmlSpacer = ({
-  thickness,
-  lineStyle,
-  color,
-}: MjmlSpacerProps) => {
+export const MjmlSpacer = ({ thickness, lineStyle, color }: MjmlSpacerProps) => {
   const {
     connectors: { connect, drag },
-  } = useNode()
+  } = useNode();
   return (
     <div
       ref={(ref: HTMLDivElement | null) => {
-        if (ref) connect(drag(ref))
+        if (ref) connect(drag(ref));
       }}
       style={{
         padding: '10px 0',
@@ -21,8 +17,8 @@ export const MjmlSpacer = ({
         borderTop: `${thickness} ${lineStyle} ${color}`,
       }}
     />
-  )
-}
+  );
+};
 
 MjmlSpacer.craft = {
   props: {
@@ -34,4 +30,4 @@ MjmlSpacer.craft = {
     settings: MjmlSpacerSettings,
   },
   name: 'Отступ',
-} 
+};

@@ -1,4 +1,4 @@
-import { useNode } from '@craftjs/core'
+import { useNode } from '@craftjs/core';
 import { MjmlBlockSettings } from './MjmlBlockSettings';
 
 export const MjmlBlock = ({ children, style = {}, ...props }: any) => {
@@ -40,4 +40,4 @@ MjmlBlock.craft = {
   rules: {
     canMoveIn: () => true,
   },
-}; 
+};

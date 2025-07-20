@@ -1,7 +1,7 @@
-import { ROOT_NODE } from '@craftjs/core'
-import React from 'react'
-import { useNodeToolbar } from './model/useNodeToolbar'
-import { NodeToolbar } from './ui/NodeToolbar'
+import { ROOT_NODE } from '@craftjs/core';
+import React from 'react';
+import { useNodeToolbar } from './model/useNodeToolbar';
+import { NodeToolbar } from './ui/NodeToolbar';
 
 type RenderNodeProps = {
   render: React.ReactElement;
@@ -36,9 +36,8 @@ export const RenderNodeWithToolbar = ({ render }: RenderNodeProps) => {
           onCopy={handleCopy}
           onDelete={handleDelete}
         />
-
       )}
       {render}
     </>
   );
-}; 
+};

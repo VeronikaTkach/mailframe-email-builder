@@ -1,8 +1,10 @@
-import { useNode } from "@craftjs/core"
-import { MjmlWrapperSettings } from "./MjmlWrapperSettings";
+import { useNode } from '@craftjs/core';
+import { MjmlWrapperSettings } from './MjmlWrapperSettings';
 
 export const MjmlWrapper = ({ children, ...props }: any) => {
-  const { connectors: { connect } } = useNode();
+  const {
+    connectors: { connect },
+  } = useNode();
   return (
     <div
       {...props}
@@ -31,5 +33,5 @@ MjmlWrapper.craft = {
   },
   rules: {
     canMoveIn: (incoming: any) => incoming.every((node: any) => node.data.name === 'Section'),
-  }
+  },
 };

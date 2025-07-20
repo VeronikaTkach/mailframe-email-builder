@@ -1,5 +1,5 @@
-import { useNode } from '@craftjs/core'
-import { MjmlButtonSettings } from './MjmlButtonSettings'
+import { useNode } from '@craftjs/core';
+import { MjmlButtonSettings } from './MjmlButtonSettings';
 
 export const MjmlButton = ({
   text,
@@ -16,7 +16,7 @@ export const MjmlButton = ({
 }: any) => {
   const {
     connectors: { connect, drag },
-  } = useNode()
+  } = useNode();
   return (
     <div
       ref={(ref: any) => connect(drag(ref))}
@@ -42,8 +42,8 @@ export const MjmlButton = ({
         {text}
       </button>
     </div>
-  )
-}
+  );
+};
 
 MjmlButton.craft = {
   props: {
@@ -62,4 +62,4 @@ MjmlButton.craft = {
   related: {
     settings: MjmlButtonSettings,
   },
-}
+};

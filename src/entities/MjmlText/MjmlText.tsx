@@ -1,7 +1,7 @@
-import React, { useRef } from 'react'
-import { useNode } from '@craftjs/core'
-import type { MjmlTextProps } from './MjmlText.types'
-import { MjmlTextSettings } from './MjmlTextSettings'
+import React, { useRef } from 'react';
+import { useNode } from '@craftjs/core';
+import type { MjmlTextProps } from './MjmlText.types';
+import { MjmlTextSettings } from './MjmlTextSettings';
 
 export const MjmlText = ({
   text,
@@ -21,7 +21,10 @@ export const MjmlText = ({
   marginLeft,
   ...props
 }: MjmlTextProps) => {
-  const { connectors: { connect, drag }, setProp } = useNode();
+  const {
+    connectors: { connect, drag },
+    setProp,
+  } = useNode();
   const ref = useRef<HTMLElement>(null);
 
   const handleBlur = (e: React.FocusEvent<HTMLElement>) => {
@@ -30,7 +33,7 @@ export const MjmlText = ({
     });
   };
 
-  const Tag = tag || "p";
+  const Tag = tag || 'p';
   return (
     <Tag
       {...props}
@@ -53,40 +56,40 @@ export const MjmlText = ({
         marginRight,
         marginBottom,
         marginLeft,
-        padding: "5px 0",
-        outline: "none",
-        cursor: "text",
+        padding: '5px 0',
+        outline: 'none',
+        cursor: 'text',
       }}
       contentEditable
       suppressContentEditableWarning
       onBlur={handleBlur}
       spellCheck={false}
     >
-      {text || "Новый текст"}
+      {text || 'Новый текст'}
     </Tag>
   );
 };
 
 MjmlText.craft = {
   props: {
-    text: "Введите текст...",
-    tag: "p",
-    fontSize: "14px",
-    fontFamily: "Inter",
-    fontWeight: "normal",
-    fontStyle: "normal",
-    textDecoration: "none",
-    textTransform: "none",
-    textAlign: "left",
-    lineHeight: "1.5",
-    color: "#33363C",
-    marginTop: "0px",
-    marginRight: "0px",
-    marginBottom: "0px",
-    marginLeft: "0px",
+    text: 'Введите текст...',
+    tag: 'p',
+    fontSize: '14px',
+    fontFamily: 'Inter',
+    fontWeight: 'normal',
+    fontStyle: 'normal',
+    textDecoration: 'none',
+    textTransform: 'none',
+    textAlign: 'left',
+    lineHeight: '1.5',
+    color: '#33363C',
+    marginTop: '0px',
+    marginRight: '0px',
+    marginBottom: '0px',
+    marginLeft: '0px',
   },
-  name: "Текст",
+  name: 'Текст',
   related: {
-    settings: MjmlTextSettings
+    settings: MjmlTextSettings,
   },
 };

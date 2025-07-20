@@ -1,8 +1,8 @@
-import { useNode } from '@craftjs/core'
-import { Select } from '@consta/uikit/Select'
-import { Text } from '@consta/uikit/Text'
-import { TextField } from '@consta/uikit/TextField'
-import type { MjmlSpacerProps } from './MjmlSpacer.types'
+import { useNode } from '@craftjs/core';
+import { Select } from '@consta/uikit/Select';
+import { Text } from '@consta/uikit/Text';
+import { TextField } from '@consta/uikit/TextField';
+import type { MjmlSpacerProps } from './MjmlSpacer.types';
 
 export const MjmlSpacerSettings: React.FC = () => {
   const {
@@ -14,13 +14,13 @@ export const MjmlSpacerSettings: React.FC = () => {
     thickness: node.data.props.thickness,
     lineStyle: node.data.props.lineStyle,
     color: node.data.props.color,
-  }))
+  }));
 
   const lineStyleOptions = [
     { label: 'Сплошная', value: 'solid' as const },
     { label: 'Пунктирная', value: 'dashed' as const },
     { label: 'Точечная', value: 'dotted' as const },
-  ]
+  ];
 
   return (
     <div className="space-y-4">
@@ -32,10 +32,7 @@ export const MjmlSpacerSettings: React.FC = () => {
           type="number"
           value={String(parseInt(thickness) || 2)}
           onChange={(value) =>
-            setProp(
-              (props: MjmlSpacerProps) =>
-                (props.thickness = `${parseInt(value || '2')}px`),
-            )
+            setProp((props: MjmlSpacerProps) => (props.thickness = `${parseInt(value || '2')}px`))
           }
           className="w-full"
         />
@@ -48,13 +45,12 @@ export const MjmlSpacerSettings: React.FC = () => {
           items={lineStyleOptions}
           value={lineStyleOptions.find((o) => o.value === lineStyle)}
           onChange={(item) =>
-            setProp(
-              (props: MjmlSpacerProps) =>
-                (props.lineStyle = item?.value || 'solid'),
-            )
+            setProp((props: MjmlSpacerProps) => (props.lineStyle = item?.value || 'solid'))
           }
           getItemKey={(item: { label: string; value: 'solid' | 'dashed' | 'dotted' }) => item.value}
-          getItemLabel={(item: { label: string; value: 'solid' | 'dashed' | 'dotted' }) => item.label}
+          getItemLabel={(item: { label: string; value: 'solid' | 'dashed' | 'dotted' }) =>
+            item.label
+          }
           className="w-full"
         />
       </div>
@@ -66,13 +62,11 @@ export const MjmlSpacerSettings: React.FC = () => {
           type="color"
           value={color}
           onChange={(value) =>
-            setProp(
-              (props: MjmlSpacerProps) => (props.color = value || '#dddddd'),
-            )
+            setProp((props: MjmlSpacerProps) => (props.color = value || '#dddddd'))
           }
           className="w-full"
         />
       </div>
     </div>
-  )
-}
+  );
+};

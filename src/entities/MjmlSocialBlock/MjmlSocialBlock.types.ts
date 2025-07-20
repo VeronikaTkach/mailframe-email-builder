@@ -1,4 +1,4 @@
 export interface MjmlSocialBlockProps {
-  align: 'left' | 'center' | 'right'
-  children?: React.ReactNode
+  align: 'left' | 'center' | 'right';
+  children?: React.ReactNode;
 }

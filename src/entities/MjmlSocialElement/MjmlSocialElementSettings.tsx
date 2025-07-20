@@ -1,8 +1,8 @@
-import React from 'react'
-import { useNode } from '@craftjs/core'
-import { Text } from '@consta/uikit/Text'
-import { TextField } from '@consta/uikit/TextField'
-import type { MjmlSocialElementProps } from './MjmlSocialElement.types'
+import React from 'react';
+import { useNode } from '@craftjs/core';
+import { Text } from '@consta/uikit/Text';
+import { TextField } from '@consta/uikit/TextField';
+import type { MjmlSocialElementProps } from './MjmlSocialElement.types';
 
 export const MjmlSocialElementSettings: React.FC = () => {
   const {
@@ -14,7 +14,7 @@ export const MjmlSocialElementSettings: React.FC = () => {
     href: node.data.props.href,
     src: node.data.props.src,
     alt: node.data.props.alt,
-  }))
+  }));
 
   return (
     <div className="space-y-4">
@@ -52,5 +52,5 @@ export const MjmlSocialElementSettings: React.FC = () => {
         />
       </div>
     </div>
-  )
-}
+  );
+};

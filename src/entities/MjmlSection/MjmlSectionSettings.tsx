@@ -1,6 +1,6 @@
-import { Button } from '@consta/uikit/Button'
-import { Text } from '@consta/uikit/Text'
-import { Element, useEditor, useNode, type Node } from '@craftjs/core'
+import { Button } from '@consta/uikit/Button';
+import { Text } from '@consta/uikit/Text';
+import { Element, useEditor, useNode, type Node } from '@craftjs/core';
 import { MjmlBlock } from '../MjmlBlock';
 
 export const MjmlSectionSettings = () => {

@@ -1,11 +1,11 @@
-import { IconBackward } from '@consta/icons/IconBackward'
-import { IconForward } from '@consta/icons/IconForward'
-import { IconTrash } from '@consta/icons/IconTrash'
-import { Button } from '@consta/uikit/Button'
-import { Text } from '@consta/uikit/Text'
-import { useEditor } from "@craftjs/core"
-import React from 'react'
-import { CanvasSettingsPanel } from './CanvasSettingsPanel'
+import { IconBackward } from '@consta/icons/IconBackward';
+import { IconForward } from '@consta/icons/IconForward';
+import { IconTrash } from '@consta/icons/IconTrash';
+import { Button } from '@consta/uikit/Button';
+import { Text } from '@consta/uikit/Text';
+import { useEditor } from '@craftjs/core';
+import React from 'react';
+import { CanvasSettingsPanel } from './CanvasSettingsPanel';
 
 // Универсальная функция для получения имени компонента
 function getNodeDisplayName(node: any) {
@@ -31,17 +31,14 @@ export const PropertiesPanel: React.FC = () => {
       selected = {
         id: currentNodeId,
         name: getNodeDisplayName(node),
-        settings: node.related?.settings
+        settings: node.related?.settings,
       };
     }
     return { selected };
   });
 
   // Проверка: если выбран именно корневой контейнер (canvas)
-  const isCanvas =
-    selected &&
-    (selected.id === 'ROOT_CANVAS' ||
-      selected.name === 'Container');
+  const isCanvas = selected && (selected.id === 'ROOT_CANVAS' || selected.name === 'Container');
 
   return (
     <div className="editor-properties">
@@ -78,9 +75,11 @@ export const PropertiesPanel: React.FC = () => {
             )}
           </div>
           <div className="space-y-4">
-            {isCanvas
-              ? <CanvasSettingsPanel />
-              : selected.settings && React.createElement(selected.settings)}
+            {isCanvas ? (
+              <CanvasSettingsPanel />
+            ) : (
+              selected.settings && React.createElement(selected.settings)
+            )}
           </div>
         </div>
       ) : (

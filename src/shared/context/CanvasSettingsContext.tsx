@@ -39,13 +39,20 @@ export const CanvasSettingsProvider: React.FC<{ children: React.ReactNode }> = (
   return (
     <CanvasSettingsContext.Provider
       value={{
-        background, setBackground,
-        hasBgImage, setHasBgImage,
-        bgImage, setBgImage,
-        emailWidth, setEmailWidth,
-        padding, setPadding,
-        underlineLinks, setUnderlineLinks,
-        linkColor, setLinkColor
+        background,
+        setBackground,
+        hasBgImage,
+        setHasBgImage,
+        bgImage,
+        setBgImage,
+        emailWidth,
+        setEmailWidth,
+        padding,
+        setPadding,
+        underlineLinks,
+        setUnderlineLinks,
+        linkColor,
+        setLinkColor,
       }}
     >
       {children}

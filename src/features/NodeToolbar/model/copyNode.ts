@@ -1,4 +1,4 @@
-import type { Node, NodeId, SerializedNode } from '@craftjs/core'
+import type { Node, NodeId, SerializedNode } from '@craftjs/core';
 
 type CopyNodeActions = {
   add: (node: Node, parentId: NodeId, index?: number) => void;
@@ -9,19 +9,12 @@ type CopyNodeQuery = {
   getSerializedNodes: () => Record<string, SerializedNode>;
 };
 
-export const copyNode = (
-  actions: CopyNodeActions,
-  query: CopyNodeQuery,
-  id: NodeId,
-) => {
+export const copyNode = (actions: CopyNodeActions, query: CopyNodeQuery, id: NodeId) => {
   if (id === 'ROOT') return;
 
   const allNodes = query.getSerializedNodes();
 
-  const findDescendants = (
-    nodeId: string,
-    collectedIds = new Set<string>(),
-  ): Set<string> => {
+  const findDescendants = (nodeId: string, collectedIds = new Set<string>()): Set<string> => {
     if (!nodeId || collectedIds.has(nodeId)) {
       return collectedIds;
     }
@@ -60,9 +53,7 @@ export const copyNode = (
       node.parent = idMap.get(node.parent) || node.parent;
     }
     if (node.nodes) {
-      node.nodes = node.nodes.map(
-        (childId: string) => idMap.get(childId) || childId,
-      );
+      node.nodes = node.nodes.map((childId: string) => idMap.get(childId) || childId);
     }
     if (node.linkedNodes) {
       const newLinkedNodes: Record<string, string> = {};
@@ -97,4 +88,4 @@ export const copyNode = (
   } as Record<string, SerializedNode>;
 
   actions.deserialize(finalNodes);
-}; 
+};

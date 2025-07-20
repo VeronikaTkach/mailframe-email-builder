@@ -1,24 +1,51 @@
-import React from 'react'
-import { useNode } from '@craftjs/core'
-import { Button } from '@consta/uikit/Button'
-import { Select } from '@consta/uikit/Select'
-import { Text as CUIText } from '@consta/uikit/Text'
-import { TextField } from '@consta/uikit/TextField'
-import type { MjmlTextProps } from './MjmlText.types'
+import React from 'react';
+import { useNode } from '@craftjs/core';
+import { Button } from '@consta/uikit/Button';
+import { Select } from '@consta/uikit/Select';
+import { Text as CUIText } from '@consta/uikit/Text';
+import { TextField } from '@consta/uikit/TextField';
+import type { MjmlTextProps } from './MjmlText.types';
 
 const insertTypes = [
   {
-    icon: (props: any) => <svg width="18" height="18" viewBox="0 0 24 24"><rect width="24" height="24" fill="#d4d4d4"/><rect x="4" y="4" width="16" height="16" fill="#fff" stroke="#aaa" strokeWidth="1"/><rect x="7" y="7" width="4" height="4" fill="#eee" stroke="#aaa" strokeWidth="0.5"/><rect x="13" y="7" width="4" height="4" fill="#eee" stroke="#aaa" strokeWidth="0.5"/><rect x="7" y="13" width="4" height="4" fill="#eee" stroke="#aaa" strokeWidth="0.5"/><rect x="13" y="13" width="4" height="4" fill="#eee" stroke="#aaa" strokeWidth="0.5"/></svg>,
+    icon: (props: any) => (
+      <svg width="18" height="18" viewBox="0 0 24 24">
+        <rect width="24" height="24" fill="#d4d4d4" />
+        <rect x="4" y="4" width="16" height="16" fill="#fff" stroke="#aaa" strokeWidth="1" />
+        <rect x="7" y="7" width="4" height="4" fill="#eee" stroke="#aaa" strokeWidth="0.5" />
+        <rect x="13" y="7" width="4" height="4" fill="#eee" stroke="#aaa" strokeWidth="0.5" />
+        <rect x="7" y="13" width="4" height="4" fill="#eee" stroke="#aaa" strokeWidth="0.5" />
+        <rect x="13" y="13" width="4" height="4" fill="#eee" stroke="#aaa" strokeWidth="0.5" />
+      </svg>
+    ),
     value: 'table',
     label: 'Таблица',
   },
   {
-    icon: (props: any) => <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="7" cy="7" r="2" fill="#aaa" /><rect x="11" y="6" width="8" height="2" fill="#eee" /><circle cx="7" cy="17" r="2" fill="#aaa" /><rect x="11" y="16" width="8" height="2" fill="#eee" /></svg>,
+    icon: (props: any) => (
+      <svg width="18" height="18" viewBox="0 0 24 24">
+        <circle cx="7" cy="7" r="2" fill="#aaa" />
+        <rect x="11" y="6" width="8" height="2" fill="#eee" />
+        <circle cx="7" cy="17" r="2" fill="#aaa" />
+        <rect x="11" y="16" width="8" height="2" fill="#eee" />
+      </svg>
+    ),
     value: 'ul',
     label: 'Список',
   },
   {
-    icon: (props: any) => <svg width="18" height="18" viewBox="0 0 24 24"><text x="5" y="9" fontSize="6" fill="#aaa">1.</text><rect x="11" y="6" width="8" height="2" fill="#eee" /><text x="5" y="19" fontSize="6" fill="#aaa">2.</text><rect x="11" y="16" width="8" height="2" fill="#eee" /></svg>,
+    icon: (props: any) => (
+      <svg width="18" height="18" viewBox="0 0 24 24">
+        <text x="5" y="9" fontSize="6" fill="#aaa">
+          1.
+        </text>
+        <rect x="11" y="6" width="8" height="2" fill="#eee" />
+        <text x="5" y="19" fontSize="6" fill="#aaa">
+          2.
+        </text>
+        <rect x="11" y="16" width="8" height="2" fill="#eee" />
+      </svg>
+    ),
     value: 'ol',
     label: 'Нумерованный',
   },
@@ -84,7 +111,7 @@ export const MjmlTextSettings: React.FC = () => {
         </CUIText>
         <Select
           items={fontOptions}
-          value={fontOptions.find(f => f.value === props.fontFamily)}
+          value={fontOptions.find((f) => f.value === props.fontFamily)}
           onChange={(value) => setProp((props: any) => (props.fontFamily = value?.value))}
           getItemKey={(item) => item.value}
           getItemLabel={(item) => item.label}
@@ -101,31 +128,59 @@ export const MjmlTextSettings: React.FC = () => {
           <Button
             view={props.fontWeight === 'bold' ? 'primary' : 'secondary'}
             size="xs"
-            onClick={() => setProp((props: any) => (props.fontWeight = props.fontWeight === 'bold' ? 'normal' : 'bold'))}
+            onClick={() =>
+              setProp(
+                (props: any) =>
+                  (props.fontWeight = props.fontWeight === 'bold' ? 'normal' : 'bold'),
+              )
+            }
             label="B"
           />
           <Button
             view={props.fontStyle === 'italic' ? 'primary' : 'secondary'}
             size="xs"
-            onClick={() => setProp((props: any) => (props.fontStyle = props.fontStyle === 'italic' ? 'normal' : 'italic'))}
+            onClick={() =>
+              setProp(
+                (props: any) =>
+                  (props.fontStyle = props.fontStyle === 'italic' ? 'normal' : 'italic'),
+              )
+            }
             label="I"
           />
           <Button
             view={props.textDecoration === 'underline' ? 'primary' : 'secondary'}
             size="xs"
-            onClick={() => setProp((props: any) => (props.textDecoration = props.textDecoration === 'underline' ? 'none' : 'underline'))}
+            onClick={() =>
+              setProp(
+                (props: any) =>
+                  (props.textDecoration =
+                    props.textDecoration === 'underline' ? 'none' : 'underline'),
+              )
+            }
             label="U"
           />
           <Button
             view={props.textDecoration === 'line-through' ? 'primary' : 'secondary'}
             size="xs"
-            onClick={() => setProp((props: any) => (props.textDecoration = props.textDecoration === 'line-through' ? 'none' : 'line-through'))}
+            onClick={() =>
+              setProp(
+                (props: any) =>
+                  (props.textDecoration =
+                    props.textDecoration === 'line-through' ? 'none' : 'line-through'),
+              )
+            }
             label="S"
           />
           <Button
             view={props.textTransform === 'uppercase' ? 'primary' : 'secondary'}
             size="xs"
-            onClick={() => setProp((props: any) => (props.textTransform = props.textTransform === 'uppercase' ? 'none' : 'uppercase'))}
+            onClick={() =>
+              setProp(
+                (props: any) =>
+                  (props.textTransform =
+                    props.textTransform === 'uppercase' ? 'none' : 'uppercase'),
+              )
+            }
             label="T"
           />
         </div>
@@ -146,13 +201,21 @@ export const MjmlTextSettings: React.FC = () => {
           <Button
             view="secondary"
             size="xs"
-            onClick={() => setProp((props: any) => (props.fontSize = `${(parseInt(props.fontSize) || 14) - 1}px`))}
+            onClick={() =>
+              setProp(
+                (props: any) => (props.fontSize = `${(parseInt(props.fontSize) || 14) - 1}px`),
+              )
+            }
             label="-"
           />
           <Button
             view="secondary"
             size="xs"
-            onClick={() => setProp((props: any) => (props.fontSize = `${(parseInt(props.fontSize) || 14) + 1}px`))}
+            onClick={() =>
+              setProp(
+                (props: any) => (props.fontSize = `${(parseInt(props.fontSize) || 14) + 1}px`),
+              )
+            }
             label="+"
           />
         </div>
@@ -182,7 +245,7 @@ export const MjmlTextSettings: React.FC = () => {
         </CUIText>
         <Select
           items={lineHeights}
-          value={lineHeights.find(f => f.value === props.lineHeight)}
+          value={lineHeights.find((f) => f.value === props.lineHeight)}
           onChange={(value) => setProp((props: any) => (props.lineHeight = value?.value))}
           getItemKey={(item) => item.value}
           getItemLabel={(item) => item.label}
@@ -227,18 +290,22 @@ export const MjmlTextSettings: React.FC = () => {
           Внешние отступы
         </CUIText>
         <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-xs">
-          {([
-            { side: 'marginTop', label: 'Верх' },
-            { side: 'marginRight', label: 'Правая' },
-            { side: 'marginBottom', label: 'Низ' },
-            { side: 'marginLeft', label: 'Левая' }
-          ] as const).map(({ side, label }) => (
+          {(
+            [
+              { side: 'marginTop', label: 'Верх' },
+              { side: 'marginRight', label: 'Правая' },
+              { side: 'marginBottom', label: 'Низ' },
+              { side: 'marginLeft', label: 'Левая' },
+            ] as const
+          ).map(({ side, label }) => (
             <div className="flex items-center space-x-1" key={side}>
               <span className="w-10">{label}</span>
               <Button
                 size="xs"
                 view="secondary"
-                onClick={() => setProp((props: any) => (props[side] = ((parseInt(props[side]) || 0) - 1) + 'px'))}
+                onClick={() =>
+                  setProp((props: any) => (props[side] = (parseInt(props[side]) || 0) - 1 + 'px'))
+                }
                 label="-"
               />
               <TextField
@@ -251,7 +318,9 @@ export const MjmlTextSettings: React.FC = () => {
               <Button
                 size="xs"
                 view="secondary"
-                onClick={() => setProp((props: any) => (props[side] = ((parseInt(props[side]) || 0) + 1) + 'px'))}
+                onClick={() =>
+                  setProp((props: any) => (props[side] = (parseInt(props[side]) || 0) + 1 + 'px'))
+                }
                 label="+"
               />
             </div>
