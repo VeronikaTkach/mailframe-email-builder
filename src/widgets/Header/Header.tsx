@@ -35,7 +35,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="flex items-center justify-between w-full py-5 px-8 bg-white shadow-sm">
+    <header className="flex items-center justify-between w-full py-5 px-8 bg-white shadow-sm border-b border-gray-200">
       {/* Левая часть */}
       <div className="flex items-center gap-13 min-w-0">
         <Button

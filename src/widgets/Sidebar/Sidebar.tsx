@@ -156,7 +156,7 @@ export const Sidebar: React.FC = () => {
   const [tab, setTab] = useState<{ name: string; value: string } | undefined>(tabs[0]);
 
   return (
-    <div className="bg-white w-[270px] min-h-screen border-r border-gray-100 flex flex-col items-center">
+    <div className="bg-white w-[270px] min-h-screen border-gray-100 flex flex-col items-center">
       <div className="pt-4 pb-2 w-full flex justify-center">
         <Tabs
           value={tab ?? tabs[0]}

@@ -17,6 +17,7 @@ import { ExportModal } from "./ExportModal/ExportModal"
 import { Header } from "./Header/Header"
 import { PropertiesPanel } from "./PropertiesPanel/PropertiesPanel"
 import { Sidebar } from "./Sidebar/Sidebar"
+import { HeaderTools } from "./HeaderTools/HeaderTools"
 
 const EmailEditor = () => {
   const [templateName, setTemplateName] = useState('Название шаблона');
@@ -73,7 +74,10 @@ const EmailEditor = () => {
         
         <div className="editor-content">
           <Sidebar />
-          <Canvas />
+          <div className="flex flex-col w-[70vw]">
+            <HeaderTools />
+            <Canvas />
+          </div>
           <PropertiesPanel />
         </div>
       </div>
