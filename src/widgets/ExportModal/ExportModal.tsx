@@ -43,7 +43,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose }) => 
         // Извлекаем props с дефолтами
         const background = props.background || '#fff';
         const borderRadius = props.borderRadius || 8;
-        const emailWidth = props.emailWidth || 730;
+        const emailWidth = props.emailWidth || 600;
+        const emailHeight = props.emailHeight || 400;
         const padding = props.padding || { top: 0, right: 0, bottom: 0, left: 0 };
         const bgImage = props.bgImageUrl; // строка base64 или ссылка
         const hasBgImage = props.hasBgImage;
@@ -53,6 +54,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose }) => 
           `background:${background}`,
           `border-radius:${borderRadius}px`,
           `width:${emailWidth}px`,
+          `height:${emailHeight}px`,
           `margin:0 auto`,
           `padding:${padding.top ?? 0}px ${padding.right ?? 0}px ${padding.bottom ?? 0}px ${padding.left ?? 0}px`,
           hasBgImage && bgImage ? `background-image:url('${bgImage}');background-size:cover;` : '',
