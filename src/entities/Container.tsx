@@ -12,7 +12,6 @@ export const Container = ({
   emailWidth = 600,
   emailHeight = 400,
   style = {},
-  ...props
 }: any) => {
   const {
     connectors: { connect, drag },
@@ -33,7 +32,6 @@ export const Container = ({
 
   return (
     <div
-      {...props}
       ref={(ref) => {
         if (ref) connect(drag(ref));
       }}
