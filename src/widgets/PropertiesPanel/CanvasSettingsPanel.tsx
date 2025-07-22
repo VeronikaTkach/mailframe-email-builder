@@ -69,7 +69,8 @@ export const CanvasSettingsPanel: React.FC = () => {
 
   // Padding
   const handleSetPadding = (side: keyof typeof padding, value: number) => {
-    updateProps({ padding: { ...padding, [side]: Math.max(0, value) } });
+    const nextPadding = { ...padding, [side]: Math.max(0, value) };
+    updateProps({ padding: nextPadding });
   };
 
   // BgImage (bool)
@@ -183,7 +184,7 @@ export const CanvasSettingsPanel: React.FC = () => {
       </div>
 
       {/* Ширина письма */}
-      <div>
+      <div className="flex">
         <Text size="xs" view="secondary" className="mb-1 block">
           Ширина письма
         </Text>
@@ -247,38 +248,39 @@ export const CanvasSettingsPanel: React.FC = () => {
         <Text size="xs" view="secondary" className="mb-1 block">
           Отступы
         </Text>
-        <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-xs">
-          {(['top', 'right', 'bottom', 'left'] as const).map((side) => (
-            <div className="flex items-center space-x-1" key={side}>
-              <span className="w-10 capitalize">
-                {
-                  {
-                    top: 'Верх',
-                    right: 'Правая',
-                    bottom: 'Низ',
-                    left: 'Левая',
-                  }[side]
-                }
-              </span>
-              <Button
-                size="xs"
-                iconLeft={IconRemove}
-                view="clear"
-                onClick={() => handleSetPadding(side, padding[side] - 1)}
-              />
-              <input
-                type="number"
-                value={padding[side]}
-                min={0}
-                className="border px-1 py-1 w-9 text-center rounded"
-                onChange={(e) => handleSetPadding(side, Number(e.target.value))}
-              />
-              <Button
-                size="xs"
-                iconLeft={IconAdd}
-                view="clear"
-                onClick={() => handleSetPadding(side, padding[side] + 1)}
-              />
+        <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-xs w-max mx-auto">
+          {(
+            [
+              { side: 'top', label: 'Верх' },
+              { side: 'right', label: 'Правая' },
+              { side: 'bottom', label: 'Низ' },
+              { side: 'left', label: 'Левая' },
+            ] as const
+          ).map(({ side, label }) => (
+            <div className="flex flex-col items-center" key={side}>
+              <span className="mb-2 text-[#545B6A] font-medium">{label}</span>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="xs"
+                  view="clear"
+                  label="−"
+                  onClick={() => handleSetPadding(side, Math.max(0, padding[side] - 1))}
+                />
+                <input
+                  type="number"
+                  value={padding[side] ?? 0}
+                  min={0}
+                  className="bg-[#F5F7FA] w-10 h-9 text-center text-[#545B6A] text-xs rounded-lg border-0 focus:outline-none font-medium"
+                  onChange={(e) => handleSetPadding(side, Math.max(0, Number(e.target.value)))}
+                  style={{ appearance: 'textfield' }}
+                />
+                <Button
+                  size="xs"
+                  view="clear"
+                  label="+"
+                  onClick={() => handleSetPadding(side, padding[side] + 1)}
+                />
+              </div>
             </div>
           ))}
         </div>
