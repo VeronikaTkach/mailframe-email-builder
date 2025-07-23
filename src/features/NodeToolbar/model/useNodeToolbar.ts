@@ -16,10 +16,16 @@ export const useNodeToolbar = () => {
   }));
 
   const { actions, query } = useEditor();
-  const { isActive, deletable } = useEditor((state) => ({
-    isActive: state.events.selected.has(id),
-    deletable: query.node(id).isDeletable(),
-  }));
+  const { isActive, deletable } = useEditor((state, query) => {
+    let deletable = false;
+    if (id && state.nodes[id]) {
+      deletable = query.node(id).isDeletable();
+    }
+    return {
+      isActive: id ? state.events.selected.has(id) : false,
+      deletable,
+    };
+  });
 
   const indicatorRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
