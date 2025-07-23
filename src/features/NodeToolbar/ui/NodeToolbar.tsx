@@ -26,16 +26,17 @@ export const NodeToolbar = ({
   onDelete,
   onSave,
 }: NodeToolbarProps) => {
+  const [open, setOpen] = React.useState(false);
+
   return ReactDOM.createPortal(
     <div
       ref={indicatorRef}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      className="fixed z-[9999] flex w-8 min-h-8 flex-col items-center gap-1 rounded-md bg-[var(--accent)] p-1"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      className={`fixed z-[9999] flex flex-col items-center transition-all duration-200
+      ${open ? 'w-9 min-h-32 bg-[var(--accent)] opacity-100 rounded-xl p-1' : 'w-8 h-8 rounded-xl opacity-50 bg-[var(--accent)]'}
+    `}
     >
-      <PanelButton title="Сохранить" onClick={onSave}>
-        <Save size={16} />
-      </PanelButton>
       <PanelButton
         title="Переместить"
         ref={dragRef}
@@ -44,14 +45,21 @@ export const NodeToolbar = ({
       >
         <GripVertical size={16} />
       </PanelButton>
-      <PanelButton title="Копировать" onClick={onCopy}>
-        <Copy size={16} />
-      </PanelButton>
-      {deletable ? (
-        <PanelButton title="Удалить" onClick={onDelete}>
-          <Trash2 size={16} />
-        </PanelButton>
-      ) : null}
+      {open && (
+        <>
+          <PanelButton title="Сохранить" onClick={onSave}>
+            <Save size={16} />
+          </PanelButton>
+          <PanelButton title="Копировать" onClick={onCopy}>
+            <Copy size={16} />
+          </PanelButton>
+          {deletable ? (
+            <PanelButton title="Удалить" onClick={onDelete}>
+              <Trash2 size={16} />
+            </PanelButton>
+          ) : null}
+        </>
+      )}
     </div>,
     document.body,
   );
