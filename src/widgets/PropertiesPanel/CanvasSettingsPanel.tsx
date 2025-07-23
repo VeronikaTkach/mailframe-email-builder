@@ -151,7 +151,7 @@ export const CanvasSettingsPanel: React.FC = () => {
           <Switch
             checked={hasBgImage}
             onChange={(e) => handleSetHasBgImage(e.target.checked)}
-            size="xs"
+            size="m"
             view="primary"
           />
         </div>
