@@ -74,7 +74,7 @@ const EmailEditor = () => {
 
         <div className="editor-content">
           <Sidebar />
-          <div className="flex flex-col w-[70vw]">
+          <div className="flex flex-col w-[60vw]">
             <HeaderTools />
             <Canvas />
           </div>
