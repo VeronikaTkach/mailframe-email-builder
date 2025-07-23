@@ -1,5 +1,5 @@
-import { IconBackward } from '@consta/icons/IconBackward';
-import { IconForward } from '@consta/icons/IconForward';
+import { IconCopy } from '@consta/icons/IconCopy';
+import { IconClose } from '@consta/icons/IconClose';
 import { IconTrash } from '@consta/icons/IconTrash';
 import { Button } from '@consta/uikit/Button';
 import { Text } from '@consta/uikit/Text';
@@ -23,7 +23,7 @@ function getNodeDisplayName(node: any) {
 }
 
 export const PropertiesPanel: React.FC = () => {
-  const { selected, actions } = useEditor((state) => {
+  const { selected, actions, query } = useEditor((state) => {
     const [currentNodeId] = state.events.selected || [];
     let selected;
     if (currentNodeId && state.nodes[currentNodeId]) {
@@ -38,7 +38,9 @@ export const PropertiesPanel: React.FC = () => {
   });
 
   // Проверка: если выбран именно корневой контейнер (canvas)
-  const isCanvas = selected && (selected.id === 'ROOT_CANVAS' || selected.name === 'Container');
+  const isCanvas =
+    selected &&
+    (selected.id === 'ROOT_CANVAS' || selected.id === 'ROOT' || selected.name === 'Container');
 
   return (
     <div className="editor-properties">
@@ -53,23 +55,36 @@ export const PropertiesPanel: React.FC = () => {
                 <Button
                   view="ghost"
                   size="xs"
+                  iconLeft={IconCopy}
+                  onClick={() => {
+                    if (!selected) return;
+                    const nodeTree = query.node(selected.id).toNodeTree();
+                    const parent = query.node(selected.id).get().data.parent;
+                    if (parent && nodeTree) {
+                      actions.addNodeTree(nodeTree, parent);
+                    }
+                  }}
+                  title="Копировать"
+                />
+
+                <Button
+                  view="ghost"
+                  size="xs"
                   iconLeft={IconTrash}
-                  onClick={() => actions.delete(selected.id)}
+                  onClick={() => {
+                    if (!selected) return;
+                    actions.delete(selected.id);
+                    actions.selectNode('ROOT');
+                  }}
                   title="Удалить"
                 />
+
                 <Button
                   view="ghost"
                   size="xs"
-                  iconLeft={IconBackward}
-                  onClick={() => actions.history.undo()}
-                  title="Отменить"
-                />
-                <Button
-                  view="ghost"
-                  size="xs"
-                  iconLeft={IconForward}
-                  onClick={() => actions.history.redo()}
-                  title="Повторить"
+                  iconLeft={IconClose}
+                  onClick={() => actions.selectNode('ROOT')}
+                  title="Закрыть"
                 />
               </div>
             )}
