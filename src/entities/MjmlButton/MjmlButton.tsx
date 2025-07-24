@@ -3,10 +3,12 @@ import { MjmlButtonSettings } from './MjmlButtonSettings';
 
 export const MjmlButton = ({
   text,
+  url,
   color,
   backgroundColor,
   borderRadius,
   width,
+  height,
   align,
   paddingTop,
   paddingRight,
@@ -28,19 +30,23 @@ export const MjmlButton = ({
         paddingLeft,
       }}
     >
-      <button
-        {...props}
-        style={{
-          color,
-          backgroundColor,
-          padding: '10px 15px',
-          borderRadius: borderRadius,
-          border: 'none',
-          width: width,
-        }}
-      >
-        {text}
-      </button>
+      <a href={url || undefined} target="_blank" rel="noopener noreferrer">
+        <button
+          {...props}
+          style={{
+            color,
+            backgroundColor,
+            padding: '10px 15px',
+            borderRadius,
+            border: 'none',
+            width,
+            height,
+            cursor: url ? 'pointer' : 'default',
+          }}
+        >
+          {text}
+        </button>
+      </a>
     </div>
   );
 };
@@ -48,10 +54,12 @@ export const MjmlButton = ({
 MjmlButton.craft = {
   props: {
     text: 'Click me',
+    url: '',
     backgroundColor: '#007bff',
     color: '#ffffff',
     borderRadius: '3px',
     width: 'auto',
+    height: 'auto',
     align: 'center',
     paddingTop: '5px',
     paddingRight: '0px',
