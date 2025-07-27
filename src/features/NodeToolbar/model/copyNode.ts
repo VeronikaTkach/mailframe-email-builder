@@ -1,91 +1,91 @@
-import type { Node, NodeId, SerializedNode } from '@craftjs/core';
+import type { Node, NodeId, SerializedNode } from '@craftjs/core'
 
 type CopyNodeActions = {
-  add: (node: Node, parentId: NodeId, index?: number) => void;
-  deserialize: (nodes: Record<string, SerializedNode>) => void;
-};
+	add: (node: Node, parentId: NodeId, index?: number) => void
+	deserialize: (nodes: Record<string, SerializedNode>) => void
+}
 
 type CopyNodeQuery = {
-  getSerializedNodes: () => Record<string, SerializedNode>;
-};
+	getSerializedNodes: () => Record<string, SerializedNode>
+}
 
 export const copyNode = (actions: CopyNodeActions, query: CopyNodeQuery, id: NodeId) => {
-  if (id === 'ROOT') return;
+	if (id === 'ROOT') return
 
-  const allNodes = query.getSerializedNodes();
+	const allNodes = query.getSerializedNodes()
 
-  const findDescendants = (nodeId: string, collectedIds = new Set<string>()): Set<string> => {
-    if (!nodeId || collectedIds.has(nodeId)) {
-      return collectedIds;
-    }
-    collectedIds.add(nodeId);
-    const node = allNodes[nodeId];
-    if (!node) return collectedIds;
+	const findDescendants = (nodeId: string, collectedIds = new Set<string>()): Set<string> => {
+		if (!nodeId || collectedIds.has(nodeId)) {
+			return collectedIds
+		}
+		collectedIds.add(nodeId)
+		const node = allNodes[nodeId]
+		if (!node) return collectedIds
 
-    if (node.nodes && node.nodes.length > 0) {
-      for (const childId of node.nodes) {
-        findDescendants(childId, collectedIds);
-      }
-    }
-    if (node.linkedNodes && Object.keys(node.linkedNodes).length > 0) {
-      for (const linkId of Object.values(node.linkedNodes)) {
-        findDescendants(linkId as string, collectedIds);
-      }
-    }
-    return collectedIds;
-  };
+		if (node.nodes && node.nodes.length > 0) {
+			for (const childId of node.nodes) {
+				findDescendants(childId, collectedIds)
+			}
+		}
+		if (node.linkedNodes && Object.keys(node.linkedNodes).length > 0) {
+			for (const linkId of Object.values(node.linkedNodes)) {
+				findDescendants(linkId as string, collectedIds)
+			}
+		}
+		return collectedIds
+	}
 
-  const nodeIdsToCopy = findDescendants(id);
-  const idMap = new Map<string, string>();
-  const generateId = () => Math.random().toString(36).substring(2, 12);
+	const nodeIdsToCopy = findDescendants(id)
+	const idMap = new Map<string, string>()
+	const generateId = () => Math.random().toString(36).substring(2, 12)
 
-  nodeIdsToCopy.forEach((oldId) => {
-    idMap.set(oldId, generateId());
-  });
+	nodeIdsToCopy.forEach(oldId => {
+		idMap.set(oldId, generateId())
+	})
 
-  const newNodes: Record<string, Node> = {};
+	const newNodes: Record<string, Node> = {}
 
-  nodeIdsToCopy.forEach((oldId) => {
-    const node = JSON.parse(JSON.stringify(allNodes[oldId]));
-    const newId = idMap.get(oldId)!;
+	nodeIdsToCopy.forEach(oldId => {
+		const node = JSON.parse(JSON.stringify(allNodes[oldId]))
+		const newId = idMap.get(oldId)!
 
-    if (node.parent) {
-      node.parent = idMap.get(node.parent) || node.parent;
-    }
-    if (node.nodes) {
-      node.nodes = node.nodes.map((childId: string) => idMap.get(childId) || childId);
-    }
-    if (node.linkedNodes) {
-      const newLinkedNodes: Record<string, string> = {};
-      for (const key in node.linkedNodes) {
-        const value = node.linkedNodes[key];
-        newLinkedNodes[key] = idMap.get(value) || value;
-      }
-      node.linkedNodes = newLinkedNodes;
-    }
+		if (node.parent) {
+			node.parent = idMap.get(node.parent) || node.parent
+		}
+		if (node.nodes) {
+			node.nodes = node.nodes.map((childId: string) => idMap.get(childId) || childId)
+		}
+		if (node.linkedNodes) {
+			const newLinkedNodes: Record<string, string> = {}
+			for (const key in node.linkedNodes) {
+				const value = node.linkedNodes[key]
+				newLinkedNodes[key] = idMap.get(value) || value
+			}
+			node.linkedNodes = newLinkedNodes
+		}
 
-    newNodes[newId] = node;
-  });
+		newNodes[newId] = node
+	})
 
-  const originalNode = allNodes[id];
-  if (!originalNode || !originalNode.parent) return;
+	const originalNode = allNodes[id]
+	if (!originalNode || !originalNode.parent) return
 
-  const parentNode = allNodes[originalNode.parent];
-  if (!parentNode) return;
+	const parentNode = allNodes[originalNode.parent]
+	if (!parentNode) return
 
-  const indexInParent = parentNode.nodes.indexOf(id);
-  const newRootId = idMap.get(id)!;
-  const newParentNodes = [...parentNode.nodes];
-  newParentNodes.splice(indexInParent + 1, 0, newRootId);
+	const indexInParent = parentNode.nodes.indexOf(id)
+	const newRootId = idMap.get(id)!
+	const newParentNodes = [...parentNode.nodes]
+	newParentNodes.splice(indexInParent + 1, 0, newRootId)
 
-  const finalNodes = {
-    ...allNodes,
-    ...newNodes,
-    [originalNode.parent]: {
-      ...parentNode,
-      nodes: newParentNodes,
-    },
-  } as Record<string, SerializedNode>;
+	const finalNodes = {
+		...allNodes,
+		...newNodes,
+		[originalNode.parent]: {
+			...parentNode,
+			nodes: newParentNodes
+		}
+	} as Record<string, SerializedNode>
 
-  actions.deserialize(finalNodes);
-};
+	actions.deserialize(finalNodes)
+}

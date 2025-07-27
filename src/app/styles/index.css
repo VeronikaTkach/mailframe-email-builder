@@ -1,0 +1,68 @@
+@import 'tailwindcss';
+
+:root {
+	--primary: #33363c;
+	--secondary: #687182;
+	--stroke: #b8cad5;
+	--accent: #0078d2;
+	--default: #a6b1b8;
+	--background: #f2f4f4;
+}
+
+/* Custom styles for email editor */
+.email-editor {
+	@apply flex h-screen flex-col bg-gray-50;
+}
+
+.editor-header {
+	@apply flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3;
+}
+
+.editor-content {
+	@apply flex flex-1 overflow-hidden;
+}
+
+.editor-sidebar {
+	@apply w-64 overflow-y-auto border-r border-gray-200 bg-white;
+}
+
+.editor-canvas {
+	@apply flex-1 overflow-auto bg-gray-100 p-4;
+}
+
+.editor-properties {
+	@apply w-80 overflow-y-auto border-l border-gray-200 bg-white;
+}
+
+.component-item {
+	@apply m-2 cursor-pointer rounded-lg border border-gray-200 bg-white p-3 transition-shadow hover:shadow-md;
+}
+
+.canvas-placeholder {
+	@apply min-h-96 rounded-lg border-2 border-dashed border-gray-300 bg-white p-8 text-center text-gray-500;
+}
+
+/* Стили для выделения компонента */
+.component-selected {
+	@apply relative;
+}
+.component-selected::after {
+	content: ' ';
+	@apply pointer-events-none absolute top-0 left-0 z-10 block h-full w-full border border-dashed border-[var(--accent)];
+}
+
+/* Custom styles for Sidebar */
+
+.Text.ListItem.TabsTab_checked:not(.Text.ListItem.TabsTab_disabled) {
+	color: var(--color-typo-link) !important;
+	font-weight: 500 !important;
+}
+
+.MixFocus {
+	--mix-focus-color-one: transparent;
+	--mix-focus-color-two: transparent;
+}
+
+.TabsFitModeDropdownWrapper {
+	justify-content: center;
+}

@@ -1,15 +1,16 @@
-import { Element, Frame } from '@craftjs/core';
-import React from 'react';
-import { Container } from '../../entities/Container';
+import { Element, Frame } from '@craftjs/core'
+import React from 'react'
+
+import { Container } from '../../entities/EditorBlocks/Container'
 
 export const Canvas: React.FC = () => {
-  return (
-    <div className="editor-canvas">
-      <div className="mx-auto pt-[20px]" style={{ maxWidth: 900 }}>
-        <Frame>
-          <Element is={Container} canvas id="ROOT_CANVAS" />
-        </Frame>
-      </div>
-    </div>
-  );
-};
+	return (
+		<div className='editor-canvas'>
+			<div className='mx-auto pt-[20px]' style={{ maxWidth: 900 }}>
+				<Frame>
+					<Element is={Container} canvas id='ROOT_CANVAS' />
+				</Frame>
+			</div>
+		</div>
+	)
+}

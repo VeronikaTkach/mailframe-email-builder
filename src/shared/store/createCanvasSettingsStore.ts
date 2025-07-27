@@ -1,6 +1,7 @@
-import { createStoreContext } from '../utils/createStoreContext';
-import { createCanvasSettingsStore } from './CanvasSettingsStore';
+import { createStoreContext } from '../lib/createStoreContext'
+
+import { createCanvasSettingsStore } from './CanvasSettingsStore'
 
 export const { Provider: CanvasSettingsProvider, useStore: useCanvasSettings } =
-  createStoreContext(createCanvasSettingsStore);
-export { createStoreContext };
+	createStoreContext(createCanvasSettingsStore)
+export { createStoreContext }
