@@ -1,5 +1,8 @@
+import type { SerializedNodes } from '@craftjs/core'
 import { Editor } from '@craftjs/core'
 import { useEffect, useState } from 'react'
+
+import { generateHtmlFromNodes } from '@/shared/lib'
 
 import { RenderNodeWithToolbar } from '../features/NodeToolbar'
 
@@ -22,11 +25,12 @@ import {
 	MjmlText,
 	MjmlWrapper
 } from '@/entities/EditorBlocks'
+import { useEditorTemplateStore } from '@/entities/EditorTemplate'
 
 const EmailEditor = () => {
-	const [templateName, setTemplateName] = useState('Название шаблона')
 	const [isExportModalOpen, setIsExportModalOpen] = useState(false)
 	const [editorKey, setEditorKey] = useState(0)
+	const { template, updateName, updateEditorState, updateBodyHtml } = useEditorTemplateStore()
 
 	// Полная очистка всех данных CraftJS
 	useEffect(() => {
@@ -47,6 +51,14 @@ const EmailEditor = () => {
 		setEditorKey(prevKey => prevKey + 1)
 	}, [])
 
+	const handleNodesChange = (query: { getSerializedNodes: () => SerializedNodes }) => {
+		const serializedNodes = query.getSerializedNodes()
+		updateEditorState(serializedNodes)
+
+		const bodyHtml = generateHtmlFromNodes(serializedNodes)
+		updateBodyHtml(bodyHtml)
+	}
+
 	const handleExport = () => {
 		setIsExportModalOpen(true)
 	}
@@ -55,6 +67,7 @@ const EmailEditor = () => {
 		<Editor
 			key={editorKey}
 			onRender={RenderNodeWithToolbar}
+			onNodesChange={handleNodesChange}
 			resolver={{
 				Container,
 				MjmlText,
@@ -71,8 +84,8 @@ const EmailEditor = () => {
 		>
 			<div className='email-editor'>
 				<Header
-					templateName={templateName}
-					onTemplateNameChange={setTemplateName}
+					templateName={template?.name || 'Название шаблона'}
+					onTemplateNameChange={updateName}
 					onExport={handleExport}
 				/>
 
@@ -80,7 +93,7 @@ const EmailEditor = () => {
 					<Sidebar />
 					<div className='flex w-[60vw] flex-col'>
 						<HeaderTools />
-						<Canvas />
+						<Canvas editorState={template?.editorState} />
 					</div>
 					<PropertiesPanel />
 				</div>

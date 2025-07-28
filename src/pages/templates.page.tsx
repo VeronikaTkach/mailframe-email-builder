@@ -59,6 +59,7 @@ const TemplatesContent = () => {
 				templates={allUserTemplates}
 				isLoading={loading.userTemplates && !!userTemplatesData}
 				emptyMessage='У вас пока нет шаблонов'
+				showCreateCard
 			/>
 
 			<TemplatesGrid

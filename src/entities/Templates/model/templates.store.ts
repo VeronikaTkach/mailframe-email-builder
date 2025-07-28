@@ -3,11 +3,14 @@ import { create } from 'zustand'
 import { createStoreContext } from '@/shared/lib'
 
 import {
+	type CreateTemplateDto,
 	type GetTemplatesParams,
 	type GetTemplatesResponseDto,
 	type SendTestEmailDto,
 	type TemplateDetailDto,
+	type TemplateListItemDto,
 	type TemplatePreviewDto,
+	createTemplate as apiCreateTemplate,
 	deleteTemplate as apiDeleteTemplate,
 	duplicateTemplate as apiDuplicateTemplate,
 	sendTestEmail as apiSendTestEmail,
@@ -51,6 +54,7 @@ export interface TemplatesStore {
 		toggleFavorite: boolean
 		duplicating: boolean
 		deleting: boolean
+		creating: boolean
 	}
 
 	// Состояния ошибок
@@ -63,6 +67,7 @@ export interface TemplatesStore {
 		toggleFavorite: string | null
 		duplicating: string | null
 		deleting: string | null
+		creating: string | null
 	}
 
 	// Модальные окна
@@ -78,6 +83,7 @@ export interface TemplatesStore {
 	fetchUserTemplates: () => Promise<void>
 	fetchLibraryTemplates: () => Promise<void>
 	fetchAllTemplates: () => Promise<void>
+	createTemplate: (templateData: CreateTemplateDto) => Promise<TemplateListItemDto | null>
 
 	// Методы для работы с фильтрами пользовательских шаблонов
 	setUserSearch: (search: string) => void
@@ -147,7 +153,8 @@ const createTemplatesStore = () =>
 			sendingTest: false,
 			toggleFavorite: false,
 			duplicating: false,
-			deleting: false
+			deleting: false,
+			creating: false
 		},
 
 		// Состояния ошибок
@@ -159,7 +166,8 @@ const createTemplatesStore = () =>
 			sendingTest: null,
 			toggleFavorite: null,
 			duplicating: null,
-			deleting: null
+			deleting: null,
+			creating: null
 		},
 
 		// Модальные окна
@@ -276,6 +284,25 @@ const createTemplatesStore = () =>
 		fetchAllTemplates: async () => {
 			// Загружаем оба типа шаблонов параллельно
 			await Promise.all([get().fetchUserTemplates(), get().fetchLibraryTemplates()])
+		},
+
+		createTemplate: async templateData => {
+			set({
+				loading: { ...get().loading, creating: true },
+				errors: { ...get().errors, creating: null }
+			})
+			try {
+				const newTemplate = await apiCreateTemplate(templateData)
+				set({ loading: { ...get().loading, creating: false } })
+				return newTemplate
+			} catch (e: unknown) {
+				const error = e instanceof Error ? e.message : 'Не удалось создать шаблон'
+				set({
+					loading: { ...get().loading, creating: false },
+					errors: { ...get().errors, creating: error }
+				})
+				return null
+			}
 		},
 
 		// Методы для работы с фильтрами пользовательских шаблонов
@@ -448,8 +475,6 @@ const createTemplatesStore = () =>
 			try {
 				await apiDuplicateTemplate(id)
 
-				// При дублировании обновляем только пользовательские шаблоны,
-				// так как дубликат всегда создается в пользовательских шаблонах
 				get().fetchUserTemplates()
 			} catch (error) {
 				set({
@@ -473,8 +498,6 @@ const createTemplatesStore = () =>
 			try {
 				await apiDeleteTemplate(id)
 
-				// Обновляем только пользовательские шаблоны, так как
-				// удалить можно только пользовательский шаблон
 				get().fetchUserTemplates()
 
 				get().closeDeleteConfirmModal()

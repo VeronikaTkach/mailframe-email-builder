@@ -1,4 +1,5 @@
 export { TemplatesProvider, useTemplatesStore } from './model/templates.store'
+export { CreateTemplateCard } from './ui/CreateTemplateCard'
 export { DeleteTemplateModal } from './ui/DeleteTemplateModal'
 export { PreviewTemplateModal } from './ui/PreviewTemplateModal'
 export { SendTestEmailModal } from './ui/SendTestEmailModal'

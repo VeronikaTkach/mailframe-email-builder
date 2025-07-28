@@ -8,6 +8,8 @@ import { useNavigate } from 'react-router-dom'
 
 import { ROUTES } from '@/shared/constants'
 
+import { AutosaveIndicator } from '@/entities/EditorTemplate'
+
 interface HeaderProps {
 	templateName: string
 	onTemplateNameChange: (name: string) => void
@@ -81,9 +83,10 @@ export const Header: React.FC<HeaderProps> = ({ templateName, onTemplateNameChan
 
 			{/* Правая часть */}
 			<div className='flex items-center gap-3'>
-				<div className='mx-6 text-[14px] whitespace-nowrap text-gray-400 select-none'>
+				{/* <div className='mx-6 text-[14px] whitespace-nowrap text-gray-400 select-none'>
 					Изменения сохранены
-				</div>
+				</div> */}
+				<AutosaveIndicator />
 				<Button
 					view='clear'
 					iconLeft={IconKebab}
