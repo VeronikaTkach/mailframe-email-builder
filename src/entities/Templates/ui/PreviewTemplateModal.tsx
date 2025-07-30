@@ -80,7 +80,7 @@ export const PreviewTemplateModal = () => {
 					<div className='col-span-2 flex h-full items-center justify-center bg-gray-50 p-4'>
 						{previewTemplate?.previewUrl ? (
 							<img
-								src={previewTemplate.previewUrl}
+								src={previewTemplate.previewUrl + '?v=' + Date.now()}
 								alt={previewTemplate.name}
 								className='max-h-full max-w-full object-contain'
 							/>

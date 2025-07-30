@@ -1,8 +1,9 @@
 import { useNode } from '@craftjs/core'
-import React, { useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 import type { MjmlTextProps } from './MjmlText.types'
 import { MjmlTextSettings } from './MjmlTextSettings'
+import { MarkdownRenderer, getTextFromElement } from './utils'
 
 export const MjmlText = ({
 	text,
@@ -27,47 +28,82 @@ export const MjmlText = ({
 		setProp
 	} = useNode()
 	const ref = useRef<HTMLElement>(null)
+	const [isEditing, setIsEditing] = useState(false)
+	const [markdownText, setMarkdownText] = useState(text || 'Новый текст')
+
+	// Обновляем локальное состояние при изменении props
+	useEffect(() => {
+		setMarkdownText(text || 'Новый текст')
+	}, [text])
 
 	const handleBlur = (e: React.FocusEvent<HTMLElement>) => {
-		setProp((props: Record<string, any>) => {
-			props.text = e.currentTarget.innerText
+		setIsEditing(false)
+		setProp((props: Record<string, unknown>) => {
+			props.text = getTextFromElement(e.currentTarget)
 		})
 	}
 
+	const handleFocus = () => {
+		setIsEditing(true)
+	}
+
 	const Tag = tag || 'p'
+
 	return (
-		<Tag
-			{...props}
-			ref={(node: HTMLElement | null) => {
-				if (node) {
-					connect(drag(node))
-					ref.current = node
-				}
-			}}
+		<div
 			style={{
 				fontSize,
 				fontFamily,
 				fontWeight,
 				fontStyle,
 				textDecoration,
+				textTransform,
 				textAlign,
 				lineHeight,
 				color,
 				marginTop,
 				marginRight,
 				marginBottom,
-				marginLeft,
-				padding: '5px 0',
-				outline: 'none',
-				cursor: 'text'
+				marginLeft
 			}}
-			contentEditable
-			suppressContentEditableWarning
-			onBlur={handleBlur}
-			spellCheck={false}
 		>
-			{text || 'Новый текст'}
-		</Tag>
+			{isEditing ? (
+				<Tag
+					{...props}
+					ref={(node: HTMLElement | null) => {
+						if (node) {
+							connect(drag(node))
+							ref.current = node
+						}
+					}}
+					style={{
+						padding: '5px 0',
+						outline: 'none',
+						cursor: 'text',
+						whiteSpace: 'pre-wrap'
+					}}
+					contentEditable
+					suppressContentEditableWarning
+					onBlur={handleBlur}
+					onFocus={handleFocus}
+					spellCheck={false}
+				>
+					{markdownText}
+				</Tag>
+			) : (
+				<div
+					ref={(node: HTMLElement | null) => {
+						if (node) {
+							connect(drag(node))
+						}
+					}}
+					onClick={() => setIsEditing(true)}
+					style={{ cursor: 'text', padding: '5px 0' }}
+				>
+					<MarkdownRenderer text={markdownText} />
+				</div>
+			)}
+		</div>
 	)
 }
 

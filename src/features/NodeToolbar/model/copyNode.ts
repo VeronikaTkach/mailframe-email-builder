@@ -37,7 +37,11 @@ export const copyNode = (actions: CopyNodeActions, query: CopyNodeQuery, id: Nod
 
 	const nodeIdsToCopy = findDescendants(id)
 	const idMap = new Map<string, string>()
-	const generateId = () => Math.random().toString(36).substring(2, 12)
+	const generateId = () => {
+		const timestamp = Date.now().toString(36)
+		const random = Math.random().toString(36).substring(2, 8)
+		return `${timestamp}-${random}`
+	}
 
 	nodeIdsToCopy.forEach(oldId => {
 		idMap.set(oldId, generateId())

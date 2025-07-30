@@ -6,6 +6,8 @@ import { Text } from '@consta/uikit/Text'
 import { useEditor } from '@craftjs/core'
 import React from 'react'
 
+import { copyNode } from '@/features/NodeToolbar/model/copyNode'
+
 import { CanvasSettingsPanel } from './CanvasSettingsPanel'
 
 // Универсальная функция для получения имени компонента
@@ -58,12 +60,7 @@ export const PropertiesPanel: React.FC = () => {
 									size='xs'
 									iconLeft={IconCopy}
 									onClick={() => {
-										if (!selected) return
-										const nodeTree = query.node(selected.id).toNodeTree()
-										const parent = query.node(selected.id).get().data.parent
-										if (parent && nodeTree) {
-											actions.addNodeTree(nodeTree, parent)
-										}
+										copyNode(actions, query, selected.id)
 									}}
 									title='Копировать'
 								/>

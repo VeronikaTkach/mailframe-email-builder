@@ -1,4 +1,10 @@
 import type { NodeId, SerializedNode } from '@craftjs/core'
+import { marked } from 'marked'
+
+// Функция для преобразования Markdown в HTML
+const markdownToHtml = (markdown: string): string => {
+	return marked.parse(markdown) as string
+}
 
 const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>): string => {
 	const node = nodes[nodeId]
@@ -11,7 +17,6 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 		.map((childId: NodeId) => convertNodeToHtml(childId, nodes))
 		.join('')
 
-	// Обрабатываем и linkedNodes
 	if (linkedNodes) {
 		childrenHtml += Object.values(linkedNodes)
 			.map((nodeId: NodeId) => convertNodeToHtml(nodeId, nodes))
@@ -21,15 +26,13 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 	switch (componentName) {
 		case 'MjmlWrapper':
 		case 'Container': {
-			// Извлекаем props с дефолтами
 			const background = props.background || '#fff'
 			const borderRadius = props.borderRadius || 8
 			const emailWidth = props.emailWidth || 730
 			const padding = props.padding || { top: 0, right: 0, bottom: 0, left: 0 }
-			const bgImage = props.bgImageUrl // строка base64 или ссылка
+			const bgImage = props.bgImageUrl
 			const hasBgImage = props.hasBgImage
 
-			// Inline style для корня
 			const style = [
 				`background:${background}`,
 				`border-radius:${borderRadius}px`,
@@ -84,8 +87,11 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
         </a>`
 
 		case 'MjmlText': {
-			const Tag = props.tag || 'p'
-			return `<${Tag} style="font-size: ${props.fontSize || '16px'}; font-family: ${
+			// Преобразуем Markdown в HTML
+			const htmlContent = markdownToHtml(props.text || 'Hi')
+
+			// Стили для контейнера текста
+			const containerStyle = `font-size: ${props.fontSize || '16px'}; font-family: ${
 				props.fontFamily || 'Inter'
 			}; font-weight: ${props.fontWeight || 'normal'}; font-style: ${
 				props.fontStyle || 'normal'
@@ -93,7 +99,60 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 				props.textAlign || 'left'
 			}; line-height: ${props.lineHeight || '1.5'}; color: ${
 				props.color || '#33363C'
-			}; padding: 5px 0; margin: 0;">${props.text || 'Hi'}</${Tag}>`
+			}; padding: 5px 0; margin: 0;`
+
+			const additionalStyles = `
+				<style>
+					.mjml-text-container table {
+						border-collapse: collapse;
+						width: 100%;
+						margin: 10px 0;
+					}
+					.mjml-text-container th, .mjml-text-container td {
+						border: 1px solid #ddd;
+						padding: 8px;
+						text-align: left;
+					}
+					.mjml-text-container th {
+						background-color: #f2f2f2;
+					}
+					.mjml-text-container ul, .mjml-text-container ol {
+						padding-left: 20px;
+						margin: 10px 0;
+					}
+					.mjml-text-container li {
+						margin-bottom: 5px;
+					}
+					.mjml-text-container p {
+						margin: 10px 0;
+					}
+					.mjml-text-container h1, .mjml-text-container h2, .mjml-text-container h3, .mjml-text-container h4 {
+						margin-top: 15px;
+						margin-bottom: 10px;
+					}
+					.mjml-text-container code {
+						background-color: #f5f5f5;
+						padding: 2px 4px;
+						border-radius: 3px;
+						font-family: monospace;
+					}
+					.mjml-text-container pre {
+						background-color: #f5f5f5;
+						padding: 10px;
+						border-radius: 3px;
+						overflow-x: auto;
+					}
+					.mjml-text-container blockquote {
+						border-left: 4px solid #ddd;
+						padding-left: 15px;
+						margin-left: 0;
+						margin-right: 0;
+						font-style: italic;
+					}
+				</style>
+			`
+
+			return `${additionalStyles}<div class="mjml-text-container" style="${containerStyle}">${htmlContent}</div>`
 		}
 
 		case 'MjmlButton': {

@@ -6,10 +6,11 @@ import { useNode } from '@craftjs/core'
 import React from 'react'
 
 import type { MjmlTextProps } from './MjmlText.types'
+import { insertMarkdownTemplate, markdownTemplates } from './utils'
 
 const insertTypes = [
 	{
-		icon: (props: any) => (
+		icon: () => (
 			<svg width='18' height='18' viewBox='0 0 24 24'>
 				<rect width='24' height='24' fill='#d4d4d4' />
 				<rect x='4' y='4' width='16' height='16' fill='#fff' stroke='#aaa' strokeWidth='1' />
@@ -23,7 +24,7 @@ const insertTypes = [
 		label: 'Таблица'
 	},
 	{
-		icon: (props: any) => (
+		icon: () => (
 			<svg width='18' height='18' viewBox='0 0 24 24'>
 				<circle cx='7' cy='7' r='2' fill='#aaa' />
 				<rect x='11' y='6' width='8' height='2' fill='#eee' />
@@ -35,7 +36,7 @@ const insertTypes = [
 		label: 'Список'
 	},
 	{
-		icon: (props: any) => (
+		icon: () => (
 			<svg width='18' height='18' viewBox='0 0 24 24'>
 				<text x='5' y='9' fontSize='6' fill='#aaa'>
 					1.
@@ -52,6 +53,8 @@ const insertTypes = [
 	}
 ]
 
+type SetPropType = (callback: (props: MjmlTextProps) => void) => void
+
 export const MjmlTextSettings: React.FC = () => {
 	const {
 		actions: { setProp },
@@ -59,6 +62,8 @@ export const MjmlTextSettings: React.FC = () => {
 	} = useNode(node => ({
 		props: node.data.props as MjmlTextProps
 	}))
+
+	const typedSetProp = setProp as SetPropType
 
 	const fontOptions = [
 		{ label: 'Inter', value: 'Inter' },
@@ -80,6 +85,24 @@ export const MjmlTextSettings: React.FC = () => {
 		{ label: '2', value: '2' }
 	]
 
+	// Обработчик вставки Markdown шаблонов
+	const handleInsertMarkdown = (type: 'table' | 'ul' | 'ol') => {
+		const template = markdownTemplates[type]
+		const currentText = props.text || ''
+
+		// Вставляем шаблон в конец текста
+		const newText = insertMarkdownTemplate(
+			currentText,
+			template,
+			currentText.length,
+			currentText.length
+		)
+
+		typedSetProp(props => {
+			props.text = newText
+		})
+	}
+
 	return (
 		<div className='space-y-6'>
 			{/* Стиль текста */}
@@ -99,7 +122,11 @@ export const MjmlTextSettings: React.FC = () => {
 							key={tag}
 							view={props.tag === tag ? 'primary' : 'secondary'}
 							size='xs'
-							onClick={() => setProp((props: any) => (props.tag = tag))}
+							onClick={() =>
+								typedSetProp(props => {
+									props.tag = tag as 'h1' | 'h2' | 'h3' | 'h4' | 'p'
+								})
+							}
 							label={label}
 						/>
 					))}
@@ -113,7 +140,13 @@ export const MjmlTextSettings: React.FC = () => {
 				<Select
 					items={fontOptions}
 					value={fontOptions.find(f => f.value === props.fontFamily)}
-					onChange={value => setProp((props: any) => (props.fontFamily = value?.value))}
+					onChange={value =>
+						typedSetProp(props => {
+							if (value?.value) {
+								props.fontFamily = value.value
+							}
+						})
+					}
 					getItemKey={item => item.value}
 					getItemLabel={item => item.label}
 					size='s'
@@ -130,9 +163,9 @@ export const MjmlTextSettings: React.FC = () => {
 						view={props.fontWeight === 'bold' ? 'primary' : 'secondary'}
 						size='xs'
 						onClick={() =>
-							setProp(
-								(props: any) => (props.fontWeight = props.fontWeight === 'bold' ? 'normal' : 'bold')
-							)
+							typedSetProp(props => {
+								props.fontWeight = props.fontWeight === 'bold' ? 'normal' : 'bold'
+							})
 						}
 						label='B'
 					/>
@@ -140,10 +173,9 @@ export const MjmlTextSettings: React.FC = () => {
 						view={props.fontStyle === 'italic' ? 'primary' : 'secondary'}
 						size='xs'
 						onClick={() =>
-							setProp(
-								(props: any) =>
-									(props.fontStyle = props.fontStyle === 'italic' ? 'normal' : 'italic')
-							)
+							typedSetProp(props => {
+								props.fontStyle = props.fontStyle === 'italic' ? 'normal' : 'italic'
+							})
 						}
 						label='I'
 					/>
@@ -151,11 +183,9 @@ export const MjmlTextSettings: React.FC = () => {
 						view={props.textDecoration === 'underline' ? 'primary' : 'secondary'}
 						size='xs'
 						onClick={() =>
-							setProp(
-								(props: any) =>
-									(props.textDecoration =
-										props.textDecoration === 'underline' ? 'none' : 'underline')
-							)
+							typedSetProp(props => {
+								props.textDecoration = props.textDecoration === 'underline' ? 'none' : 'underline'
+							})
 						}
 						label='U'
 					/>
@@ -163,11 +193,10 @@ export const MjmlTextSettings: React.FC = () => {
 						view={props.textDecoration === 'line-through' ? 'primary' : 'secondary'}
 						size='xs'
 						onClick={() =>
-							setProp(
-								(props: any) =>
-									(props.textDecoration =
-										props.textDecoration === 'line-through' ? 'none' : 'line-through')
-							)
+							typedSetProp(props => {
+								props.textDecoration =
+									props.textDecoration === 'line-through' ? 'none' : 'line-through'
+							})
 						}
 						label='S'
 					/>
@@ -175,10 +204,9 @@ export const MjmlTextSettings: React.FC = () => {
 						view={props.textTransform === 'uppercase' ? 'primary' : 'secondary'}
 						size='xs'
 						onClick={() =>
-							setProp(
-								(props: any) =>
-									(props.textTransform = props.textTransform === 'uppercase' ? 'none' : 'uppercase')
-							)
+							typedSetProp(props => {
+								props.textTransform = props.textTransform === 'uppercase' ? 'none' : 'uppercase'
+							})
 						}
 						label='T'
 					/>
@@ -193,7 +221,13 @@ export const MjmlTextSettings: React.FC = () => {
 					<TextField
 						type='number'
 						value={String(parseInt(props.fontSize) || 14)}
-						onChange={value => setProp((props: any) => (props.fontSize = `${value}px`))}
+						onChange={value =>
+							typedSetProp(props => {
+								if (value !== null) {
+									props.fontSize = `${value}px`
+								}
+							})
+						}
 						size='s'
 						className='w-20'
 					/>
@@ -201,9 +235,9 @@ export const MjmlTextSettings: React.FC = () => {
 						view='secondary'
 						size='xs'
 						onClick={() =>
-							setProp(
-								(props: any) => (props.fontSize = `${(parseInt(props.fontSize) || 14) - 1}px`)
-							)
+							typedSetProp(props => {
+								props.fontSize = `${(parseInt(props.fontSize) || 14) - 1}px`
+							})
 						}
 						label='-'
 					/>
@@ -211,9 +245,9 @@ export const MjmlTextSettings: React.FC = () => {
 						view='secondary'
 						size='xs'
 						onClick={() =>
-							setProp(
-								(props: any) => (props.fontSize = `${(parseInt(props.fontSize) || 14) + 1}px`)
-							)
+							typedSetProp(props => {
+								props.fontSize = `${(parseInt(props.fontSize) || 14) + 1}px`
+							})
 						}
 						label='+'
 					/>
@@ -230,7 +264,11 @@ export const MjmlTextSettings: React.FC = () => {
 							key={align.value}
 							view={props.textAlign === align.value ? 'primary' : 'secondary'}
 							size='xs'
-							onClick={() => setProp((props: any) => (props.textAlign = align.value))}
+							onClick={() =>
+								typedSetProp(props => {
+									props.textAlign = align.value as 'left' | 'center' | 'right' | 'justify'
+								})
+							}
 							label={align.label}
 							title={align.value}
 						/>
@@ -245,7 +283,13 @@ export const MjmlTextSettings: React.FC = () => {
 				<Select
 					items={lineHeights}
 					value={lineHeights.find(f => f.value === props.lineHeight)}
-					onChange={value => setProp((props: any) => (props.lineHeight = value?.value))}
+					onChange={value =>
+						typedSetProp(props => {
+							if (value?.value) {
+								props.lineHeight = value.value
+							}
+						})
+					}
 					getItemKey={item => item.value}
 					getItemLabel={item => item.label}
 					size='s'
@@ -264,8 +308,9 @@ export const MjmlTextSettings: React.FC = () => {
 							view={props.insertType === item.value ? 'primary' : 'secondary'}
 							size='xs'
 							iconLeft={item.icon}
-							onClick={() => setProp((props: any) => (props.insertType = item.value))}
+							onClick={() => handleInsertMarkdown(item.value as 'table' | 'ul' | 'ol')}
 							aria-label={item.label}
+							title={item.label}
 						/>
 					))}
 				</div>
@@ -278,7 +323,13 @@ export const MjmlTextSettings: React.FC = () => {
 				<TextField
 					type='color'
 					value={props.color || '#33363C'}
-					onChange={value => setProp((props: any) => (props.color = value))}
+					onChange={value =>
+						typedSetProp(props => {
+							if (value !== null) {
+								props.color = value
+							}
+						})
+					}
 					size='s'
 					className='w-full'
 				/>
@@ -303,14 +354,22 @@ export const MjmlTextSettings: React.FC = () => {
 								size='xs'
 								view='secondary'
 								onClick={() =>
-									setProp((props: any) => (props[side] = (parseInt(props[side]) || 0) - 1 + 'px'))
+									typedSetProp(props => {
+										props[side] = (parseInt(props[side]) || 0) - 1 + 'px'
+									})
 								}
 								label='-'
 							/>
 							<TextField
 								type='number'
 								value={String(parseInt(props[side]) || 0)}
-								onChange={value => setProp((props: any) => (props[side] = value + 'px'))}
+								onChange={value =>
+									typedSetProp(props => {
+										if (value !== null) {
+											props[side] = value + 'px'
+										}
+									})
+								}
 								size='xs'
 								className='w-12'
 							/>
@@ -318,7 +377,9 @@ export const MjmlTextSettings: React.FC = () => {
 								size='xs'
 								view='secondary'
 								onClick={() =>
-									setProp((props: any) => (props[side] = (parseInt(props[side]) || 0) + 1 + 'px'))
+									typedSetProp(props => {
+										props[side] = (parseInt(props[side]) || 0) + 1 + 'px'
+									})
 								}
 								label='+'
 							/>

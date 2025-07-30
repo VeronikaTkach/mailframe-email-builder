@@ -36,7 +36,7 @@ export const TemplateCard = forwardRef<HTMLDivElement, TemplateCardProps>(({ tem
 					<div className='absolute inset-0'>
 						{template.previewUrl ? (
 							<img
-								src={`${template.previewUrl}?${Date.now()}`}
+								src={`${template.previewUrl}?v=${Date.now()}`}
 								alt={template.name}
 								className='h-full w-full object-contain'
 							/>
