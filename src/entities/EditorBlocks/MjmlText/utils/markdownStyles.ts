@@ -84,6 +84,18 @@ export const markdownStyles = {
 		padding: '2px 4px',
 		borderRadius: '3px'
 	},
+	codeBlock: {
+		fontFamily: 'monospace',
+		backgroundColor: '#f5f5f5',
+		padding: '12px',
+		borderRadius: '6px',
+		marginTop: '8px',
+		marginBottom: '8px',
+		whiteSpace: 'pre' as const,
+		overflowX: 'auto' as const,
+		fontSize: '0.9em',
+		lineHeight: '1.4'
+	},
 	pre: {
 		backgroundColor: '#f5f5f5',
 		padding: '8px',

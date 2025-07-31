@@ -1,11 +1,14 @@
-// MjmlButtonSettings.tsx
+import type { IconComponent } from '@consta/icons/Icon'
 import { IconAlignBlocksLeft } from '@consta/icons/IconAlignBlocksLeft'
 import { IconAlignBlocksRight } from '@consta/icons/IconAlignBlocksRight'
 import { IconCardsCompact } from '@consta/icons/IconCardsCompact'
-import { Button } from '@consta/uikit/Button'
 import { Text as CUIText } from '@consta/uikit/Text'
 import { TextField } from '@consta/uikit/TextField'
 import { useNode } from '@craftjs/core'
+import React from 'react'
+
+import type { AlignOption } from '@/shared/ui'
+import { AlignButtons, MarginsControl, StepperField } from '@/shared/ui'
 
 export const MjmlButtonSettings: React.FC = () => {
 	const {
@@ -15,11 +18,18 @@ export const MjmlButtonSettings: React.FC = () => {
 		props: node.data.props
 	}))
 
-	const alignOptions = [
-		{ Icon: IconAlignBlocksLeft, value: 'left' },
-		{ Icon: IconCardsCompact, value: 'center' },
-		{ Icon: IconAlignBlocksRight, value: 'right' }
-	] as const
+	const [widthInput, setWidthInput] = React.useState(
+		props.width === 'auto' ? '90' : String(props.width || '90').replace(/px$/, '')
+	)
+	const [heightInput, setHeightInput] = React.useState(
+		props.height === 'auto' ? '44' : String(props.height || '44').replace(/px$/, '') // TODO: fix this
+	)
+
+	const alignOptions: AlignOption[] = [
+		{ Icon: IconAlignBlocksLeft as IconComponent, value: 'left' },
+		{ Icon: IconCardsCompact as IconComponent, value: 'center' },
+		{ Icon: IconAlignBlocksRight as IconComponent, value: 'right' }
+	]
 
 	return (
 		<div className='space-y-4'>
@@ -96,46 +106,13 @@ export const MjmlButtonSettings: React.FC = () => {
 
 			{/* Скругление углов */}
 			<div className='flex items-center justify-between'>
-				{/* Меньше отступа mb-3, т.к. подпись и контролы в одной строке */}
 				<CUIText size='s' view='primary' weight='light' className='w-[160px] truncate'>
 					Скругление углов
 				</CUIText>
-
-				<div className='flex items-center'>
-					<Button
-						size='m'
-						view='clear'
-						label='−'
-						onClick={() =>
-							setProp((p: any) => {
-								const v = parseInt(p.borderRadius, 10) || 0
-								p.borderRadius = `${Math.max(0, v - 1)}px`
-							})
-						}
-					/>
-
-					<input
-						type='number'
-						value={String(parseInt(props.borderRadius, 10) || 0)}
-						onChange={e => {
-							const n = parseInt(e.target.value || '0', 10)
-							setProp((p: any) => (p.borderRadius = `${n}px`))
-						}}
-						className='appearance-textfield h-8 w-16 rounded-lg border-none bg-[#F3F5F7] text-center text-sm font-light focus:outline-none'
-					/>
-
-					<Button
-						size='m'
-						view='clear'
-						label='+'
-						onClick={() =>
-							setProp((p: any) => {
-								const v = parseInt(p.borderRadius, 10) || 0
-								p.borderRadius = `${v + 1}px`
-							})
-						}
-					/>
-				</div>
+				<StepperField
+					value={String(props.borderRadius || '0').replace(/px$/, '')}
+					onChange={n => setProp((p: any) => (p.borderRadius = `${n}px`))}
+				/>
 			</div>
 
 			{/* Размер кнопки */}
@@ -143,78 +120,32 @@ export const MjmlButtonSettings: React.FC = () => {
 				<CUIText size='s' view='primary' weight='light' className='w-[160px] truncate'>
 					Размер кнопки
 				</CUIText>
-				<div className='flex items-center gap-6'>
-					{/* ширина */}
-					<div className='flex-col items-center gap-2'>
-						<CUIText size='s' view='primary' weight='light' className='truncate'>
+				<div className='flex items-center justify-between'>
+					<div className='flex flex-col items-start gap-2'>
+						<CUIText size='xs' view='primary' weight='light' className='truncate'>
 							Ширина
 						</CUIText>
-						<div className='flex items-center'>
-							<Button
-								size='m'
-								view='clear'
-								onClick={() => {
-									const v = parseInt(props.width, 10) || 0
-									setProp((p: any) => (p.width = `${v - 1}px`))
-								}}
-								label='−'
-							/>
-							<TextField
-								type='text'
-								value={(props.width || 'auto').replace(/px$/, '')}
-								onChange={value => {
-									const n = value.replace(/[^0-9]/g, '')
-									setProp((p: any) => (p.width = n ? `${n}px` : 'auto'))
-								}}
-								size='s'
-								style={{ width: '46px' }}
-							/>
-							<Button
-								size='m'
-								view='clear'
-								onClick={() => {
-									const v = parseInt(props.width, 10) || 0
-									setProp((p: any) => (p.width = `${v + 1}px`))
-								}}
-								label='+'
-							/>
-						</div>
+						<StepperField
+							value={widthInput}
+							onChange={n => {
+								setWidthInput(String(n))
+								setProp((p: any) => (p.width = n ? `${n}px` : 'auto'))
+							}}
+							placeholder='auto'
+						/>
 					</div>
-					{/* высота */}
-					<div className='flex-col items-center gap-2'>
-						<CUIText size='s' view='primary' weight='light' className='truncate'>
+					<div className='flex flex-col items-start gap-2'>
+						<CUIText size='xs' view='primary' weight='light' className='truncate'>
 							Высота
 						</CUIText>
-						<div className='flex items-center'>
-							<Button
-								size='m'
-								view='clear'
-								onClick={() => {
-									const v = parseInt(props.height, 10) || 0
-									setProp((p: any) => (p.height = `${v - 1}px`))
-								}}
-								label='−'
-							/>
-							<TextField
-								type='text'
-								value={(props.height || 'auto').replace(/px$/, '')}
-								onChange={value => {
-									const n = value.replace(/[^0-9]/g, '')
-									setProp((p: any) => (p.height = n ? `${n}px` : 'auto'))
-								}}
-								size='s'
-								style={{ width: '46px' }}
-							/>
-							<Button
-								size='m'
-								view='clear'
-								onClick={() => {
-									const v = parseInt(props.height, 10) || 0
-									setProp((p: any) => (p.height = `${v + 1}px`))
-								}}
-								label='+'
-							/>
-						</div>
+						<StepperField
+							value={heightInput}
+							onChange={n => {
+								setHeightInput(String(n))
+								setProp((p: any) => (p.height = n ? `${n}px` : 'auto'))
+							}}
+							placeholder='auto'
+						/>
 					</div>
 				</div>
 			</div>
@@ -224,74 +155,34 @@ export const MjmlButtonSettings: React.FC = () => {
 				<CUIText size='s' view='primary' weight='light' className='truncate'>
 					Выравнивание
 				</CUIText>
-				<div className='flex gap-2'>
-					{alignOptions.map(({ Icon, value }) => (
-						<Button
-							key={value}
-							size='s'
-							view={props.align === value ? 'primary' : 'ghost'}
-							iconLeft={Icon}
-							onClick={() =>
-								setProp((p: any) => {
-									p.align = value
-								})
-							}
-						/>
-					))}
-				</div>
+				<AlignButtons
+					options={alignOptions}
+					value={props.align}
+					onChange={newValue =>
+						setProp((p: any) => {
+							p.align = newValue
+						})
+					}
+				/>
 			</div>
 
 			{/* Внешние отступы */}
-			<div className='space-y-3'>
-				<CUIText size='s' view='primary' weight='light' className='truncate'>
-					Внешние отступы
-				</CUIText>
-				<div className='flex'>
-					<div className='grid grid-cols-2 gap-x-4 gap-y-2 text-xs'>
-						{(
-							[
-								{ side: 'paddingTop', label: 'Верх' },
-								{ side: 'paddingRight', label: 'Правая' },
-								{ side: 'paddingBottom', label: 'Низ' },
-								{ side: 'paddingLeft', label: 'Левая' }
-							] as const
-						).map(({ side, label }) => (
-							<div key={side} className='flex-col items-center gap-2'>
-								<CUIText size='s' view='primary' weight='light' className='w-8'>
-									{label}
-								</CUIText>
-								<div className='flex items-center'>
-									<Button
-										size='m'
-										view='clear'
-										onClick={() => {
-											const v = parseInt(props[side], 10) || 0
-											setProp((p: any) => (p[side] = `${v - 1}px`))
-										}}
-										label='−'
-									/>
-									<TextField
-										type='number'
-										value={parseInt(props[side], 10) || 0}
-										onChange={value => setProp((p: any) => (p[side] = `${value}px`))}
-										size='s'
-										style={{ width: '40px' }}
-									/>
-									<Button
-										size='m'
-										view='clear'
-										onClick={() => {
-											const v = parseInt(props[side], 10) || 0
-											setProp((p: any) => (p[side] = `${v + 1}px`))
-										}}
-										label='+'
-									/>
-								</div>
-							</div>
-						))}
-					</div>
-				</div>
-			</div>
+			<MarginsControl
+				value={{
+					marginTop: props.marginTop,
+					marginRight: props.marginRight,
+					marginBottom: props.marginBottom,
+					marginLeft: props.marginLeft
+				}}
+				onChange={margins => {
+					setProp((p: any) => {
+						p.marginTop = margins.marginTop
+						p.marginRight = margins.marginRight
+						p.marginBottom = margins.marginBottom
+						p.marginLeft = margins.marginLeft
+					})
+				}}
+			/>
 		</div>
 	)
 }

@@ -31,7 +31,7 @@
 }
 
 .editor-properties {
-	@apply w-80 overflow-y-auto border-l border-gray-200 bg-white;
+	@apply h-full overflow-y-auto border-l border-gray-200 bg-white;
 }
 
 .component-item {
@@ -65,4 +65,49 @@
 
 .TabsFitModeDropdownWrapper {
 	justify-content: center;
+}
+
+/* Background for Input */
+
+.consta-gray-placeholder .TextField-InputContainer {
+	background-color: #ecf1f4 !important;
+	opacity: 1;
+}
+
+.stepper-input-center input {
+	text-align: center;
+	width: 56px;
+}
+
+.TextField-Input {
+	min-width: 56px;
+}
+
+/* .Button {
+  padding: 0;
+} */
+
+.tiptap-custom-editor h1 {
+	font-size: 2em;
+	font-weight: bold;
+	margin: 0.5em 0;
+}
+.tiptap-custom-editor h2 {
+	font-size: 1.5em;
+	font-weight: bold;
+	margin: 0.5em 0;
+}
+.tiptap-custom-editor h3 {
+	font-size: 1.17em;
+	font-weight: bold;
+	margin: 0.5em 0;
+}
+.tiptap-custom-editor h4 {
+	font-size: 1em;
+	font-weight: bold;
+	margin: 0.5em 0;
+}
+.tiptap-custom-editor p {
+	font-size: 1em;
+	margin: 0.5em 0;
 }

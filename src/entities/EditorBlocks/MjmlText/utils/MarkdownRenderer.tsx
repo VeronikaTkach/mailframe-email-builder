@@ -24,8 +24,36 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ text }) => {
 		h3: props => <h3 style={markdownStyles.h3} {...props} />,
 		h4: props => <h4 style={markdownStyles.h4} {...props} />,
 		blockquote: props => <blockquote style={markdownStyles.blockquote} {...props} />,
-		code: props => <code style={markdownStyles.code} {...props} />,
-		pre: props => <pre style={markdownStyles.pre} {...props} />,
+		code: ({ className, children, ...props }) => {
+			const match = /language-(\w+)/.exec(className || '')
+			const language = match ? match[1] : null
+
+			if (language) {
+				return (
+					<code
+						style={{
+							...markdownStyles.codeBlock,
+							display: 'block'
+						}}
+						className={`language-${language}`}
+						{...props}
+					>
+						{children}
+					</code>
+				)
+			}
+
+			return (
+				<code style={markdownStyles.code} {...props}>
+					{children}
+				</code>
+			)
+		},
+		pre: ({ children, ...props }) => (
+			<pre style={markdownStyles.pre} {...props}>
+				{children}
+			</pre>
+		),
 		thead: props => <thead style={markdownStyles.thead} {...props} />,
 		tbody: props => <tbody style={markdownStyles.tbody} {...props} />,
 		tr: props => <tr style={markdownStyles.tr} {...props} />
