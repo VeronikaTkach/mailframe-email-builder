@@ -7,9 +7,10 @@ import { generateHtmlFromNodes } from '@/shared/lib'
 import { RenderNodeWithToolbar } from '../features/NodeToolbar'
 
 import { Canvas } from './Canvas/Canvas'
+import { EditorTools } from './EditorTools'
 import { ExportModal } from './ExportModal/ExportModal'
 import { Header } from './Header/Header'
-import { HeaderTools } from './HeaderTools/HeaderTools'
+import { PreviewOverlay } from './PreviewOverlay'
 import { PropertiesPanel } from './PropertiesPanel/PropertiesPanel'
 import {
 	Container,
@@ -29,6 +30,7 @@ import { Sidebar } from '@/widgets/Sidebar'
 
 const EmailEditor = () => {
 	const [isExportModalOpen, setIsExportModalOpen] = useState(false)
+	const [isPreviewMode, setIsPreviewMode] = useState(false)
 	const { template, updateName, updateEditorState, updateBodyHtml } = useEditorTemplateStore()
 
 	const handleNodesChange = (query: { getSerializedNodes: () => SerializedNodes }) => {
@@ -41,6 +43,10 @@ const EmailEditor = () => {
 
 	const handleExport = () => {
 		setIsExportModalOpen(true)
+	}
+
+	const togglePreviewMode = () => {
+		setIsPreviewMode(!isPreviewMode)
 	}
 
 	return (
@@ -67,19 +73,26 @@ const EmailEditor = () => {
 					onTemplateNameChange={updateName}
 					onExport={handleExport}
 				/>
-
-				<div className='editor-content w-full'>
-					<div className='w-[20vw]'>
-						<Sidebar />
+				{isPreviewMode && (
+					<PreviewOverlay
+						htmlContent={template?.bodyHtml || '<div>Нет контента для предпросмотра</div>'}
+						onClose={togglePreviewMode}
+					/>
+				)}
+				{!isPreviewMode && (
+					<div className='editor-content w-full'>
+						<div className='w-[20vw]'>
+							<Sidebar />
+						</div>
+						<div className='relative flex w-[60vw] flex-col'>
+							<Canvas editorState={template?.editorState} />
+							<EditorTools onPreviewClick={togglePreviewMode} />
+						</div>
+						<div className='w-[20vw]'>
+							<PropertiesPanel />
+						</div>
 					</div>
-					<div className='flex w-[60vw] flex-col'>
-						<HeaderTools />
-						<Canvas editorState={template?.editorState} />
-					</div>
-					<div className='w-[20vw]'>
-						<PropertiesPanel />
-					</div>
-				</div>
+				)}
 			</div>
 
 			<ExportModal isOpen={isExportModalOpen} onClose={() => setIsExportModalOpen(false)} />
