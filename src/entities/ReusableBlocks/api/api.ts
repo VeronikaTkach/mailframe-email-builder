@@ -14,7 +14,7 @@ import type {
 // POST /api/v1/blocks - Создание нового блока
 export const createBlock = async (data: CreateBlockDto): Promise<BlockResponseDto> => {
 	try {
-		const response = await apiInstance.post<BlockResponseDto>('/api/v1/blocks', data)
+		const response = await apiInstance.post<BlockResponseDto>('	/v1/blocks', data)
 		return response.data
 	} catch (error) {
 		throw handleApiError(error)
@@ -47,7 +47,7 @@ export const getBlocks = async (params?: GetBlocksParams): Promise<GetBlocksResp
 		}
 
 		const queryString = queryParams.toString()
-		const url = queryString ? `/api/v1/blocks?${queryString}` : '/api/v1/blocks'
+		const url = queryString ? `/v1/blocks?${queryString}` : '/v1/blocks'
 
 		const response = await apiInstance.get<GetBlocksResponseDto>(url)
 		return response.data
@@ -59,7 +59,7 @@ export const getBlocks = async (params?: GetBlocksParams): Promise<GetBlocksResp
 // GET /api/v1/blocks/{id}/content - Получение контента блока
 export const getBlockContent = async (id: string): Promise<BlockContentDto> => {
 	try {
-		const response = await apiInstance.get<BlockContentDto>(`/api/v1/blocks/${id}/content`)
+		const response = await apiInstance.get<BlockContentDto>(`/v1/blocks/${id}/content`)
 		return response.data
 	} catch (error) {
 		throw handleApiError(error)
@@ -69,7 +69,7 @@ export const getBlockContent = async (id: string): Promise<BlockContentDto> => {
 // PUT /api/v1/blocks/{id} - Обновление блока
 export const updateBlock = async (id: string, data: UpdateBlockDto): Promise<BlockResponseDto> => {
 	try {
-		const response = await apiInstance.put<BlockResponseDto>(`/api/v1/blocks/${id}`, data)
+		const response = await apiInstance.put<BlockResponseDto>(`/v1/blocks/${id}`, data)
 		return response.data
 	} catch (error) {
 		throw handleApiError(error)
@@ -79,7 +79,7 @@ export const updateBlock = async (id: string, data: UpdateBlockDto): Promise<Blo
 // DELETE /api/v1/blocks/{id} - Удаление блока
 export const deleteBlock = async (id: string): Promise<DeleteBlockResponse> => {
 	try {
-		await apiInstance.delete(`/api/v1/blocks/${id}`)
+		await apiInstance.delete(`/v1/blocks/${id}`)
 		return { success: true }
 	} catch (error) {
 		throw handleApiError(error)
@@ -89,7 +89,7 @@ export const deleteBlock = async (id: string): Promise<DeleteBlockResponse> => {
 // POST /api/v1/blocks/{id}/favorite - Переключение избранного статуса блока
 export const toggleFavorite = async (id: string): Promise<ToggleFavoriteResponse> => {
 	try {
-		const response = await apiInstance.post<ToggleFavoriteResponse>(`/api/v1/blocks/${id}/favorite`)
+		const response = await apiInstance.post<ToggleFavoriteResponse>(`/v1/blocks/${id}/favorite`)
 		return response.data
 	} catch (error) {
 		throw handleApiError(error)

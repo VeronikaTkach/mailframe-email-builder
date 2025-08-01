@@ -8,13 +8,12 @@ export interface TagResponseDto {
 	id: string
 	name: string
 	slug: string
-	createdAt: string
-	updatedAt: string
+	usageCount?: number
+	createdAt?: string
+	updatedAt?: string
 }
 
-export interface GetTagsResponseDto {
-	tags: TagResponseDto[]
-}
+export type GetTagsResponseDto = TagResponseDto[]
 
 // Ответы на удаление
 export interface DeleteTagResponseDto {

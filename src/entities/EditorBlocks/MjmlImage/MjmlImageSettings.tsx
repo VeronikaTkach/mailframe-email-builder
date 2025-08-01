@@ -10,7 +10,8 @@ import { TextField } from '@consta/uikit/TextField'
 import { useNode } from '@craftjs/core'
 import React, { useRef, useState } from 'react'
 
-import { AlignButtons, type AlignOption, MarginsControl, StepperField } from '@/shared/ui'
+import type { AlignOption } from '@/shared/ui'
+import { AlignButtons, MarginsControl, StepperField } from '@/shared/ui'
 
 import type { MjmlImageProps } from './MjmlImage.types'
 

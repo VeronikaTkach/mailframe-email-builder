@@ -7,6 +7,7 @@ import type {
 	BlockResponseDto,
 	CreateBlockDto,
 	GetBlocksParams,
+	GetBlocksResponseDto,
 	UpdateBlockDto
 } from '../api'
 import {
@@ -34,36 +35,71 @@ export interface ReusableBlocksState {
 	isLoading: boolean
 	error: string | null
 
+	// Состояния фильтров
+	searchQuery: string
+	sortBy: 'name' | 'createdAt' | 'updatedAt'
+	sortOrder: 'asc' | 'desc'
+	selectedTags: string[]
+	showFavorites: boolean
+	showUserBlocks: boolean
+	showSystemBlocks: boolean
+
 	// Действия
-	fetchBlocks: (params?: GetBlocksParams) => Promise<void>
-	fetchBlockContent: (id: string) => Promise<void>
+	fetchBlocks: () => Promise<void>
+	fetchBlockContent: (id: string) => Promise<BlockContentDto | null>
 	addBlock: (data: CreateBlockDto) => Promise<void>
 	editBlock: (id: string, data: UpdateBlockDto) => Promise<void>
 	removeBlock: (id: string) => Promise<void>
 	toggleFavoriteBlock: (id: string) => Promise<void>
+
+	// Действия для фильтров
+	setSearchQuery: (query: string) => void
+	setSortBy: (sortBy: 'name' | 'createdAt' | 'updatedAt') => void
+	setSortOrder: (sortOrder: 'asc' | 'desc') => void
+	setSelectedTags: (tags: string[]) => void
+	toggleShowFavorites: () => void
+	toggleShowUserBlocks: () => void
+	toggleShowSystemBlocks: () => void
 }
 
-const createReusableBlocksStore = () =>
+const createReusableBlocksStore = (blocks: GetBlocksResponseDto) =>
 	create<ReusableBlocksState>((set, get) => ({
 		// Данные
-		favoriteBlocks: [],
-		userBlocks: [],
-		systemBlocks: [],
-		stats: {
-			totalFavorites: 0,
-			totalUserBlocks: 0,
-			totalSystemBlocks: 0
-		},
+		favoriteBlocks: blocks.favoriteBlocks,
+		userBlocks: blocks.userBlocks,
+		systemBlocks: blocks.systemBlocks,
+		stats: blocks.stats,
 		currentBlockContent: null,
 
 		// Состояния
 		isLoading: false,
 		error: null,
 
+		// Состояния фильтров
+		searchQuery: '',
+		sortBy: 'createdAt',
+		sortOrder: 'desc',
+		selectedTags: [],
+		showFavorites: true,
+		showUserBlocks: true,
+		showSystemBlocks: true,
+
 		// Действия
-		fetchBlocks: async (params?: GetBlocksParams) => {
+		fetchBlocks: async () => {
 			set({ isLoading: true, error: null })
 			try {
+				const { searchQuery, sortBy, sortOrder, selectedTags } = get()
+				const params: GetBlocksParams = {
+					sortBy,
+					sortOrder
+				}
+				if (searchQuery) {
+					params.search = searchQuery
+				}
+
+				if (selectedTags.length > 0) {
+					params.tags = selectedTags
+				}
 				const response = await getBlocks(params)
 				set({
 					favoriteBlocks: response.favoriteBlocks,
@@ -83,9 +119,11 @@ const createReusableBlocksStore = () =>
 			try {
 				const content = await getBlockContent(id)
 				set({ currentBlockContent: content, isLoading: false })
+				return content
 			} catch (e) {
 				const error = e instanceof Error ? e.message : 'Ошибка при загрузке контента блока'
 				set({ isLoading: false, error })
+				return null
 			}
 		},
 
@@ -131,7 +169,16 @@ const createReusableBlocksStore = () =>
 				const error = e instanceof Error ? e.message : 'Ошибка при переключении избранного'
 				set({ isLoading: false, error })
 			}
-		}
+		},
+
+		// Действия для фильтров
+		setSearchQuery: query => set({ searchQuery: query }),
+		setSortBy: sortBy => set({ sortBy }),
+		setSortOrder: sortOrder => set({ sortOrder }),
+		setSelectedTags: tags => set({ selectedTags: tags }),
+		toggleShowFavorites: () => set(state => ({ showFavorites: !state.showFavorites })),
+		toggleShowUserBlocks: () => set(state => ({ showUserBlocks: !state.showUserBlocks })),
+		toggleShowSystemBlocks: () => set(state => ({ showSystemBlocks: !state.showSystemBlocks }))
 	}))
 
 export const { Provider: ReusableBlocksProvider, useStore: useReusableBlocksStore } =

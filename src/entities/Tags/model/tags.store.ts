@@ -2,7 +2,7 @@ import { create } from 'zustand'
 
 import { createStoreContext } from '@/shared/lib'
 
-import type { CreateTagDto, TagResponseDto } from '../api'
+import type { CreateTagDto, GetTagsResponseDto, TagResponseDto } from '../api'
 import { createTag, deleteTag, getTags } from '../api'
 
 export interface TagsState {
@@ -19,9 +19,9 @@ export interface TagsState {
 	removeTag: (id: string) => Promise<boolean>
 }
 
-const createTagsStore = () =>
+const createTagsStore = (initialData: GetTagsResponseDto) =>
 	create<TagsState>(set => ({
-		tags: [],
+		tags: initialData,
 		isLoading: false,
 		error: null,
 
@@ -29,7 +29,7 @@ const createTagsStore = () =>
 			set({ isLoading: true, error: null })
 			try {
 				const response = await getTags()
-				set({ tags: response.tags, isLoading: false })
+				set({ tags: response, isLoading: false })
 			} catch (error) {
 				set({
 					isLoading: false,

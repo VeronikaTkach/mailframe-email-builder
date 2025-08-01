@@ -32,9 +32,15 @@ export const NodeToolbar = ({
 	return ReactDOM.createPortal(
 		<div
 			ref={indicatorRef}
-			onMouseEnter={() => setOpen(true)}
-			onMouseLeave={() => setOpen(false)}
-			className={`fixed z-[9999] flex flex-col items-center transition-all duration-200 ${open ? 'min-h-32 w-9 rounded-xl bg-[var(--accent)] p-1 opacity-100' : 'h-8 w-8 rounded-xl bg-[var(--accent)] opacity-50'} `}
+			onMouseEnter={() => {
+				setOpen(true)
+				onMouseEnter()
+			}}
+			onMouseLeave={() => {
+				setOpen(false)
+				onMouseLeave()
+			}}
+			className={`fixed z-[10] flex flex-col items-center transition-all duration-200 ${open ? 'min-h-32 w-9 rounded-xl bg-[var(--accent)] p-1 opacity-100' : 'h-8 w-8 rounded-xl bg-[var(--accent)] opacity-50'} `}
 		>
 			<PanelButton
 				title='Переместить'

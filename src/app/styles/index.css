@@ -9,6 +9,26 @@
 	--background: #f2f4f4;
 }
 
+/* scrollbar */
+::-webkit-scrollbar {
+	height: 6px !important;
+	width: 6px !important;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+	background: var(--color-bg-default) !important;
+}
+
+::-webkit-scrollbar-thumb {
+	background: var(--color-bg-default) !important;
+	border-radius: 16px !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--color-scroll-thumb-hover) !important;
+}
+
 /* Custom styles for email editor */
 .email-editor {
 	@apply flex h-screen flex-col bg-gray-50;

@@ -1,1 +1,1 @@
-export { ComponentGrid } from './ui/ComponentGrid'
+export { ComponentLibrary } from './ui/ComponentLibrary'

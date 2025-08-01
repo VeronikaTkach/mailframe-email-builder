@@ -10,7 +10,7 @@ import type {
 // GET /api/v1/tags - Получение списка тегов
 export const getTags = async (): Promise<GetTagsResponseDto> => {
 	try {
-		const { data } = await apiInstance.get<GetTagsResponseDto>('/v1/tags')
+		const { data } = await apiInstance.get<GetTagsResponseDto>('/v1/tags?type=blocks')
 		return data
 	} catch (e: unknown) {
 		throw handleApiError(e)

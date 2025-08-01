@@ -21,8 +21,9 @@ export const MjmlButtonSettings: React.FC = () => {
 	const [widthInput, setWidthInput] = React.useState(
 		props.width === 'auto' ? '90' : String(props.width || '90').replace(/px$/, '')
 	)
+
 	const [heightInput, setHeightInput] = React.useState(
-		props.height === 'auto' ? '44' : String(props.height || '44').replace(/px$/, '') // TODO: fix this
+		props.height === 'auto' ? '44' : String(props.height || '44').replace(/px$/, '')
 	)
 
 	const alignOptions: AlignOption[] = [

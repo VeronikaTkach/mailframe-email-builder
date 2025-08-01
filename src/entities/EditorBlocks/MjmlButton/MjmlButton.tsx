@@ -11,10 +11,10 @@ export const MjmlButton = ({
 	width,
 	height,
 	align,
-	paddingTop,
-	paddingRight,
-	paddingBottom,
-	paddingLeft,
+	marginTop,
+	marginRight,
+	marginBottom,
+	marginLeft,
 	...props
 }: any) => {
 	const {
@@ -25,10 +25,10 @@ export const MjmlButton = ({
 			ref={(ref: any) => connect(drag(ref))}
 			style={{
 				textAlign: align,
-				paddingTop,
-				paddingRight,
-				paddingBottom,
-				paddingLeft
+				marginTop,
+				marginRight,
+				marginBottom,
+				marginLeft
 			}}
 		>
 			<a href={url || undefined} target='_blank' rel='noopener noreferrer'>
@@ -59,13 +59,13 @@ MjmlButton.craft = {
 		backgroundColor: '#007bff',
 		color: '#ffffff',
 		borderRadius: '3px',
-		width: '90px',
-		height: '44px',
+		width: 'auto',
+		height: 'auto',
 		align: 'center',
-		paddingTop: '5px',
-		paddingRight: '0px',
-		paddingBottom: '5px',
-		paddingLeft: '0px'
+		marginTop: '0px',
+		marginRight: '0px',
+		marginBottom: '0px',
+		marginLeft: '0px'
 	},
 	name: 'Кнопка',
 	related: {

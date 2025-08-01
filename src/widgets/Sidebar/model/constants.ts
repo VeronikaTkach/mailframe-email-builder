@@ -1,6 +1,6 @@
 import type { SidebarTab } from './types'
 
 export const SIDEBAR_TABS: SidebarTab[] = [
-	{ name: 'Контент', value: 'content' },
-	{ name: 'Модули', value: 'modules' }
+	{ name: 'Элементы', value: 'content' },
+	{ name: 'Готовые модули', value: 'modules' }
 ]

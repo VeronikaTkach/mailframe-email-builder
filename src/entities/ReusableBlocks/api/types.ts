@@ -1,12 +1,18 @@
 export interface BlockResponseDto {
 	id: string
 	name: string
-	type: 'user' | 'system'
+	isSystem: boolean
 	isFavorite: boolean
-	tags: string[]
+	tags:
+		| Array<{
+				id: string
+				name: string
+				slug: string
+		  }>
+		| []
 	previewUrl?: string
-	createdAt: string
-	updatedAt: string
+	createdAt?: string
+	updatedAt?: string
 }
 
 export interface BlockContentDto {

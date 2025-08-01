@@ -6,6 +6,8 @@ import { AppLayout } from '../layouts'
 import { CanvasSettingsProvider, ThemeProvider } from '../providers'
 
 import { getTemplate } from '@/entities/EditorTemplate'
+import { getBlocks } from '@/entities/ReusableBlocks'
+import { getTags } from '@/entities/Tags'
 import { EditorPage } from '@/pages/editor.page'
 import { TemplatesPage } from '@/pages/templates.page'
 
@@ -33,8 +35,13 @@ export const router = createBrowserRouter([
 							return redirect(ROUTES.TEMPLATES)
 						}
 
-						const template = await getTemplate(templateId)
-						return { template }
+						const [template, blocks, tags] = await Promise.all([
+							getTemplate(templateId),
+							getBlocks(),
+							getTags()
+						])
+
+						return { template, blocks, tags }
 					} catch {
 						return redirect(ROUTES.TEMPLATES)
 					}

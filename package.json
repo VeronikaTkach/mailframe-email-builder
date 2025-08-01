@@ -42,6 +42,7 @@
 	},
 	"dependencies": {
 		"@consta/charts": "^1.0.0",
+		"@consta/header": "^3.0.2",
 		"@consta/icons": "^1.1.1",
 		"@consta/uikit": "^5.24.1",
 		"@craftjs/core": "^0.2.12",

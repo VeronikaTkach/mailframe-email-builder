@@ -5,7 +5,7 @@ import type { ComponentGridProps } from '../model/types'
 
 import { ComponentItem } from './ComponentItem'
 
-export const ComponentGrid: React.FC<Partial<ComponentGridProps>> = ({
+export const ComponentLibrary: React.FC<Partial<ComponentGridProps>> = ({
 	components = COMPONENTS
 }) => {
 	return (
