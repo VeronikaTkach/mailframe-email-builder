@@ -7,8 +7,12 @@ import { TextField } from '@consta/uikit/TextField'
 import { useNode } from '@craftjs/core'
 import React from 'react'
 
-import type { AlignOption } from '@/shared/ui'
-import { AlignButtons, MarginsControl, StepperField } from '@/shared/ui'
+import { AlignButtons } from '@/shared/ui/AlignButtons/AlignButtons'
+import type { AlignOption } from '@/shared/ui/AlignButtons/alignOptions.types'
+import { PaddingsControl } from '@/shared/ui/PaddingControl'
+import { StepperField } from '@/shared/ui/StepperField'
+
+import type { MjmlButtonProps } from './MjmlButton.types'
 
 export const MjmlButtonSettings: React.FC = () => {
 	const {
@@ -19,11 +23,10 @@ export const MjmlButtonSettings: React.FC = () => {
 	}))
 
 	const [widthInput, setWidthInput] = React.useState(
-		props.width === 'auto' ? '90' : String(props.width || '90').replace(/px$/, '')
+		props.width === 'auto' ? '' : String(props.width || '').replace(/px$/, '')
 	)
-
 	const [heightInput, setHeightInput] = React.useState(
-		props.height === 'auto' ? '44' : String(props.height || '44').replace(/px$/, '')
+		props.height === 'auto' ? '' : String(props.height || '').replace(/px$/, '')
 	)
 
 	const alignOptions: AlignOption[] = [
@@ -41,7 +44,7 @@ export const MjmlButtonSettings: React.FC = () => {
 				</CUIText>
 				<TextField
 					value={props.text}
-					onChange={value => setProp((p: any) => (p.text = value))}
+					onChange={value => setProp((p: MjmlButtonProps) => (p.text = value || ''))}
 					size='s'
 					view='clear'
 					className='rounded-lg bg-[#F3F5F7] pl-[15px]'
@@ -55,7 +58,7 @@ export const MjmlButtonSettings: React.FC = () => {
 				</CUIText>
 				<TextField
 					value={props.url}
-					onChange={value => setProp((p: any) => (p.url = value))}
+					onChange={value => setProp((p: MjmlButtonProps) => (p.url = value || ''))}
 					size='s'
 					view='clear'
 					className='rounded-lg bg-[#F3F5F7] pl-[15px]'
@@ -72,7 +75,7 @@ export const MjmlButtonSettings: React.FC = () => {
 					<input
 						type='color'
 						value={props.color || '#ffffff'}
-						onChange={e => setProp((p: any) => (p.color = e.target.value))}
+						onChange={e => setProp((p: MjmlButtonProps) => (p.color = e.target.value))}
 						className='h-6 w-6 rounded border-none bg-transparent p-0'
 					/>
 					<input
@@ -93,7 +96,7 @@ export const MjmlButtonSettings: React.FC = () => {
 					<input
 						type='color'
 						value={props.backgroundColor || '#007bff'}
-						onChange={e => setProp((p: any) => (p.backgroundColor = e.target.value))}
+						onChange={e => setProp((p: MjmlButtonProps) => (p.backgroundColor = e.target.value))}
 						className='h-6 w-6 rounded border-none bg-transparent p-0'
 					/>
 					<input
@@ -112,7 +115,7 @@ export const MjmlButtonSettings: React.FC = () => {
 				</CUIText>
 				<StepperField
 					value={String(props.borderRadius || '0').replace(/px$/, '')}
-					onChange={n => setProp((p: any) => (p.borderRadius = `${n}px`))}
+					onChange={n => setProp((p: MjmlButtonProps) => (p.borderRadius = `${n}px`))}
 				/>
 			</div>
 
@@ -130,7 +133,7 @@ export const MjmlButtonSettings: React.FC = () => {
 							value={widthInput}
 							onChange={n => {
 								setWidthInput(String(n))
-								setProp((p: any) => (p.width = n ? `${n}px` : 'auto'))
+								setProp((p: MjmlButtonProps) => (p.width = n ? `${n}px` : 'auto'))
 							}}
 							placeholder='auto'
 						/>
@@ -143,7 +146,7 @@ export const MjmlButtonSettings: React.FC = () => {
 							value={heightInput}
 							onChange={n => {
 								setHeightInput(String(n))
-								setProp((p: any) => (p.height = n ? `${n}px` : 'auto'))
+								setProp((p: MjmlButtonProps) => (p.height = n ? `${n}px` : 'auto'))
 							}}
 							placeholder='auto'
 						/>
@@ -160,7 +163,7 @@ export const MjmlButtonSettings: React.FC = () => {
 					options={alignOptions}
 					value={props.align}
 					onChange={newValue =>
-						setProp((p: any) => {
+						setProp((p: MjmlButtonProps) => {
 							p.align = newValue
 						})
 					}
@@ -168,19 +171,19 @@ export const MjmlButtonSettings: React.FC = () => {
 			</div>
 
 			{/* Внешние отступы */}
-			<MarginsControl
+			<PaddingsControl
 				value={{
-					marginTop: props.marginTop,
-					marginRight: props.marginRight,
-					marginBottom: props.marginBottom,
-					marginLeft: props.marginLeft
+					paddingTop: props.paddingTop,
+					paddingRight: props.paddingRight,
+					paddingBottom: props.paddingBottom,
+					paddingLeft: props.paddingLeft
 				}}
-				onChange={margins => {
-					setProp((p: any) => {
-						p.marginTop = margins.marginTop
-						p.marginRight = margins.marginRight
-						p.marginBottom = margins.marginBottom
-						p.marginLeft = margins.marginLeft
+				onChange={paddings => {
+					setProp((p: MjmlButtonProps) => {
+						p.paddingTop = paddings.paddingTop
+						p.paddingRight = paddings.paddingRight
+						p.paddingBottom = paddings.paddingBottom
+						p.paddingLeft = paddings.paddingLeft
 					})
 				}}
 			/>

@@ -1,12 +1,11 @@
 import { type Node, useNode } from '@craftjs/core'
 
-import type { MjmlProps } from '@/shared/types'
-
 import { MjmlBlock } from '../MjmlBlock'
 
+import type { MjmlSectionProps } from './MjmlSection.types'
 import { MjmlSectionSettings } from './MjmlSectionSettings'
 
-export const MjmlSection = ({ children, ...props }: MjmlProps) => {
+export const MjmlSection = ({ children, ...props }: MjmlSectionProps) => {
 	const {
 		connectors: { connect }
 	} = useNode()

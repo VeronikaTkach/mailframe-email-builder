@@ -1,15 +1,16 @@
 import { useNode } from '@craftjs/core'
 
+import type { MjmlColumnProps } from './MjmlColumn.types'
 import { MjmlColumnSettings } from './MjmlColumnSettings'
 
-export const MjmlColumn = ({ children, width, ...props }: any) => {
+export const MjmlColumn = ({ children, width, ...props }: MjmlColumnProps) => {
 	const {
 		connectors: { connect, drag }
 	} = useNode()
 	return (
 		<div
 			{...props}
-			ref={(ref: any) => {
+			ref={ref => {
 				if (ref) {
 					connect(drag(ref))
 				}

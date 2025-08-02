@@ -1,8 +1,9 @@
 import { useNode } from '@craftjs/core'
 
+import type { MjmlBlockProps } from './MjmlBlock.types'
 import { MjmlBlockSettings } from './MjmlBlockSettings'
 
-export const MjmlBlock = ({ children, style = {}, ...props }: any) => {
+export const MjmlBlock = ({ children, style = {}, ...props }: MjmlBlockProps) => {
 	const {
 		connectors: { connect, drag }
 	} = useNode()

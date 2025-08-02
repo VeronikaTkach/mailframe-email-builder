@@ -1,5 +1,6 @@
 import { useNode } from '@craftjs/core'
 
+import type { MjmlButtonProps } from './MjmlButton.types'
 import { MjmlButtonSettings } from './MjmlButtonSettings'
 
 export const MjmlButton = ({
@@ -11,24 +12,27 @@ export const MjmlButton = ({
 	width,
 	height,
 	align,
-	marginTop,
-	marginRight,
-	marginBottom,
-	marginLeft,
+	paddingTop,
+	paddingRight,
+	paddingBottom,
+	paddingLeft,
 	...props
-}: any) => {
+}: MjmlButtonProps) => {
 	const {
 		connectors: { connect, drag }
 	} = useNode()
+
 	return (
 		<div
-			ref={(ref: any) => connect(drag(ref))}
+			ref={ref => {
+				if (ref) connect(drag(ref))
+			}}
 			style={{
 				textAlign: align,
-				marginTop,
-				marginRight,
-				marginBottom,
-				marginLeft
+				paddingTop,
+				paddingRight,
+				paddingBottom,
+				paddingLeft
 			}}
 		>
 			<a href={url || undefined} target='_blank' rel='noopener noreferrer'>
@@ -62,10 +66,10 @@ MjmlButton.craft = {
 		width: 'auto',
 		height: 'auto',
 		align: 'center',
-		marginTop: '0px',
-		marginRight: '0px',
-		marginBottom: '0px',
-		marginLeft: '0px'
+		paddingTop: '0px',
+		paddingRight: '0px',
+		paddingBottom: '0px',
+		paddingLeft: '0px'
 	},
 	name: 'Кнопка',
 	related: {

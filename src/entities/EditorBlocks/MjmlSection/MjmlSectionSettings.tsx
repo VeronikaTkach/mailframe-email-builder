@@ -1,6 +1,6 @@
 import { Button } from '@consta/uikit/Button'
 import { Text } from '@consta/uikit/Text'
-import { Element, type Node, useEditor, useNode } from '@craftjs/core'
+import { Element, useEditor, useNode } from '@craftjs/core'
 
 import { MjmlBlock } from '../MjmlBlock'
 

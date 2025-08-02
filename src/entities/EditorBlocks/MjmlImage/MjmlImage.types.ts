@@ -5,9 +5,9 @@ export interface MjmlImageProps {
 	height?: string
 	borderRadius?: string
 	align: 'left' | 'center' | 'right'
-	marginTop?: string
-	marginBottom?: string
-	marginLeft?: string
-	marginRight?: string
+	paddingTop?: string
+	paddingBottom?: string
+	paddingLeft?: string
+	paddingRight?: string
 	href?: string
 }

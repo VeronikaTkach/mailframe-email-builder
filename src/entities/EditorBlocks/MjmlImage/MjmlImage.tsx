@@ -10,10 +10,10 @@ export const MjmlImage = ({
 	height,
 	borderRadius,
 	align,
-	marginTop,
-	marginBottom,
-	marginLeft,
-	marginRight,
+	paddingTop,
+	paddingBottom,
+	paddingLeft,
+	paddingRight,
 	href
 }: MjmlImageProps) => {
 	const {
@@ -28,14 +28,13 @@ export const MjmlImage = ({
 				if (ref) connect(drag(ref))
 			}}
 			style={{
-				padding: '5px 0',
+				paddingTop,
+				paddingBottom,
+				paddingLeft,
+				paddingRight,
 				width: '100%',
 				display: 'flex',
-				justifyContent,
-				marginTop: marginTop,
-				marginBottom: marginBottom,
-				marginLeft: marginLeft,
-				marginRight: marginRight
+				justifyContent
 			}}
 		>
 			{href ? (
@@ -75,10 +74,10 @@ MjmlImage.craft = {
 		height: '',
 		borderRadius: '',
 		align: 'center',
-		marginTop: '0px',
-		marginBottom: '0px',
-		marginLeft: '0px',
-		marginRight: '0px',
+		paddingTop: '0px',
+		paddingBottom: '0px',
+		paddingLeft: '0px',
+		paddingRight: '0px',
 		href: ''
 	},
 	related: {

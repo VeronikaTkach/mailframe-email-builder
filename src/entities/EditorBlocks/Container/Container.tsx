@@ -1,10 +1,13 @@
+import type { UserComponent } from '@craftjs/core'
 import { useNode } from '@craftjs/core'
 
-function getPaddingString(p: { top: number; right: number; bottom: number; left: number }) {
+import type { ContainerProps, PaddingObject } from './Container.types'
+
+function getPaddingString(p: PaddingObject) {
 	return `${p.top}px ${p.right}px ${p.bottom}px ${p.left}px`
 }
 
-export const Container = ({
+export const Container: UserComponent<ContainerProps> = ({
 	children,
 	background = '',
 	borderRadius = 8,
@@ -12,12 +15,12 @@ export const Container = ({
 	emailWidth = 600,
 	emailHeight = 400,
 	style = {}
-}: any) => {
+}) => {
 	const {
 		connectors: { connect, drag }
 	} = useNode()
 
-	let resolvedPaddingObj: { top: number; right: number; bottom: number; left: number }
+	let resolvedPaddingObj: PaddingObject
 	if (typeof padding === 'object' && padding !== null) {
 		resolvedPaddingObj = padding
 	} else if (typeof padding === 'number') {

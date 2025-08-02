@@ -23,7 +23,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-	background: var(--color-bg-default) !important;
+	background: var(--color-scroll-thumb-hover) !important;
 	border-radius: 16px !important;
 }
 
@@ -73,8 +73,6 @@
 	@apply pointer-events-none absolute top-0 left-0 z-10 block h-full w-full border border-dashed border-[var(--accent)];
 }
 
-/* Custom styles for Sidebar */
-
 .Text.ListItem.TabsTab_checked:not(.Text.ListItem.TabsTab_disabled) {
 	color: var(--color-typo-link) !important;
 	font-weight: 500 !important;
@@ -105,9 +103,7 @@
 	min-width: 56px;
 }
 
-/* .Button {
-  padding: 0;
-} */
+/* Custom styles for TipTap editor */
 
 .tiptap-custom-editor h1 {
 	font-size: 2em;
@@ -134,85 +130,43 @@
 	margin: 0.5em 0;
 }
 
-/* Tiptap Editor Styles */
-.tiptap-content .ProseMirror {
-	outline: none;
-	min-height: 200px;
+.tiptap-custom-editor ul {
+	list-style-type: disc; /* можно менять на square/circle/и т.д. */
 }
-
-.tiptap-content .ProseMirror p {
-	margin: 0.5em 0;
-}
-
-.tiptap-content .ProseMirror h1,
-.tiptap-content .ProseMirror h2,
-.tiptap-content .ProseMirror h3,
-.tiptap-content .ProseMirror h4,
-.tiptap-content .ProseMirror h5,
-.tiptap-content .ProseMirror h6 {
-	margin: 1em 0 0.5em;
-	font-weight: 600;
-}
-
-.tiptap-content .ProseMirror h1 {
-	font-size: 1.5em;
-}
-
-.tiptap-content .ProseMirror h2 {
-	font-size: 1.3em;
-}
-
-.tiptap-content .ProseMirror h3 {
-	font-size: 1.2em;
-}
-
-.tiptap-content .ProseMirror ul,
-.tiptap-content .ProseMirror ol {
-	padding-left: 1.5em;
-}
-
-.tiptap-content .ProseMirror ul li {
-	list-style-type: disc;
-}
-
-.tiptap-content .ProseMirror ol li {
+.tiptap-custom-editor ol {
 	list-style-type: decimal;
 }
 
-.tiptap-content .ProseMirror img {
-	max-width: 100%;
-	height: auto;
-}
-
-.tiptap-content .ProseMirror a {
-	color: #3b82f6;
-	text-decoration: underline;
-}
-
-.tiptap-content .ProseMirror blockquote {
-	border-left: 3px solid #ddd;
-	padding-left: 1em;
+.tiptap-custom-editor ul,
+.tiptap-custom-editor ol {
+	padding-left: 1.5em;
 	margin-left: 0;
-	margin-right: 0;
-	font-style: italic;
 }
 
-.tiptap-content .ProseMirror pre {
-	background-color: #f1f1f1;
-	padding: 0.5em;
-	border-radius: 0.25em;
-	font-family: monospace;
-	overflow-x: auto;
+.tiptap-custom-editor li {
+	margin-left: 0;
 }
 
-.tiptap-content .ProseMirror p.has-text-align-center {
+.tiptap-custom-editor table {
+	border-collapse: collapse;
+	width: 100%;
+	table-layout: auto;
+}
+
+.tiptap-custom-editor th,
+.tiptap-custom-editor td {
+	border: 1px solid #d4d4d4;
+	padding: 6px 8px;
+	background: #fff;
+}
+
+.tiptap-custom-editor th {
+	background: #f5f7fa;
+	font-weight: 600;
+}
+
+.tiptap-custom-editor th,
+.tiptap-canvas th {
 	text-align: center;
-}
-
-.tiptap-content .ProseMirror p.has-text-align-right {
-	text-align: right;
-}
-
-.tiptap-content .ProseMirror p.has-text-align-justify {
-	text-align: justify;
+	vertical-align: middle;
 }

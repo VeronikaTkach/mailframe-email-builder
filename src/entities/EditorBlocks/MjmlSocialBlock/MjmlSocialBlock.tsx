@@ -1,6 +1,5 @@
-import type { UserComponent } from '@craftjs/core'
+import type { Node, UserComponent } from '@craftjs/core'
 import { useNode } from '@craftjs/core'
-import React from 'react'
 
 import type { MjmlSocialBlockProps } from './MjmlSocialBlock.types'
 import { MjmlSocialBlockSettings } from './MjmlSocialBlockSettings'
@@ -19,7 +18,9 @@ export const MjmlSocialBlock: UserComponent<MjmlSocialBlockProps> = ({
 	return (
 		<div
 			{...props}
-			ref={(ref: any) => connect(drag(ref))}
+			ref={ref => {
+				if (ref) connect(drag(ref))
+			}}
 			style={{
 				display: 'flex',
 				justifyContent,
@@ -43,7 +44,13 @@ MjmlSocialBlock.craft = {
 	},
 	name: 'Соцсети',
 	rules: {
-		canMoveIn: (nodes: any[]) =>
-			nodes.every(node => node.data.type && node.data.type.displayName === 'Иконка соцсети')
+		canMoveIn: (nodes: Node[]) =>
+			nodes.every(node => {
+				const displayName =
+					node.data.type && typeof node.data.type !== 'string' && 'displayName' in node.data.type
+						? node.data.type.displayName
+						: undefined
+				return displayName === 'Иконка соцсети'
+			})
 	}
 }

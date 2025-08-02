@@ -10,8 +10,10 @@ import { TextField } from '@consta/uikit/TextField'
 import { useNode } from '@craftjs/core'
 import React, { useRef, useState } from 'react'
 
-import type { AlignOption } from '@/shared/ui'
-import { AlignButtons, MarginsControl, StepperField } from '@/shared/ui'
+import { AlignButtons } from '@/shared/ui/AlignButtons/AlignButtons'
+import type { AlignOption } from '@/shared/ui/AlignButtons/alignOptions.types'
+import { PaddingsControl } from '@/shared/ui/PaddingControl'
+import { StepperField } from '@/shared/ui/StepperField'
 
 import type { MjmlImageProps } from './MjmlImage.types'
 
@@ -35,17 +37,17 @@ export const MjmlImageSettings: React.FC = () => {
 		height,
 		borderRadius,
 		align,
-		marginTop,
-		marginBottom,
-		marginLeft,
-		marginRight,
+		paddingTop,
+		paddingBottom,
+		paddingLeft,
+		paddingRight,
 		href
 	} = useNode<
 		MjmlImageProps & {
-			marginTop: string
-			marginBottom: string
-			marginLeft: string
-			marginRight: string
+			paddingTop: string
+			paddingBottom: string
+			paddingLeft: string
+			paddingRight: string
 		}
 	>(node => ({
 		src: node.data.props.src,
@@ -54,10 +56,10 @@ export const MjmlImageSettings: React.FC = () => {
 		height: node.data.props.height,
 		borderRadius: node.data.props.borderRadius,
 		align: node.data.props.align,
-		marginTop: node.data.props.marginTop,
-		marginBottom: node.data.props.marginBottom,
-		marginLeft: node.data.props.marginLeft,
-		marginRight: node.data.props.marginRight
+		paddingTop: node.data.props.paddingTop,
+		paddingBottom: node.data.props.paddingBottom,
+		paddingLeft: node.data.props.paddingLeft,
+		paddingRight: node.data.props.paddingRight
 	}))
 
 	const fileInputRef = useRef<HTMLInputElement>(null)
@@ -228,13 +230,17 @@ export const MjmlImageSettings: React.FC = () => {
 					<StepperField
 						label='Ширина'
 						value={width === 'auto' ? '' : String(width).replace(/px$/, '')}
-						onChange={n => setProp((props: any) => (props.width = n ? `${n}px` : 'auto'))}
+						onChange={n =>
+							setProp((props: MjmlImageProps) => (props.width = n ? `${n}px` : 'auto'))
+						}
 						placeholder='auto'
 					/>
 					<StepperField
 						label='Высота'
 						value={height === 'auto' ? '' : String(height).replace(/px$/, '')}
-						onChange={n => setProp((props: any) => (props.height = n ? `${n}px` : 'auto'))}
+						onChange={n =>
+							setProp((props: MjmlImageProps) => (props.height = n ? `${n}px` : 'auto'))
+						}
 						placeholder='auto'
 					/>
 				</div>
@@ -248,7 +254,9 @@ export const MjmlImageSettings: React.FC = () => {
 				<StepperField
 					label=''
 					value={borderRadius === 'auto' ? '' : String(borderRadius).replace(/px$/, '')}
-					onChange={n => setProp((props: any) => (props.borderRadius = n ? `${n}px` : 'auto'))}
+					onChange={n =>
+						setProp((props: MjmlImageProps) => (props.borderRadius = n ? `${n}px` : 'auto'))
+					}
 				/>
 			</div>
 
@@ -265,19 +273,19 @@ export const MjmlImageSettings: React.FC = () => {
 			</div>
 
 			{/* Внешние отступы */}
-			<MarginsControl
+			<PaddingsControl
 				value={{
-					marginTop: marginTop,
-					marginRight: marginRight,
-					marginBottom: marginBottom,
-					marginLeft: marginLeft
+					paddingTop,
+					paddingRight,
+					paddingBottom,
+					paddingLeft
 				}}
-				onChange={margins => {
-					setProp((p: any) => {
-						p.marginTop = margins.marginTop
-						p.marginRight = margins.marginRight
-						p.marginBottom = margins.marginBottom
-						p.marginLeft = margins.marginLeft
+				onChange={paddings => {
+					setProp((p: MjmlImageProps) => {
+						p.paddingTop = paddings.paddingTop
+						p.paddingRight = paddings.paddingRight
+						p.paddingBottom = paddings.paddingBottom
+						p.paddingLeft = paddings.paddingLeft
 					})
 				}}
 			/>

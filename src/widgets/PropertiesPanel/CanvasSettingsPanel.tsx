@@ -1,5 +1,3 @@
-import { IconAdd } from '@consta/icons/IconAdd'
-import { IconRemove } from '@consta/icons/IconRemove'
 import { IconUpload } from '@consta/icons/IconUpload'
 import { Button } from '@consta/uikit/Button'
 import { Select } from '@consta/uikit/Select'

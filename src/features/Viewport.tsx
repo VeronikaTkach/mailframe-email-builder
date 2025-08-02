@@ -1,11 +1,13 @@
 import { useEditor } from '@craftjs/core'
 
-export const Viewport = ({ children }: any) => {
+export const Viewport = ({ children }: { children: React.ReactNode }) => {
 	const { connectors } = useEditor()
 	return (
 		<div style={{ flex: 1, background: '#333', overflowY: 'auto' }}>
 			<div
-				ref={(ref: any) => connectors.select(ref, 'ROOT')}
+				ref={ref => {
+					if (ref) connectors.select(ref, 'ROOT')
+				}}
 				style={{
 					minHeight: '100%',
 					background: '#fff',

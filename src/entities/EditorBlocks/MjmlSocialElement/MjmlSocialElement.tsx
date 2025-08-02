@@ -1,6 +1,5 @@
 import type { UserComponent } from '@craftjs/core'
 import { useNode } from '@craftjs/core'
-import React from 'react'
 
 import type { MjmlSocialElementProps } from './MjmlSocialElement.types'
 import { MjmlSocialElementSettings } from './MjmlSocialElementSettings'
@@ -11,7 +10,9 @@ export const MjmlSocialElement: UserComponent<MjmlSocialElementProps> = ({ href,
 	} = useNode()
 	return (
 		<a
-			ref={(ref: any) => connect(drag(ref))}
+			ref={ref => {
+				if (ref) connect(drag(ref))
+			}}
 			href={href}
 			target='_blank'
 			style={{ display: 'inline-block' }}

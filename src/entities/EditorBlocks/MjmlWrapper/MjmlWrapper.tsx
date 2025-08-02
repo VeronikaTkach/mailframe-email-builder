@@ -1,8 +1,10 @@
+import type { Node, UserComponent } from '@craftjs/core'
 import { useNode } from '@craftjs/core'
 
+import type { MjmlWrapperProps } from './MjmlWrapper.types'
 import { MjmlWrapperSettings } from './MjmlWrapperSettings'
 
-export const MjmlWrapper = ({ children, ...props }: any) => {
+export const MjmlWrapper: UserComponent<MjmlWrapperProps> = ({ children, ...props }) => {
 	const {
 		connectors: { connect }
 	} = useNode()
@@ -33,6 +35,6 @@ MjmlWrapper.craft = {
 		settings: MjmlWrapperSettings
 	},
 	rules: {
-		canMoveIn: (incoming: any) => incoming.every((node: any) => node.data.name === 'Section')
+		canMoveIn: (incoming: Node[]) => incoming.every(node => node.data.name === 'Section')
 	}
 }
