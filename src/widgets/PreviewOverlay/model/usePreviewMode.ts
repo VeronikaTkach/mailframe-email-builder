@@ -15,6 +15,12 @@ export const usePreviewMode = (): UsePreviewModeResult => {
 		if (containerRef.current) {
 			containerRef.current.classList.add('animating')
 			setIsMobileView(isMobile)
+
+			setTimeout(() => {
+				if (containerRef.current) {
+					containerRef.current.classList.remove('animating')
+				}
+			}, 300)
 		}
 	}
 

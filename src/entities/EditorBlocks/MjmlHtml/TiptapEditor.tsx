@@ -108,7 +108,6 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({ value, onChange }) =
 		content: value,
 		onUpdate: ({ editor }) => {
 			onChange(editor.getHTML())
-			console.log(editor.getHTML())
 		},
 		editorProps: {
 			attributes: {

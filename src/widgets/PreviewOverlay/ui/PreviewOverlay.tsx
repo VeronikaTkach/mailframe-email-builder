@@ -5,6 +5,7 @@ import { usePreviewMode } from '../model/usePreviewMode'
 
 import { PreviewContent } from './PreviewContent'
 import { PreviewControls } from './PreviewControls'
+import './preview-overlay.css'
 
 export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({ htmlContent, onClose }) => {
 	const { isMobileView, containerRef, handleViewToggle } = usePreviewMode()

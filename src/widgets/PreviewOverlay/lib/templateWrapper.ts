@@ -17,7 +17,7 @@ export const wrapContentInTemplate = (bodyContent: string): string => {
       width: 600px;
       margin: 0 auto;
       font-family: Arial, sans-serif;
-      transition: transform 0.3s ease;
+      transition: transform 0.3s ease, width 0.3s ease-in-out;
     }
     @media only screen and (max-width: 600px) {
       .email-container {
