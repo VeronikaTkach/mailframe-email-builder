@@ -26,11 +26,11 @@ export const usePreviewContent = ({
 		const iframe = iframeRef.current
 		if (iframe && iframe.contentDocument) {
 			try {
-				// Получаем высоту содержимого
+				iframe.style.height = 'auto'
+
+				// Получаем актуальную высоту после сброса
 				const contentHeight = iframe.contentDocument.documentElement.scrollHeight
-				// Получаем высоту окна просмотра
 				const viewportHeight = window.innerHeight * 0.78
-				// Используем максимальное значение
 				const height = Math.max(contentHeight, viewportHeight)
 				iframe.style.height = `${height}px`
 			} catch (e) {
@@ -59,6 +59,14 @@ export const usePreviewContent = ({
 			}
 		}
 	}, [htmlContent, isMobileView])
+
+	// useEffect для обновления высоты iframe при изменении режима просмотра
+	useEffect(() => {
+		const timer = setTimeout(() => {
+			updateIframeHeight()
+		}, 300)
+		return () => clearTimeout(timer)
+	}, [isMobileView])
 
 	return {
 		iframeRef,
