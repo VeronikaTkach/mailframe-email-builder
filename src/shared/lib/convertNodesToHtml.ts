@@ -1,7 +1,6 @@
 import type { NodeId, SerializedNode } from '@craftjs/core'
 import { marked } from 'marked'
 
-// Функция для преобразования Markdown в HTML
 const markdownToHtml = (markdown: string): string => {
 	return marked.parse(markdown) as string
 }
@@ -28,7 +27,7 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 		case 'Container': {
 			const background = props.background || '#fff'
 			const borderRadius = props.borderRadius || 8
-			const emailWidth = props.emailWidth || 730
+			const emailWidth = props.emailWidth || 600
 			const padding = props.padding || { top: 0, right: 0, bottom: 0, left: 0 }
 			const bgImage = props.bgImageUrl
 			const hasBgImage = props.hasBgImage
@@ -65,9 +64,22 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 		case 'MjmlImage': {
 			const imageAlign =
 				props.align === 'left' ? 'flex-start' : props.align === 'right' ? 'flex-end' : 'center'
-			return `<div style="display: flex; justify-content: ${imageAlign}; padding: 5px 0;">
-            <img src="${props.src}" alt="${props.alt}" style="width: ${props.width}; max-width: 100%;" />
-        </div>`
+
+			const paddingStyles = `padding-top:${props.paddingTop || '0px'};padding-right:${props.paddingRight || '0px'};padding-bottom:${props.paddingBottom || '0px'};padding-left:${props.paddingLeft || '0px'};`
+
+			const imageStyles = `width:${props.width || 'auto'};max-width:100%;${props.height ? `height:${props.height};` : ''}${props.borderRadius ? `border-radius:${props.borderRadius};` : ''}`
+
+			if (props.href) {
+				return `<div style="display: flex; justify-content: ${imageAlign}; width: 100%; ${paddingStyles}">
+					<a href="${props.href}" target="_blank" rel="noopener noreferrer">
+						<img src="${props.src}" alt="${props.alt || ''}" style="${imageStyles}" />
+					</a>
+				</div>`
+			}
+
+			return `<div style="display: flex; justify-content: ${imageAlign}; width: 100%; ${paddingStyles}">
+				<img src="${props.src}" alt="${props.alt || ''}" style="${imageStyles}" />
+			</div>`
 		}
 
 		case 'MjmlSpacer':
@@ -87,8 +99,9 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
         </a>`
 
 		case 'MjmlHtml': {
-			// Используем HTML-код напрямую
-			const htmlContent = props.html || '<div>HTML код</div>'
+			const htmlContent = props.html || '<div>Текстовый редактор</div>'
+
+			const marginStyles = `margin-top:${props.marginTop || '0px'};margin-right:${props.marginRight || '0px'};margin-bottom:${props.marginBottom || '0px'};margin-left:${props.marginLeft || '0px'};`
 
 			const tiptapStyles = `
 				<style>
@@ -112,17 +125,17 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 				</style>
 			`
 
-			return `${tiptapStyles}<div class="tiptap-display">
+			return `${tiptapStyles}<div class="tiptap-display" style="${marginStyles}">
 				${htmlContent}
 			</div>`
 		}
 
 		case 'MjmlText': {
-			// Преобразуем Markdown в HTML
-			const htmlContent = markdownToHtml(props.text || 'Hi')
+			const htmlContent = markdownToHtml(props.text || 'Введите текст...')
 
-			// Стили для контейнера текста
-			const containerStyle = `font-size: ${props.fontSize || '16px'}; font-family: ${
+			const marginStyles = `margin-top:${props.marginTop || '0px'};margin-right:${props.marginRight || '0px'};margin-bottom:${props.marginBottom || '0px'};margin-left:${props.marginLeft || '0px'};`
+
+			const containerStyle = `font-size: ${props.fontSize || '14px'}; font-family: ${
 				props.fontFamily || 'Inter'
 			}; font-weight: ${props.fontWeight || 'normal'}; font-style: ${
 				props.fontStyle || 'normal'
@@ -130,7 +143,7 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 				props.textAlign || 'left'
 			}; line-height: ${props.lineHeight || '1.5'}; color: ${
 				props.color || '#33363C'
-			}; padding: 5px 0; margin: 0;`
+			}; padding: 5px 0; ${marginStyles} text-transform: ${props.textTransform || 'none'};`
 
 			const additionalStyles = `
 				<style>
@@ -189,13 +202,22 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 		case 'MjmlButton': {
 			const buttonAlign =
 				props.align === 'left' ? 'flex-start' : props.align === 'right' ? 'flex-end' : 'center'
-			return `<div style="display: flex; justify-content: ${buttonAlign}; padding: 5px 0;">
-            <button style="color: ${props.color || '#ffffff'}; background-color: ${
-							props.backgroundColor || '#007bff'
-						}; padding: 10px 15px; border-radius: ${props.borderRadius || '3px'}; border: none; width: ${
-							props.width || 'auto'
-						};">${props.text || 'Click me'}</button>
-        </div>`
+
+			const paddingStyles = `padding-top:${props.paddingTop || '0px'};padding-right:${props.paddingRight || '0px'};padding-bottom:${props.paddingBottom || '0px'};padding-left:${props.paddingLeft || '0px'};`
+
+			const buttonHtml = `<button style="color: ${props.color || '#ffffff'}; background-color: ${
+				props.backgroundColor || '#007bff'
+			}; padding: 10px 15px; border-radius: ${props.borderRadius || '3px'}; border: none; width: ${
+				props.width || 'auto'
+			}; ${props.height ? `height: ${props.height};` : ''}">${props.text || 'Click me'}</button>`
+
+			const buttonWithLink = props.url
+				? `<a href="${props.url}" target="_blank" rel="noopener noreferrer">${buttonHtml}</a>`
+				: buttonHtml
+
+			return `<div style="display: flex; justify-content: ${buttonAlign}; ${paddingStyles}">
+				${buttonWithLink}
+			</div>`
 		}
 
 		case 'MjmlBlock':
