@@ -3,7 +3,6 @@ import { Editor } from '@craftjs/core'
 import { useState } from 'react'
 
 import { generateHtmlFromNodes } from '@/shared/lib'
-import { EditorPanelWidthProvider, usePanelWidth } from '@/shared/lib/EditorPanelWidthContext'
 
 import { RenderNodeWithToolbar } from '../features/NodeToolbar'
 
@@ -29,23 +28,6 @@ import {
 } from '@/entities/EditorBlocks'
 import { useEditorTemplateStore } from '@/entities/EditorTemplate'
 import { Sidebar } from '@/widgets/Sidebar'
-
-const RightPanel = () => {
-	const { isWide } = usePanelWidth()
-	const width = isWide ? 600 : 320
-	return (
-		<div
-			style={{
-				width,
-				minWidth: width,
-				maxWidth: width,
-				transition: 'width 0.2s cubic-bezier(.4,0,.2,1)'
-			}}
-		>
-			<PropertiesPanel />
-		</div>
-	)
-}
 
 const EmailEditor = () => {
 	const [isExportModalOpen, setIsExportModalOpen] = useState(false)
@@ -87,35 +69,33 @@ const EmailEditor = () => {
 				MjmlBlock
 			}}
 		>
-			<EditorPanelWidthProvider>
-				<div className='email-editor'>
-					<Header
-						templateName={template?.name || 'Название шаблона'}
-						onTemplateNameChange={updateName}
-						onExport={handleExport}
+			<div className='email-editor'>
+				<Header
+					templateName={template?.name || 'Название шаблона'}
+					onTemplateNameChange={updateName}
+					onExport={handleExport}
+				/>
+				{isPreviewMode && (
+					<PreviewOverlay
+						htmlContent={template?.bodyHtml || '<div>Нет контента для предпросмотра</div>'}
+						onClose={togglePreviewMode}
 					/>
-					{isPreviewMode && (
-						<PreviewOverlay
-							htmlContent={template?.bodyHtml || '<div>Нет контента для предпросмотра</div>'}
-							onClose={togglePreviewMode}
-						/>
-					)}
-					{!isPreviewMode && (
-						<div className='editor-content w-full'>
-							<div className='w-[20vw]'>
-								<Sidebar />
-							</div>
-							<div className='relative flex w-[60vw] flex-col'>
-								<Canvas editorState={template?.editorState} />
-								<EditorTools onPreviewClick={togglePreviewMode} />
-							</div>
-							<div className='w-[20vw]'>
-								<RightPanel />
-							</div>
+				)}
+				{!isPreviewMode && (
+					<div className='editor-content w-full'>
+						<div className='w-[20vw]'>
+							<Sidebar />
 						</div>
-					)}
-				</div>
-			</EditorPanelWidthProvider>
+						<div className='relative flex w-[60vw] flex-col'>
+							<Canvas editorState={template?.editorState} />
+							<EditorTools onPreviewClick={togglePreviewMode} />
+						</div>
+						<div className='w-[20vw]'>
+							<PropertiesPanel />
+						</div>
+					</div>
+				)}
+			</div>
 
 			<ExportModal isOpen={isExportModalOpen} onClose={() => setIsExportModalOpen(false)} />
 		</Editor>

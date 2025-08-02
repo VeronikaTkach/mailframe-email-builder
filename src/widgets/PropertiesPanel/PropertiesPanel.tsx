@@ -8,11 +8,10 @@ import React from 'react'
 
 import { copyNode } from '@/features/NodeToolbar'
 
-import { usePanelWidth } from '@/shared/lib/EditorPanelWidthContext'
-
 import { CanvasSettingsPanel } from './CanvasSettingsPanel'
 
 // Универсальная функция для получения имени компонента
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function getNodeDisplayName(node: any) {
 	const type = node.data.type
 	if (typeof type === 'function' && type.craft?.name) {
@@ -42,24 +41,13 @@ export const PropertiesPanel: React.FC = () => {
 		return { selected }
 	})
 
-	const { isWide, setIsWide } = usePanelWidth()
-	const panelWidth = isWide ? 740 : 320
-
 	// Проверка: если выбран именно корневой контейнер (canvas)
 	const isCanvas =
 		selected &&
 		(selected.id === 'ROOT_CANVAS' || selected.id === 'ROOT' || selected.name === 'Container')
 
 	return (
-		<div
-			className='editor-properties'
-			style={{
-				width: panelWidth,
-				minWidth: panelWidth,
-				maxWidth: panelWidth,
-				transition: 'width 0.2s cubic-bezier(.4,0,.2,1)'
-			}}
-		>
+		<div className='editor-properties'>
 			{selected ? (
 				<div className='p-4'>
 					<div className='mb-6 flex items-center justify-between'>

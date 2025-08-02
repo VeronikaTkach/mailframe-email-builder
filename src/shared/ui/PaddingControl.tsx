@@ -48,13 +48,13 @@ export const PaddingsControl: React.FC<PaddingsControlProps> = ({ value, onChang
 			<div className='grid w-full grid-cols-2 gap-x-4 gap-y-2 text-xs'>
 				{SIDES.map(({ side, label }) => (
 					<div className='flex flex-col items-start gap-2' key={side}>
-						<CUIText size='s' view='primary' weight='light' className='w-8'>
+						<CUIText size='s' view='primary' weight='light' className='w-full'>
 							{label}
 						</CUIText>
 						<StepperField
 							value={String(parseInt(safeValue[side]) || 0)}
 							onChange={val => handleChange(side, val)}
-							className='w-12 text-center'
+							className='w-16 text-center'
 						/>
 					</div>
 				))}

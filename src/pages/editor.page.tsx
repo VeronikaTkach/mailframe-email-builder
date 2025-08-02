@@ -42,7 +42,6 @@ function BeforeUnloadHandler() {
 		const handleBeforeUnload = (e: BeforeUnloadEvent) => {
 			if (hasUnsavedChanges) {
 				e.preventDefault()
-				e.returnValue = ''
 			}
 		}
 		window.addEventListener('beforeunload', handleBeforeUnload)
