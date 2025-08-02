@@ -9,7 +9,7 @@ export const ComponentLibrary: React.FC<Partial<ComponentGridProps>> = ({
 	components = COMPONENTS
 }) => {
 	return (
-		<div className='grid grid-cols-2 gap-1'>
+		<div className='flex flex-wrap items-center justify-center gap-2'>
 			{components.map((item, i) => (
 				<ComponentItem
 					key={i}
