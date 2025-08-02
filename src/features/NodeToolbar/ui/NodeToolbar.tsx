@@ -1,20 +1,10 @@
 import { Copy, GripVertical, Save, Trash2 } from 'lucide-react'
-import React, { type DragEvent, type MouseEvent } from 'react'
+import React from 'react'
 import ReactDOM from 'react-dom'
 
-import { PanelButton } from './PanelButton'
+import { type NodeToolbarProps } from '../model/types'
 
-type NodeToolbarProps = {
-	deletable: boolean
-	indicatorRef: React.RefObject<HTMLDivElement | null>
-	dragRef: React.Ref<HTMLButtonElement>
-	onMouseEnter: () => void
-	onMouseLeave: () => void
-	onDragStart: (e: DragEvent) => void
-	onCopy: (e: MouseEvent) => void
-	onDelete: (e: MouseEvent) => void
-	onSave: (e: MouseEvent) => void
-}
+import { PanelButton } from './PanelButton'
 
 export const NodeToolbar = ({
 	deletable,

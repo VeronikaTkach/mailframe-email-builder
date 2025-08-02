@@ -1,12 +1,6 @@
 import React from 'react'
 
-type PanelButtonProps = {
-	children: React.ReactNode
-	onClick?: (e: React.MouseEvent) => void
-	title?: string
-	onDragStart?: (e: React.DragEvent) => void
-	'data-drag-handle'?: string
-}
+import { type PanelButtonProps } from '../model/types'
 
 export const PanelButton = React.forwardRef<HTMLButtonElement, PanelButtonProps>(
 	({ children, ...props }, ref) => (

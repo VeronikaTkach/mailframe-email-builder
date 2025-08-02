@@ -1,12 +1,9 @@
 import { ROOT_NODE } from '@craftjs/core'
-import React from 'react'
 
-import { useNodeToolbar } from './model/useNodeToolbar'
-import { NodeToolbar } from './ui/NodeToolbar'
+import { type RenderNodeProps } from '../model/types'
+import { useNodeToolbar } from '../model/useNodeToolbar'
 
-type RenderNodeProps = {
-	render: React.ReactElement
-}
+import { NodeToolbar } from './NodeToolbar'
 
 export const RenderNodeWithToolbar = ({ render }: RenderNodeProps) => {
 	const {
