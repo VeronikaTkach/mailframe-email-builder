@@ -86,6 +86,37 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
           <img src="${props.src}" alt="${props.alt}" style="width: 32px;" />
         </a>`
 
+		case 'MjmlHtml': {
+			// Используем HTML-код напрямую
+			const htmlContent = props.html || '<div>HTML код</div>'
+
+			const tiptapStyles = `
+				<style>
+						.tiptap-display p { margin-bottom: 12px; }
+						.tiptap-display h1, .tiptap-display h2, .tiptap-display h3 { margin-top: 16px; margin-bottom: 8px; font-weight: 600; }
+						.tiptap-display h1 { font-size: 24px; }
+						.tiptap-display h2 { font-size: 20px; }
+						.tiptap-display h3 { font-size: 18px; }
+						.tiptap-display ul, .tiptap-display ol { padding-left: 24px; margin-bottom: 12px; }
+						.tiptap-display ul { list-style-type: disc; }
+						.tiptap-display ol { list-style-type: decimal; }
+						.tiptap-display a { color: #3b82f6; text-decoration: underline; }
+						.tiptap-display img { max-width: 100%; height: auto; }
+						.tiptap-display blockquote { border-left: 3px solid #e2e8f0; padding-left: 16px; margin-left: 0; color: #64748b; }
+						.tiptap-display pre { background-color: #f1f5f9; padding: 12px; border-radius: 4px; overflow-x: auto; }
+						.tiptap-display code { background-color: #f1f5f9; padding: 2px 4px; border-radius: 4px; }
+						.tiptap-display ul[data-type="taskList"] { list-style: none; padding: 0; }
+						.tiptap-display ul[data-type="taskList"] li { display: flex; align-items: flex-start; }
+						.tiptap-display ul[data-type="taskList"] li > label { margin-right: 8px; margin-top: 4px; }
+						.tiptap-display ul[data-type="taskList"] li > div { margin-top: 0; }
+				</style>
+			`
+
+			return `${tiptapStyles}<div class="tiptap-display">
+				${htmlContent}
+			</div>`
+		}
+
 		case 'MjmlText': {
 			// Преобразуем Markdown в HTML
 			const htmlContent = markdownToHtml(props.text || 'Hi')

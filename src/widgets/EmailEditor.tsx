@@ -17,6 +17,7 @@ import {
 	MjmlBlock,
 	MjmlButton,
 	MjmlColumn,
+	MjmlHtml,
 	MjmlImage,
 	MjmlSection,
 	MjmlSocialBlock,
@@ -62,6 +63,7 @@ const EmailEditor = () => {
 				MjmlColumn,
 				MjmlImage,
 				MjmlSpacer,
+				MjmlHtml,
 				MjmlSocialBlock,
 				MjmlSocialElement,
 				MjmlBlock

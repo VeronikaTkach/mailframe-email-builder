@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import './_variables.scss';
+@import './_keyframe-animations.scss';
 
 :root {
 	--primary: #33363c;
@@ -130,4 +132,87 @@
 .tiptap-custom-editor p {
 	font-size: 1em;
 	margin: 0.5em 0;
+}
+
+/* Tiptap Editor Styles */
+.tiptap-content .ProseMirror {
+	outline: none;
+	min-height: 200px;
+}
+
+.tiptap-content .ProseMirror p {
+	margin: 0.5em 0;
+}
+
+.tiptap-content .ProseMirror h1,
+.tiptap-content .ProseMirror h2,
+.tiptap-content .ProseMirror h3,
+.tiptap-content .ProseMirror h4,
+.tiptap-content .ProseMirror h5,
+.tiptap-content .ProseMirror h6 {
+	margin: 1em 0 0.5em;
+	font-weight: 600;
+}
+
+.tiptap-content .ProseMirror h1 {
+	font-size: 1.5em;
+}
+
+.tiptap-content .ProseMirror h2 {
+	font-size: 1.3em;
+}
+
+.tiptap-content .ProseMirror h3 {
+	font-size: 1.2em;
+}
+
+.tiptap-content .ProseMirror ul,
+.tiptap-content .ProseMirror ol {
+	padding-left: 1.5em;
+}
+
+.tiptap-content .ProseMirror ul li {
+	list-style-type: disc;
+}
+
+.tiptap-content .ProseMirror ol li {
+	list-style-type: decimal;
+}
+
+.tiptap-content .ProseMirror img {
+	max-width: 100%;
+	height: auto;
+}
+
+.tiptap-content .ProseMirror a {
+	color: #3b82f6;
+	text-decoration: underline;
+}
+
+.tiptap-content .ProseMirror blockquote {
+	border-left: 3px solid #ddd;
+	padding-left: 1em;
+	margin-left: 0;
+	margin-right: 0;
+	font-style: italic;
+}
+
+.tiptap-content .ProseMirror pre {
+	background-color: #f1f1f1;
+	padding: 0.5em;
+	border-radius: 0.25em;
+	font-family: monospace;
+	overflow-x: auto;
+}
+
+.tiptap-content .ProseMirror p.has-text-align-center {
+	text-align: center;
+}
+
+.tiptap-content .ProseMirror p.has-text-align-right {
+	text-align: right;
+}
+
+.tiptap-content .ProseMirror p.has-text-align-justify {
+	text-align: justify;
 }

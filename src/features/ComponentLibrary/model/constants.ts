@@ -1,4 +1,5 @@
 import { IconArrowUp } from '@consta/icons/IconArrowUp'
+import { IconArtBrush } from '@consta/icons/IconArtBrush'
 import { IconCards } from '@consta/icons/IconCards'
 import { IconColumns } from '@consta/icons/IconColumns'
 import { IconPanelBottom } from '@consta/icons/IconPanelBottom'
@@ -12,6 +13,7 @@ import type { ComponentConfig } from './types'
 import {
 	MjmlBlock,
 	MjmlButton,
+	MjmlHtml,
 	MjmlImage,
 	MjmlSection,
 	MjmlSocialBlock,
@@ -61,6 +63,12 @@ export const COMPONENTS: ComponentConfig[] = [
 		icon: IconArrowUp,
 		title: 'Отступ',
 		component: MjmlSpacer
+	},
+	{
+		icon: IconArtBrush,
+		title: 'Редактор',
+		component: MjmlHtml,
+		componentProps: { html: '<div>Текстовый редактор</div>' }
 	},
 	{
 		icon: IconShare,
