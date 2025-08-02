@@ -21,12 +21,31 @@ export const usePreviewContent = ({
 	const iframeRef = useRef<HTMLIFrameElement>(null)
 	const scrollContainerRef = useRef<HTMLDivElement>(null)
 
-	// Инициализация iframe с контентом письма
+	// Функция для обновления высоты iframe
+	const updateIframeHeight = () => {
+		const iframe = iframeRef.current
+		if (iframe && iframe.contentDocument) {
+			try {
+				// Получаем высоту содержимого
+				const contentHeight = iframe.contentDocument.documentElement.scrollHeight
+				// Получаем высоту окна просмотра
+				const viewportHeight = window.innerHeight * 0.78
+				// Используем максимальное значение
+				const height = Math.max(contentHeight, viewportHeight)
+				iframe.style.height = `${height}px`
+			} catch (e) {
+				console.error('Failed to resize iframe', e)
+			}
+		}
+	}
+
+	// useEffect для инициализации iframe и установки контента
 	useEffect(() => {
 		const iframe = iframeRef.current
 		if (iframe) {
 			const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document
 			if (iframeDoc) {
+				// Инициализация контента
 				iframeDoc.documentElement.innerHTML = wrapContentInTemplate(htmlContent)
 
 				// Применяем размеры в зависимости от режима просмотра
@@ -35,36 +54,11 @@ export const usePreviewContent = ({
 					const width = isMobileView ? VIEWPORT_SIZES.MOBILE.width : VIEWPORT_SIZES.DESKTOP.width
 					container.style.width = `${width}px`
 				}
+
+				updateIframeHeight()
 			}
 		}
 	}, [htmlContent, isMobileView])
-
-	// Синхронизация высоты iframe с содержимым
-	useEffect(() => {
-		const iframe = iframeRef.current
-		if (iframe && iframe.contentWindow) {
-			const resizeObserver = new ResizeObserver(() => {
-				try {
-					const height = iframe.contentDocument?.documentElement.scrollHeight || 1000
-					iframe.style.height = `${height}px`
-				} catch (e) {
-					console.error('Failed to resize iframe', e)
-				}
-			})
-
-			iframe.addEventListener('load', () => {
-				try {
-					resizeObserver.observe(iframe.contentDocument?.documentElement as Element)
-				} catch (e) {
-					console.error('Failed to observe iframe', e)
-				}
-			})
-
-			return () => {
-				resizeObserver.disconnect()
-			}
-		}
-	}, [])
 
 	return {
 		iframeRef,
