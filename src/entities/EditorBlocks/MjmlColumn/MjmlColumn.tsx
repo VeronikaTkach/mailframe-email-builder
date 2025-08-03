@@ -18,7 +18,7 @@ export const MjmlColumn = ({ children, width, ...props }: MjmlColumnProps) => {
 			style={{
 				padding: '10px',
 				minHeight: '50px',
-				border: '1px dashed #ccc',
+				// border: '1px dashed #ccc',
 				background: 'rgba(0,0,0,0.01)',
 				width: width || '100%',
 				flexBasis: width || '100%'

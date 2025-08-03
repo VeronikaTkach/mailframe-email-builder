@@ -35,19 +35,11 @@ export const MjmlHtml = ({
 						ref.current = node
 					}
 				}}
-				style={{
-					padding: '10px',
-					border: '1px dashed #6366f1',
-					background: 'rgba(99, 102, 241, 0.05)',
-					position: 'relative'
-				}}
 			>
-				<div style={{ position: 'relative', zIndex: 1 }}>
-					<div
-						className='tiptap-display'
-						dangerouslySetInnerHTML={{ __html: html || '<div>Текстовый редактор</div>' }}
-					/>
-				</div>
+				<div
+					className='tiptap-display'
+					dangerouslySetInnerHTML={{ __html: html || '<div>Текстовый редактор</div>' }}
+				/>
 			</div>
 		</div>
 	)

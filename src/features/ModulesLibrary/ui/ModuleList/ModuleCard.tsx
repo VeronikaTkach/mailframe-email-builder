@@ -122,6 +122,7 @@ export const ModuleCard: React.FC<ModuleCardProps> = props => {
 							className='text-white'
 						/>
 						<ContextMenu
+							className='z-100'
 							size='xs'
 							direction='rightStartUp'
 							isOpen={isMenuOpen}

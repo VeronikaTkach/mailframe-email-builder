@@ -18,7 +18,7 @@ export const MjmlBlock = ({ children, style = {}, ...props }: MjmlBlockProps) =>
 			style={{
 				padding: '10px',
 				minHeight: '50px',
-				border: '1px dashed #6366f1',
+				// border: '1px dashed #6366f1',
 				background: 'rgba(99, 102, 241, 0.05)',
 				...style
 			}}

@@ -19,7 +19,7 @@ export const MjmlSection = ({ children, ...props }: MjmlSectionProps) => {
 			style={{
 				padding: '10px',
 				margin: '10px 0',
-				border: '1px dashed #999',
+				// border: '1px dashed #999',
 				background: 'rgba(0,0,0,0.03)',
 				display: 'flex',
 				gap: '10px',
