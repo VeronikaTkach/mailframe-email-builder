@@ -103,7 +103,7 @@ export interface TemplatesStore {
 	fetchTemplateDetail: (id: string) => Promise<void>
 	fetchTemplatePreview: (id: string) => Promise<void>
 	toggleFavorite: (id: string) => Promise<void>
-	duplicateTemplate: (id: string) => Promise<void>
+	duplicateTemplate: (id: string) => Promise<TemplateListItemDto | null>
 	deleteTemplate: (id: string) => Promise<void>
 	sendTestEmail: (id: string, data: SendTestEmailDto) => Promise<void>
 
@@ -473,9 +473,9 @@ const createTemplatesStore = () =>
 			})
 
 			try {
-				await apiDuplicateTemplate(id)
-
+				const newTemplate = await apiDuplicateTemplate(id)
 				get().fetchUserTemplates()
+				return newTemplate
 			} catch (error) {
 				set({
 					errors: {
@@ -484,6 +484,7 @@ const createTemplatesStore = () =>
 					}
 				})
 				console.error('Ошибка при дублировании шаблона:', error)
+				return null
 			} finally {
 				set({ loading: { ...get().loading, duplicating: false } })
 			}

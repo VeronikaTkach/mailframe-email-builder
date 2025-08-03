@@ -31,6 +31,7 @@ export interface TemplateListItemDto {
 	isFavorite: boolean
 	isOwner: boolean
 	isLibrary: boolean
+	isSystem: boolean
 	tags: Array<{
 		id: string
 		name: string
@@ -50,6 +51,7 @@ export interface TemplateDetailDto {
 	isFavorite: boolean
 	isOwner: boolean
 	isLibrary: boolean
+	isSystem: boolean
 	tags: Array<{
 		id: string
 		name: string

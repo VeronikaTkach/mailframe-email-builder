@@ -39,8 +39,15 @@ export function useTemplateCard(template: TemplateListItemDto) {
 		}
 	}, [isMenuOpen])
 
-	const handleCardClick = () => {
-		navigate(`/templates/${template.id}`)
+	const handleCardClick = async () => {
+		if (template.isSystem) {
+			const newTemplate = await duplicateTemplate(template.id)
+			if (newTemplate) {
+				navigate(`/templates/${newTemplate.id}`)
+			}
+		} else {
+			navigate(`/templates/${template.id}`)
+		}
 	}
 
 	const handleFavoriteClick = (e: React.MouseEvent) => {
@@ -70,8 +77,8 @@ export function useTemplateCard(template: TemplateListItemDto) {
 		},
 		{
 			label: 'Копировать',
-			onClick: () => {
-				duplicateTemplate(template.id)
+			onClick: async () => {
+				await duplicateTemplate(template.id)
 				setIsMenuOpen(false)
 			}
 		},
