@@ -1,4 +1,4 @@
-import type { Node, UserComponent } from '@craftjs/core'
+import type { UserComponent } from '@craftjs/core'
 import { useNode } from '@craftjs/core'
 
 import type { MjmlSocialBlockProps } from './MjmlSocialBlock.types'
@@ -44,13 +44,6 @@ MjmlSocialBlock.craft = {
 	},
 	name: 'Соцсети',
 	rules: {
-		canMoveIn: (nodes: Node[]) =>
-			nodes.every(node => {
-				const displayName =
-					node.data.type && typeof node.data.type !== 'string' && 'displayName' in node.data.type
-						? node.data.type.displayName
-						: undefined
-				return displayName === 'Иконка соцсети'
-			})
+		canMoveIn: () => true
 	}
 }

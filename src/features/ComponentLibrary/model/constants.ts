@@ -77,27 +77,35 @@ export const COMPONENTS: ComponentConfig[] = [
 		componentProps: {
 			children: [
 				React.createElement(Element, {
-					key: 'fb',
+					key: 'vk',
 					is: MjmlSocialElement,
-					href: 'https://facebook.com',
-					src: 'https://i.pinimg.com/originals/7c/cb/40/7ccb40e2fa23d39346cc9dc8691d68b3.jpg',
-					alt: 'Facebook'
+					href: '#',
+					src: '/assets/social/vk.png',
+					alt: 'VK'
 				}),
 				React.createElement(Element, {
-					key: 'tw',
+					key: 'tg',
 					is: MjmlSocialElement,
-					href: 'https://twitter.com',
-					src: 'https://www.pinclipart.com/picdir/middle/212-2127737_to-submit-articles-for-publication-or-offer-interviews.png',
-					alt: 'Twitter'
+					href: '#',
+					src: '/assets/social/telegram.png',
+					alt: 'Telegram'
 				}),
 				React.createElement(Element, {
-					key: 'gg',
+					key: 'whatsapp',
 					is: MjmlSocialElement,
-					href: 'https://google.com',
-					src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Icons8-google.svg/640px-Icons8-google.svg.png',
-					alt: 'Google'
+					href: '#',
+					src: '/assets/social/whatsapp.png',
+					alt: 'WhatsApp'
+				}),
+				React.createElement(Element, {
+					key: 'yt',
+					is: MjmlSocialElement,
+					href: '#',
+					src: '/assets/social/youtube.png',
+					alt: 'YouTube'
 				})
 			]
-		}
+		},
+		isCanvas: true
 	}
 ]

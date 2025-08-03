@@ -8,17 +8,19 @@ export const MjmlSocialElement: UserComponent<MjmlSocialElementProps> = ({ href,
 	const {
 		connectors: { connect, drag }
 	} = useNode()
+
 	return (
-		<a
+		<div
 			ref={ref => {
 				if (ref) connect(drag(ref))
 			}}
-			href={href}
-			target='_blank'
-			style={{ display: 'inline-block' }}
+			style={{
+				display: 'inline-block'
+			}}
+			data-href={href}
 		>
 			<img src={src} alt={alt} style={{ width: '32px' }} />
-		</a>
+		</div>
 	)
 }
 
@@ -31,5 +33,8 @@ MjmlSocialElement.craft = {
 	displayName: 'Иконка соцсети',
 	related: {
 		settings: MjmlSocialElementSettings
+	},
+	custom: {
+		draggable: true
 	}
 }

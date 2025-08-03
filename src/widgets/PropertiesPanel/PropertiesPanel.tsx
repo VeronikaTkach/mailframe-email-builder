@@ -41,7 +41,6 @@ export const PropertiesPanel: React.FC = () => {
 				settings: node.related?.settings
 			}
 		}
-		console.log('selected', selected)
 		return { selected }
 	})
 
