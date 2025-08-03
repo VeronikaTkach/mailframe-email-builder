@@ -70,7 +70,7 @@
 }
 .component-selected::after {
 	content: ' ';
-	@apply pointer-events-none absolute top-0 left-0 z-10 block h-full w-full border border-dashed border-[var(--accent)];
+	@apply pointer-events-none absolute top-0 left-0 block h-full w-full border border-dashed border-[var(--accent)];
 }
 
 .Text.ListItem.TabsTab_checked:not(.Text.ListItem.TabsTab_disabled) {

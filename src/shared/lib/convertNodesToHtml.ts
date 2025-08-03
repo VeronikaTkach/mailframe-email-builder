@@ -221,7 +221,7 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 		}
 
 		case 'MjmlBlock':
-			return `<div style="min-height: 50px; padding: 10px; border: 1px dashed #ddd;">
+			return `<div style="min-height: 50px; padding: 10px;">
           ${childrenHtml}
         </div>`
 
