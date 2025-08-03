@@ -8,6 +8,8 @@ import React from 'react'
 
 import { copyNode } from '@/features/NodeToolbar'
 
+import { cn } from '@/shared/lib'
+
 import { CanvasSettingsPanel } from './CanvasSettingsPanel'
 
 // Универсальная функция для получения имени компонента
@@ -35,9 +37,11 @@ export const PropertiesPanel: React.FC = () => {
 			selected = {
 				id: currentNodeId,
 				name: getNodeDisplayName(node),
+				isWide: node.data?.props?.isWide ?? false,
 				settings: node.related?.settings
 			}
 		}
+		console.log('selected', selected)
 		return { selected }
 	})
 
@@ -47,7 +51,7 @@ export const PropertiesPanel: React.FC = () => {
 		(selected.id === 'ROOT_CANVAS' || selected.id === 'ROOT' || selected.name === 'Container')
 
 	return (
-		<div className='editor-properties'>
+		<div className={cn('editor-properties', selected?.isWide ? 'w-[720px]' : 'w-[320px]')}>
 			{selected ? (
 				<div className='p-4'>
 					<div className='mb-6 flex items-center justify-between'>

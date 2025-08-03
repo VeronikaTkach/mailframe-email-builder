@@ -86,13 +86,11 @@ const EmailEditor = () => {
 						<div className='w-[20vw]'>
 							<Sidebar />
 						</div>
-						<div className='relative flex w-[60vw] flex-col'>
+						<div className='relative flex flex-1 flex-col'>
 							<Canvas editorState={template?.editorState} />
 							<EditorTools onPreviewClick={togglePreviewMode} />
 						</div>
-						<div className='w-[20vw]'>
-							<PropertiesPanel />
-						</div>
+						<PropertiesPanel />
 					</div>
 				)}
 			</div>
