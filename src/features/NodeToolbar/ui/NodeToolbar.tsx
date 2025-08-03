@@ -30,7 +30,7 @@ export const NodeToolbar = ({
 				setOpen(false)
 				onMouseLeave()
 			}}
-			className={`fixed flex flex-col items-center transition-all duration-200 ${open ? 'min-h-32 w-9 rounded-xl bg-[var(--accent)] p-1 opacity-100' : 'h-8 w-8 rounded-xl bg-[var(--accent)] opacity-50'} `}
+			className={`fixed flex flex-col items-center transition-all duration-200 ${open ? 'z-10 min-h-32 w-9 rounded-xl bg-[var(--accent)] p-1 opacity-100' : 'h-8 w-8 rounded-xl bg-[var(--accent)] opacity-50'} `}
 		>
 			<PanelButton
 				title='Переместить'
