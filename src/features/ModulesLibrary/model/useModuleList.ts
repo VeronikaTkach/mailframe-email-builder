@@ -1,5 +1,7 @@
+import { useEditor } from '@craftjs/core'
 import { useMemo } from 'react'
 
+import { addToCanvas } from './addToCanvas'
 import { blocksToModules } from './mappers'
 import type { Module } from './types'
 import { useReusableBlocksStore } from '@/entities/ReusableBlocks'
@@ -15,6 +17,7 @@ export const useModuleList = () => {
 		stats,
 		fetchBlockContent
 	} = useReusableBlocksStore()
+	const { actions, query } = useEditor()
 
 	const sections = useMemo(() => {
 		const allSections = [
@@ -49,8 +52,16 @@ export const useModuleList = () => {
 	])
 
 	const handleSelectModule = async (module: Module) => {
-		const content = await fetchBlockContent(module.id)
-		console.log('Module content:', content)
+		try {
+			const block = await fetchBlockContent(module.id)
+			if (block && block.content) {
+				const blockContent =
+					typeof block.content === 'string' ? JSON.parse(block.content) : block.content
+				addToCanvas(blockContent, actions, query)
+			}
+		} catch (error) {
+			console.error('Ошибка при добавлении модуля:', error)
+		}
 	}
 
 	const hasModules = sections.length > 0
