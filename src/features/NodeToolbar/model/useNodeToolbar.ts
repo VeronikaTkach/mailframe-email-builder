@@ -3,6 +3,7 @@ import type { DragEvent, MouseEvent } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { copyNode } from './copyNode'
+import { useEditorTemplateStore } from '@/entities/EditorTemplate'
 
 export const useNodeToolbar = () => {
 	const {
@@ -27,6 +28,7 @@ export const useNodeToolbar = () => {
 			deletable
 		}
 	})
+	const { openSaveModuleModal } = useEditorTemplateStore()
 
 	const indicatorRef = useRef<HTMLDivElement>(null)
 	const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -90,7 +92,7 @@ export const useNodeToolbar = () => {
 
 	const handleSave = (e: MouseEvent) => {
 		e.stopPropagation()
-		console.log('Когда нибудь будет')
+		openSaveModuleModal(id)
 	}
 
 	const handleDelete = (e: MouseEvent) => {

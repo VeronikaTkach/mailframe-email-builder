@@ -25,22 +25,20 @@ export const SHOW_ITEMS: FilterItem[] = [
 ]
 
 export const useModuleSearch = () => {
-	const { searchQuery, sortBy, sortOrder, selectedTags, setSearchQuery, fetchBlocks } =
-		useReusableBlocksStore()
+	const { searchQuery, setSearchQuery, fetchBlocks } = useReusableBlocksStore()
 
 	const [isPopoverVisible, setIsPopoverVisible] = useState(false)
 	const [localSearch, setLocalSearch] = useState(searchQuery)
 
 	const debouncedSetSearchQuery = useDebounce(setSearchQuery, 300)
-	const debouncedFetchBlocks = useDebounce(fetchBlocks, 300)
 
 	useEffect(() => {
 		debouncedSetSearchQuery(localSearch)
 	}, [localSearch, debouncedSetSearchQuery])
 
 	useEffect(() => {
-		debouncedFetchBlocks()
-	}, [searchQuery, sortBy, sortOrder, selectedTags, debouncedFetchBlocks])
+		fetchBlocks()
+	}, [searchQuery, fetchBlocks])
 
 	const handleSearchChange = (value: string | null) => {
 		setLocalSearch(value || '')

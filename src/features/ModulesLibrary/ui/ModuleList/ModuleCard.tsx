@@ -9,7 +9,7 @@ import { Card } from '@consta/uikit/Card'
 import { ContextMenu } from '@consta/uikit/ContextMenu'
 import { Text } from '@consta/uikit/Text'
 import type React from 'react'
-import { useMemo } from 'react'
+import { memo, useMemo } from 'react'
 
 import type { Module } from '../../model/types'
 import { useModuleCard } from '../../model/useModuleCard'
@@ -29,7 +29,7 @@ type MenuItem = {
 	disabled?: boolean
 }
 
-export const ModuleCard: React.FC<ModuleCardProps> = props => {
+const ModuleCardComponent: React.FC<ModuleCardProps> = props => {
 	const { module } = props
 	const {
 		isHovered,
@@ -161,3 +161,5 @@ export const ModuleCard: React.FC<ModuleCardProps> = props => {
 		</>
 	)
 }
+
+export const ModuleCard = memo(ModuleCardComponent)

@@ -27,6 +27,10 @@ interface EditorTemplateStore {
 	}
 	autosaveStatus: 'idle' | 'pending' | 'success' | 'error'
 
+	// Состояние модального окна сохранения модуля
+	isSaveModuleModalOpen: boolean
+	nodeIdToSave: string | null
+
 	fetchTemplate: (id: string) => Promise<void>
 	setTemplate: (template: TemplateDetailDto) => void
 	updateEditorState: (editorState: Record<string, unknown>) => void
@@ -36,6 +40,10 @@ interface EditorTemplateStore {
 	saveTemplate: (immediate?: boolean) => Promise<void>
 	toggleAutoSave: (enabled: boolean) => void
 	cleanup: () => void
+
+	// Функции для управления модальным окном
+	openSaveModuleModal: (nodeId: string) => void
+	closeSaveModuleModal: () => void
 }
 
 const defaultAutosaveConfig = {
@@ -78,6 +86,10 @@ const createEditorTemplateStore = (initialTemplate: TemplateDetailDto | null = n
 				saveTemplate: null
 			},
 			autosaveStatus: 'idle',
+
+			// Начальные значения для состояния модального окна
+			isSaveModuleModalOpen: false,
+			nodeIdToSave: null,
 
 			fetchTemplate: async (id: string) => {
 				set({
@@ -196,6 +208,14 @@ const createEditorTemplateStore = (initialTemplate: TemplateDetailDto | null = n
 					clearInterval(autoSaveInterval)
 					autoSaveInterval = null
 				}
+			},
+
+			// Реализация функций для модального окна
+			openSaveModuleModal: nodeId => {
+				set({ isSaveModuleModalOpen: true, nodeIdToSave: nodeId })
+			},
+			closeSaveModuleModal: () => {
+				set({ isSaveModuleModalOpen: false, nodeIdToSave: null })
 			}
 		}
 	})

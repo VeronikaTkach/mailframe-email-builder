@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import { generateHtmlFromNodes } from '@/shared/lib'
 
+import { SaveModuleModal } from '../features/ModulesLibrary'
 import { RenderNodeWithToolbar } from '../features/NodeToolbar'
 
 import { Canvas } from './Canvas/Canvas'
@@ -32,7 +33,15 @@ import { Sidebar } from '@/widgets/Sidebar'
 const EmailEditor = () => {
 	const [isExportModalOpen, setIsExportModalOpen] = useState(false)
 	const [isPreviewMode, setIsPreviewMode] = useState(false)
-	const { template, updateName, updateEditorState, updateBodyHtml } = useEditorTemplateStore()
+	const {
+		template,
+		updateName,
+		updateEditorState,
+		updateBodyHtml,
+		isSaveModuleModalOpen,
+		nodeIdToSave,
+		closeSaveModuleModal
+	} = useEditorTemplateStore()
 
 	const handleNodesChange = (query: { getSerializedNodes: () => SerializedNodes }) => {
 		const serializedNodes = query.getSerializedNodes()
@@ -96,6 +105,11 @@ const EmailEditor = () => {
 			</div>
 
 			<ExportModal isOpen={isExportModalOpen} onClose={() => setIsExportModalOpen(false)} />
+			<SaveModuleModal
+				isOpen={isSaveModuleModalOpen}
+				nodeId={nodeIdToSave}
+				onClose={closeSaveModuleModal}
+			/>
 		</Editor>
 	)
 }

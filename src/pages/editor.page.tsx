@@ -6,30 +6,38 @@ import {
 	type TemplateDetailDto,
 	useEditorTemplateStore
 } from '@/entities/EditorTemplate'
+import { type GetBlocksResponseDto, ReusableBlocksProvider } from '@/entities/ReusableBlocks'
+import { type GetTagsResponseDto, TagsStoreProvider } from '@/entities/Tags'
 import EmailEditor from '@/widgets/EmailEditor'
 
 interface LoaderData {
 	template: TemplateDetailDto
+	blocks: GetBlocksResponseDto
+	tags: GetTagsResponseDto
 }
 
 export const EditorPage = () => {
-	const { template } = useLoaderData() as LoaderData
+	const { template, blocks, tags } = useLoaderData() as LoaderData
 
 	return (
 		<EditorTemplateProvider value={template}>
-			<div
-				style={{
-					display: 'flex',
-					flexDirection: 'column',
-					height: '100vh',
-					overflow: 'hidden',
-					background: '#282c34'
-				}}
-			>
-				<BeforeUnloadHandler />
-				<CleanupHandler />
-				<EmailEditor />
-			</div>
+			<ReusableBlocksProvider value={blocks}>
+				<TagsStoreProvider value={tags}>
+					<div
+						style={{
+							display: 'flex',
+							flexDirection: 'column',
+							height: '100vh',
+							overflow: 'hidden',
+							background: '#282c34'
+						}}
+					>
+						<BeforeUnloadHandler />
+						<CleanupHandler />
+						<EmailEditor />
+					</div>
+				</TagsStoreProvider>
+			</ReusableBlocksProvider>
 		</EditorTemplateProvider>
 	)
 }

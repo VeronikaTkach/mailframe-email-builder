@@ -15,16 +15,19 @@ export const useFilterPopover = () => {
 		setSelectedTags,
 		toggleShowFavorites,
 		toggleShowUserBlocks,
-		toggleShowSystemBlocks
+		toggleShowSystemBlocks,
+		fetchBlocks
 	} = useReusableBlocksStore()
 	const { tags = [] } = useTagsStore()
 
 	const handleSortBySelect = (item: FilterItem) => {
 		setSortBy(item.id as 'createdAt' | 'name')
+		fetchBlocks()
 	}
 
 	const handleSortOrderSelect = (item: FilterItem) => {
 		setSortOrder(item.id as 'asc' | 'desc')
+		fetchBlocks()
 	}
 
 	const handleTagToggle = (tag: TagResponseDto) => {
@@ -33,6 +36,7 @@ export const useFilterPopover = () => {
 			: [...selectedTags, tag.slug]
 
 		setSelectedTags(newTags)
+		fetchBlocks()
 	}
 
 	const handleShowToggle = (item: FilterItem) => {
