@@ -1,59 +1,48 @@
+import { IconAlignCenter } from '@consta/icons/IconAlignCenter'
+import { IconAlignLeft } from '@consta/icons/IconAlignLeft'
+import { IconAlignRight } from '@consta/icons/IconAlignRight'
 import { Button } from '@consta/uikit/Button'
 import { Select } from '@consta/uikit/Select'
 import { Text as CUIText } from '@consta/uikit/Text'
-import { TextField } from '@consta/uikit/TextField'
 import { useNode } from '@craftjs/core'
 import React from 'react'
 
-import type { MjmlTextProps } from './MjmlText.types'
-import { insertMarkdownTemplate, markdownTemplates } from './utils'
+import { PaddingsControl, StepperField } from '@/shared/ui'
 
-const insertTypes = [
+// import { LinkInsert } from './LinkInsert'
+import type { MjmlTextProps } from './MjmlText.types'
+
+const textStyleOptions: {
+	key: keyof Pick<MjmlTextProps, 'fontWeight' | 'fontStyle' | 'textDecoration'>
+	isActive: (props: MjmlTextProps) => boolean
+	toggle: (props: MjmlTextProps) => void
+	label: string
+}[] = [
 	{
-		icon: () => (
-			<svg width='18' height='18' viewBox='0 0 24 24'>
-				<rect width='24' height='24' fill='#d4d4d4' />
-				<rect x='4' y='4' width='16' height='16' fill='#fff' stroke='#aaa' strokeWidth='1' />
-				<rect x='7' y='7' width='4' height='4' fill='#eee' stroke='#aaa' strokeWidth='0.5' />
-				<rect x='13' y='7' width='4' height='4' fill='#eee' stroke='#aaa' strokeWidth='0.5' />
-				<rect x='7' y='13' width='4' height='4' fill='#eee' stroke='#aaa' strokeWidth='0.5' />
-				<rect x='13' y='13' width='4' height='4' fill='#eee' stroke='#aaa' strokeWidth='0.5' />
-			</svg>
-		),
-		value: 'table',
-		label: 'Таблица'
+		key: 'fontWeight',
+		isActive: props => props.fontWeight === 'bold',
+		toggle: props => {
+			props.fontWeight = props.fontWeight === 'bold' ? 'normal' : 'bold'
+		},
+		label: 'B'
 	},
 	{
-		icon: () => (
-			<svg width='18' height='18' viewBox='0 0 24 24'>
-				<circle cx='7' cy='7' r='2' fill='#aaa' />
-				<rect x='11' y='6' width='8' height='2' fill='#eee' />
-				<circle cx='7' cy='17' r='2' fill='#aaa' />
-				<rect x='11' y='16' width='8' height='2' fill='#eee' />
-			</svg>
-		),
-		value: 'ul',
-		label: 'Список'
+		key: 'fontStyle',
+		isActive: props => props.fontStyle === 'italic',
+		toggle: props => {
+			props.fontStyle = props.fontStyle === 'italic' ? 'normal' : 'italic'
+		},
+		label: 'I'
 	},
 	{
-		icon: () => (
-			<svg width='18' height='18' viewBox='0 0 24 24'>
-				<text x='5' y='9' fontSize='6' fill='#aaa'>
-					1.
-				</text>
-				<rect x='11' y='6' width='8' height='2' fill='#eee' />
-				<text x='5' y='19' fontSize='6' fill='#aaa'>
-					2.
-				</text>
-				<rect x='11' y='16' width='8' height='2' fill='#eee' />
-			</svg>
-		),
-		value: 'ol',
-		label: 'Нумерованный'
+		key: 'textDecoration',
+		isActive: props => props.textDecoration === 'underline',
+		toggle: props => {
+			props.textDecoration = props.textDecoration === 'underline' ? 'none' : 'underline'
+		},
+		label: 'U'
 	}
 ]
-
-type SetPropType = (callback: (props: MjmlTextProps) => void) => void
 
 export const MjmlTextSettings: React.FC = () => {
 	const {
@@ -63,330 +52,222 @@ export const MjmlTextSettings: React.FC = () => {
 		props: node.data.props as MjmlTextProps
 	}))
 
-	const typedSetProp = setProp as SetPropType
+	const { paddingTop, paddingRight, paddingBottom, paddingLeft } = props
 
 	const fontOptions = [
-		{ label: 'Inter', value: 'Inter' },
 		{ label: 'Arial', value: 'Arial' },
-		{ label: 'Verdana', value: 'Verdana' }
+		{ label: 'Exo', value: 'Exo' },
+		{ label: 'Fira Sans Condensed', value: 'Fira Sans Condensed' },
+		{ label: 'Inter', value: 'Inter' },
+		{ label: 'Open Sans Hebrew Condensed', value: 'Open Sans Hebrew Condensed' }
 	]
 
 	const alignOptions = [
-		{ label: '⬅', value: 'left' },
-		{ label: '↔', value: 'center' },
-		{ label: '➡', value: 'right' },
-		{ label: '⬌', value: 'justify' }
+		{
+			icon: IconAlignLeft,
+			value: 'left',
+			title: 'Влево'
+		},
+		{
+			icon: IconAlignCenter,
+			value: 'center',
+			title: 'По центру'
+		},
+		{
+			icon: IconAlignRight,
+			value: 'right',
+			title: 'Вправо'
+		}
 	]
-
-	const lineHeights = [
-		{ label: '1', value: '1' },
-		{ label: '1.15', value: '1.15' },
-		{ label: '1.5', value: '1.5' },
-		{ label: '2', value: '2' }
-	]
-
-	// Обработчик вставки Markdown шаблонов
-	const handleInsertMarkdown = (type: 'table' | 'ul' | 'ol') => {
-		const template = markdownTemplates[type]
-		const currentText = props.text || ''
-
-		// Вставляем шаблон в конец текста
-		const newText = insertMarkdownTemplate(
-			currentText,
-			template,
-			currentText.length,
-			currentText.length
-		)
-
-		typedSetProp(props => {
-			props.text = newText
-		})
-	}
 
 	return (
-		<div className='space-y-6'>
+		<div className='space-y-4'>
 			{/* Стиль текста */}
 			<div>
-				<CUIText size='s' weight='medium' className='mb-3 block'>
+				<CUIText size='s' weight='light' className='mb-4 text-gray-500'>
 					Стиль текста
 				</CUIText>
 				<div className='flex gap-2'>
 					{[
-						{ tag: 'h1', label: 'H1' },
-						{ tag: 'h2', label: 'H2' },
-						{ tag: 'h3', label: 'H3' },
-						{ tag: 'h4', label: 'H4' },
-						{ tag: 'p', label: 'Aa' }
-					].map(({ tag, label }) => (
+						{ tag: 'h1', label: 'H1', defaultSize: 32 },
+						{ tag: 'h2', label: 'H2', defaultSize: 24 },
+						{ tag: 'h3', label: 'H3', defaultSize: 18 },
+						{ tag: 'h4', label: 'H4', defaultSize: 16 },
+						{ tag: 'p', label: 'Aa', defaultSize: 14 }
+					].map(({ tag, label, defaultSize }) => (
 						<Button
 							key={tag}
-							view={props.tag === tag ? 'primary' : 'secondary'}
+							view={props.tag === tag ? 'primary' : 'ghost'}
 							size='xs'
 							onClick={() =>
-								typedSetProp(props => {
-									props.tag = tag as 'h1' | 'h2' | 'h3' | 'h4' | 'p'
+								setProp((props: { tag: string; fontSize: string }) => {
+									props.tag = tag
+									props.fontSize = `${defaultSize}px`
 								})
 							}
 							label={label}
+							className='!p-0'
+							style={{ width: '32px', height: '32px' }}
 						/>
 					))}
 				</div>
 			</div>
+			{/* ВСТАВКА ССЫЛКИ */}
+			{/* <LinkInsert
+				onTextUpdate={html =>
+					setProp((p: { text: string }) => {
+						p.text = html
+					})
+				}
+			/> */}
+
 			{/* Шрифт */}
-			<div>
-				<CUIText size='s' weight='medium' className='mb-3 block'>
+			<div className='flex items-center justify-between'>
+				<CUIText size='s' weight='light' className='mb-1 text-gray-500'>
 					Шрифт
 				</CUIText>
-				<Select
-					items={fontOptions}
-					value={fontOptions.find(f => f.value === props.fontFamily)}
-					onChange={value =>
-						typedSetProp(props => {
-							if (value?.value) {
-								props.fontFamily = value.value
-							}
-						})
-					}
-					getItemKey={item => item.value}
-					getItemLabel={item => item.label}
-					size='s'
-					className='w-full'
-				/>
-			</div>
-			{/* Начертание */}
-			<div>
-				<CUIText size='s' weight='medium' className='mb-3 block'>
-					Начертание
-				</CUIText>
-				<div className='flex gap-2'>
-					<Button
-						view={props.fontWeight === 'bold' ? 'primary' : 'secondary'}
-						size='xs'
-						onClick={() =>
-							typedSetProp(props => {
-								props.fontWeight = props.fontWeight === 'bold' ? 'normal' : 'bold'
+				<div className='w-full py-2 pl-3'>
+					<Select
+						items={fontOptions}
+						value={fontOptions.find(f => f.value === props.fontFamily)}
+						onChange={value =>
+							setProp((props: { fontFamily: string | undefined }) => {
+								props.fontFamily = value?.value
 							})
 						}
-						label='B'
-					/>
-					<Button
-						view={props.fontStyle === 'italic' ? 'primary' : 'secondary'}
-						size='xs'
-						onClick={() =>
-							typedSetProp(props => {
-								props.fontStyle = props.fontStyle === 'italic' ? 'normal' : 'italic'
-							})
-						}
-						label='I'
-					/>
-					<Button
-						view={props.textDecoration === 'underline' ? 'primary' : 'secondary'}
-						size='xs'
-						onClick={() =>
-							typedSetProp(props => {
-								props.textDecoration = props.textDecoration === 'underline' ? 'none' : 'underline'
-							})
-						}
-						label='U'
-					/>
-					<Button
-						view={props.textDecoration === 'line-through' ? 'primary' : 'secondary'}
-						size='xs'
-						onClick={() =>
-							typedSetProp(props => {
-								props.textDecoration =
-									props.textDecoration === 'line-through' ? 'none' : 'line-through'
-							})
-						}
-						label='S'
-					/>
-					<Button
-						view={props.textTransform === 'uppercase' ? 'primary' : 'secondary'}
-						size='xs'
-						onClick={() =>
-							typedSetProp(props => {
-								props.textTransform = props.textTransform === 'uppercase' ? 'none' : 'uppercase'
-							})
-						}
-						label='T'
+						getItemKey={item => item.value}
+						getItemLabel={item => item.label}
+						size='s'
+						className='w-full'
 					/>
 				</div>
 			</div>
 			{/* Размер шрифта */}
-			<div>
-				<CUIText size='s' weight='medium' className='mb-3 block'>
+			<div className='flex items-center justify-between'>
+				<CUIText size='s' weight='light' className='mb-1 text-gray-500'>
 					Размер шрифта
 				</CUIText>
-				<div className='flex items-center gap-2'>
-					<TextField
-						type='number'
-						value={String(parseInt(props.fontSize) || 14)}
-						onChange={value =>
-							typedSetProp(props => {
-								if (value !== null) {
-									props.fontSize = `${value}px`
-								}
-							})
-						}
-						size='s'
-						className='w-20'
-					/>
-					<Button
-						view='secondary'
-						size='xs'
-						onClick={() =>
-							typedSetProp(props => {
-								props.fontSize = `${(parseInt(props.fontSize) || 14) - 1}px`
-							})
-						}
-						label='-'
-					/>
-					<Button
-						view='secondary'
-						size='xs'
-						onClick={() =>
-							typedSetProp(props => {
-								props.fontSize = `${(parseInt(props.fontSize) || 14) + 1}px`
-							})
-						}
-						label='+'
-					/>
+				<StepperField
+					label=''
+					value={props.fontSize === 'auto' ? '' : String(props.fontSize).replace(/px$/, '')}
+					onChange={n =>
+						setProp((props: { fontSize: string }) => {
+							props.fontSize = n ? `${n}px` : 'auto'
+						})
+					}
+					placeholder='auto'
+				/>
+			</div>
+			{/* Начертание */}
+			<div className='flex items-center justify-between'>
+				<CUIText size='s' weight='light' className='mb-1 text-gray-500'>
+					Начертание
+				</CUIText>
+				<div className='flex gap-3.5'>
+					{textStyleOptions.map(option => (
+						<Button
+							key={option.key}
+							view={option.isActive(props) ? 'primary' : 'ghost'}
+							size='s'
+							className='!p-0'
+							style={{ width: '32px', height: '32px' }}
+							onClick={() => setProp(option.toggle)}
+							label={option.label}
+						/>
+					))}
 				</div>
 			</div>
 			{/* Выравнивание */}
-			<div>
-				<CUIText size='s' weight='medium' className='mb-3 block'>
+			<div className='flex items-center justify-between'>
+				<CUIText size='s' weight='light' className='mb-1 text-gray-500'>
 					Выравнивание
 				</CUIText>
-				<div className='flex gap-2'>
+				<div className='flex w-fit gap-3.5'>
 					{alignOptions.map(align => (
 						<Button
 							key={align.value}
-							view={props.textAlign === align.value ? 'primary' : 'secondary'}
-							size='xs'
+							view={props.textAlign === align.value ? 'primary' : 'ghost'}
+							size='s'
+							className='!p-0'
+							style={{ width: '32px', height: '32px' }}
 							onClick={() =>
-								typedSetProp(props => {
-									props.textAlign = align.value as 'left' | 'center' | 'right' | 'justify'
+								setProp((props: { textAlign: string }) => {
+									props.textAlign = align.value
 								})
 							}
-							label={align.label}
-							title={align.value}
+							iconLeft={align.icon}
+							label=''
+							title={align.title}
 						/>
 					))}
 				</div>
 			</div>
+
 			{/* Интервал */}
-			<div>
-				<CUIText size='s' weight='medium' className='mb-3 block'>
+			<div className='flex items-center justify-between'>
+				<CUIText size='s' weight='light' className='mb-1 text-gray-500'>
 					Интервал
 				</CUIText>
-				<Select
-					items={lineHeights}
-					value={lineHeights.find(f => f.value === props.lineHeight)}
-					onChange={value =>
-						typedSetProp(props => {
-							if (value?.value) {
-								props.lineHeight = value.value
-							}
+				<StepperField
+					label=''
+					value={props.lineHeight === 'auto' ? '' : String(props.lineHeight).replace(/px$/, '')}
+					onChange={n =>
+						setProp((props: { lineHeight: string }) => {
+							props.lineHeight = n ? `${n}px` : 'auto'
 						})
 					}
-					getItemKey={item => item.value}
-					getItemLabel={item => item.label}
-					size='s'
-					className='w-full'
+					placeholder='auto'
 				/>
 			</div>
-			{/* Вставка */}
-			<div>
-				<CUIText size='s' weight='medium' className='mb-3 block'>
-					Вставка
-				</CUIText>
-				<div className='flex gap-2'>
-					{insertTypes.map(item => (
-						<Button
-							key={item.value}
-							view={props.insertType === item.value ? 'primary' : 'secondary'}
-							size='xs'
-							iconLeft={item.icon}
-							onClick={() => handleInsertMarkdown(item.value as 'table' | 'ul' | 'ol')}
-							aria-label={item.label}
-							title={item.label}
-						/>
-					))}
-				</div>
-			</div>
+
 			{/* Цвет текста */}
-			<div>
-				<CUIText size='s' weight='medium' className='mb-3 block'>
+			<div className='flex items-center justify-between'>
+				<CUIText size='s' weight='light' className='mb-1 text-gray-500'>
 					Цвет текста
 				</CUIText>
-				<TextField
-					type='color'
-					value={props.color || '#33363C'}
-					onChange={value =>
-						typedSetProp(props => {
-							if (value !== null) {
-								props.color = value
-							}
-						})
-					}
-					size='s'
-					className='w-full'
-				/>
-			</div>
-			{/* Внешние отступы */}
-			<div>
-				<CUIText size='s' weight='medium' className='mb-3 block'>
-					Внешние отступы
-				</CUIText>
-				<div className='grid grid-cols-2 gap-x-2 gap-y-1 text-xs'>
-					{(
-						[
-							{ side: 'marginTop', label: 'Верх' },
-							{ side: 'marginRight', label: 'Правая' },
-							{ side: 'marginBottom', label: 'Низ' },
-							{ side: 'marginLeft', label: 'Левая' }
-						] as const
-					).map(({ side, label }) => (
-						<div className='flex items-center space-x-1' key={side}>
-							<span className='w-10'>{label}</span>
-							<Button
-								size='xs'
-								view='secondary'
-								onClick={() =>
-									typedSetProp(props => {
-										props[side] = (parseInt(props[side]) || 0) - 1 + 'px'
-									})
-								}
-								label='-'
-							/>
-							<TextField
-								type='number'
-								value={String(parseInt(props[side]) || 0)}
-								onChange={value =>
-									typedSetProp(props => {
-										if (value !== null) {
-											props[side] = value + 'px'
-										}
-									})
-								}
-								size='xs'
-								className='w-12'
-							/>
-							<Button
-								size='xs'
-								view='secondary'
-								onClick={() =>
-									typedSetProp(props => {
-										props[side] = (parseInt(props[side]) || 0) + 1 + 'px'
-									})
-								}
-								label='+'
-							/>
-						</div>
-					))}
+				<div className='flex items-center gap-2 rounded-lg bg-[#F3F5F7] px-3 py-2'>
+					<input
+						type='color'
+						value={props.color || '#ffffff'}
+						onChange={e =>
+							setProp((p: { color: string }) => {
+								p.color = e.target.value
+							})
+						}
+						className='h-6 w-6 rounded border-none bg-transparent p-0'
+					/>
+					<input
+						type='text'
+						readOnly
+						value={props.color || '#ffffff'}
+						className='w-17.5 border-none bg-transparent text-sm font-light text-[#23272F] focus:outline-none'
+					/>
 				</div>
 			</div>
+			{/* Внешние отступы */}
+			<PaddingsControl
+				value={{
+					paddingTop,
+					paddingRight,
+					paddingBottom,
+					paddingLeft
+				}}
+				onChange={paddings => {
+					setProp(
+						(p: {
+							paddingTop: string
+							paddingRight: string
+							paddingBottom: string
+							paddingLeft: string
+						}) => {
+							p.paddingTop = paddings.paddingTop
+							p.paddingRight = paddings.paddingRight
+							p.paddingBottom = paddings.paddingBottom
+							p.paddingLeft = paddings.paddingLeft
+						}
+					)
+				}}
+			/>
 		</div>
 	)
 }

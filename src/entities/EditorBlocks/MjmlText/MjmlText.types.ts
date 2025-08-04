@@ -1,4 +1,5 @@
 export interface MjmlTextProps {
+	href: string
 	text: string
 	tag: 'h1' | 'h2' | 'h3' | 'h4' | 'p'
 	fontSize: string
@@ -10,9 +11,9 @@ export interface MjmlTextProps {
 	textAlign: 'left' | 'center' | 'right' | 'justify'
 	lineHeight: string
 	color: string
-	marginTop: string
-	marginRight: string
-	marginBottom: string
-	marginLeft: string
+	paddingTop: string
+	paddingRight: string
+	paddingBottom: string
+	paddingLeft: string
 	insertType?: 'table' | 'ul' | 'ol'
 }

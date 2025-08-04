@@ -17,10 +17,10 @@ export const MjmlText = ({
 	textAlign,
 	lineHeight,
 	color,
-	marginTop,
-	marginRight,
-	marginBottom,
-	marginLeft,
+	paddingTop,
+	paddingRight,
+	paddingBottom,
+	paddingLeft,
 	...props
 }: MjmlTextProps) => {
 	const {
@@ -61,10 +61,10 @@ export const MjmlText = ({
 				textAlign,
 				lineHeight,
 				color,
-				marginTop,
-				marginRight,
-				marginBottom,
-				marginLeft
+				paddingTop,
+				paddingRight,
+				paddingBottom,
+				paddingLeft
 			}}
 		>
 			{isEditing ? (

@@ -133,40 +133,26 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 		case 'MjmlText': {
 			const htmlContent = markdownToHtml(props.text || 'Введите текст...')
 
-			const marginStyles = `margin-top:${props.marginTop || '0px'};margin-right:${props.marginRight || '0px'};margin-bottom:${props.marginBottom || '0px'};margin-left:${props.marginLeft || '0px'};`
+			const paddingStyles = `padding-top:${props.paddingTop || '0px'};padding-right:${props.paddingRight || '0px'};padding-bottom:${props.paddingBottom || '0px'};padding-left:${props.paddingLeft || '0px'};`
 
-			const containerStyle = `font-size: ${props.fontSize || '14px'}; font-family: ${
-				props.fontFamily || 'Inter'
-			}; font-weight: ${props.fontWeight || 'normal'}; font-style: ${
-				props.fontStyle || 'normal'
-			}; text-decoration: ${props.textDecoration || 'none'}; text-align: ${
-				props.textAlign || 'left'
-			}; line-height: ${props.lineHeight || '1.5'}; color: ${
-				props.color || '#33363C'
-			}; padding: 5px 0; ${marginStyles} text-transform: ${props.textTransform || 'none'};`
+			const containerStyle = `
+				font-size: ${props.fontSize || '14px'};
+				font-family: ${props.fontFamily || 'Inter'};
+				font-weight: ${props.fontWeight || 'normal'};
+				font-style: ${props.fontStyle || 'normal'};
+				text-decoration: ${props.textDecoration || 'none'};
+				text-align: ${props.textAlign || 'left'};
+				line-height: ${props.lineHeight || '1.5'};
+				color: ${props.color || '#33363C'};
+				${paddingStyles}
+				text-transform: ${props.textTransform || 'none'};
+				background-color: ${props.backgroundColor || 'transparent'};
+				border-radius: ${props.borderRadius || '0px'};
+				letter-spacing: ${props.letterSpacing || 'normal'};
+			`.replace(/\s+/g, ' ')
 
 			const additionalStyles = `
 				<style>
-					.mjml-text-container table {
-						border-collapse: collapse;
-						width: 100%;
-						margin: 10px 0;
-					}
-					.mjml-text-container th, .mjml-text-container td {
-						border: 1px solid #ddd;
-						padding: 8px;
-						text-align: left;
-					}
-					.mjml-text-container th {
-						background-color: #f2f2f2;
-					}
-					.mjml-text-container ul, .mjml-text-container ol {
-						padding-left: 20px;
-						margin: 10px 0;
-					}
-					.mjml-text-container li {
-						margin-bottom: 5px;
-					}
 					.mjml-text-container p {
 						margin: 10px 0;
 					}
