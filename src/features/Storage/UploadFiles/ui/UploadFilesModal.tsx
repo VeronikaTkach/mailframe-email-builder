@@ -26,10 +26,7 @@ export const UploadFilesModal = ({
 	onUpload
 }: UploadFilesModalProps) => {
 	const handleSubmit = async () => {
-		const success = await onUpload()
-		if (success) {
-			onClose()
-		}
+		await onUpload()
 	}
 
 	return (

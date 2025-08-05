@@ -93,8 +93,10 @@ export const useUploadFiles = () => {
 
 			if (failedUploads.length > 0) {
 				failedUploads.forEach(error => {
-					toast.error(`Ошибка загрузки: ${error}`)
+					toast.error(`${error}`)
 				})
+				setFiles([])
+				return false
 			}
 
 			return true
@@ -102,6 +104,7 @@ export const useUploadFiles = () => {
 			const errorMessage =
 				error instanceof Error ? error.message : 'Произошла ошибка при загрузке файлов'
 			toast.error(errorMessage)
+			setFiles([])
 			return false
 		} finally {
 			setLoading(false)

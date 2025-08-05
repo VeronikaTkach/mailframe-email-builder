@@ -23,6 +23,14 @@ export const UploadFilesContainer = ({ isOpen, onClose }: UploadFilesContainerPr
 		onClose()
 	}
 
+	const handleUpload = async () => {
+		const success = await handleUploadFiles()
+		if (success) {
+			handleClose()
+		}
+		return success
+	}
+
 	return (
 		<UploadFilesModal
 			isOpen={isOpen}
@@ -32,7 +40,7 @@ export const UploadFilesContainer = ({ isOpen, onClose }: UploadFilesContainerPr
 			error={error}
 			onDropFiles={handleDropFiles}
 			onRemoveFile={handleRemoveFile}
-			onUpload={handleUploadFiles}
+			onUpload={handleUpload}
 		/>
 	)
 }
