@@ -12,7 +12,7 @@ export const foldersApi = {
 	// GET /api/v1/storage/folders - Получить дерево папок
 	getFoldersTree: async (): Promise<FolderTree[]> => {
 		try {
-			const { data } = await apiInstance.get<FolderTree[]>('storage/folders')
+			const { data } = await apiInstance.get<FolderTree[]>('v1/storage/folders')
 			return data
 		} catch (error) {
 			throw handleApiError(error)
@@ -22,7 +22,7 @@ export const foldersApi = {
 	// POST /api/v1/storage/folders - Создать новую папку
 	createFolder: async (payload: CreateFolderPayload): Promise<StorageFolder> => {
 		try {
-			const { data } = await apiInstance.post<StorageFolder>('storage/folders', payload)
+			const { data } = await apiInstance.post<StorageFolder>('v1/storage/folders', payload)
 			return data
 		} catch (error) {
 			throw handleApiError(error)
@@ -33,7 +33,7 @@ export const foldersApi = {
 	renameFolder: async (folderId: string, payload: UpdateFolderPayload): Promise<StorageFolder> => {
 		try {
 			const { data } = await apiInstance.patch<StorageFolder>(
-				`storage/folders/${folderId}/rename`,
+				`v1/storage/folders/${folderId}/rename`,
 				payload
 			)
 			return data
@@ -46,7 +46,7 @@ export const foldersApi = {
 	moveFolder: async (folderId: string, payload: MoveFolderPayload): Promise<StorageFolder> => {
 		try {
 			const { data } = await apiInstance.patch<StorageFolder>(
-				`storage/folders/${folderId}/move`,
+				`v1/storage/folders/${folderId}/move`,
 				payload
 			)
 			return data
@@ -58,7 +58,7 @@ export const foldersApi = {
 	// DELETE /api/v1/storage/folders/{folderId} - Удалить папку
 	deleteFolder: async (folderId: string): Promise<void> => {
 		try {
-			await apiInstance.delete(`storage/folders/${folderId}`)
+			await apiInstance.delete(`v1/storage/folders/${folderId}`)
 		} catch (error) {
 			throw handleApiError(error)
 		}

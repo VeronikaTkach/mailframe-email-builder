@@ -20,7 +20,7 @@ export const filesApi = {
 			if (payload.folderId) {
 				formData.append('folderId', payload.folderId)
 			}
-			const { data } = await apiInstance.post<StorageFile>('storage/files/upload', formData, {
+			const { data } = await apiInstance.post<StorageFile>('v1/storage/files/upload', formData, {
 				headers: {
 					'Content-Type': 'multipart/form-data'
 				}
@@ -35,7 +35,7 @@ export const filesApi = {
 	renameFile: async (fileId: string, payload: UpdateFilePayload): Promise<StorageFile> => {
 		try {
 			const { data } = await apiInstance.patch<StorageFile>(
-				`storage/files/${fileId}/rename`,
+				`v1/storage/files/${fileId}/rename`,
 				payload
 			)
 			return data
@@ -47,7 +47,10 @@ export const filesApi = {
 	// PATCH /api/v1/storage/files/{fileId}/move - Переместить файл
 	moveFile: async (fileId: string, payload: MoveFilePayload): Promise<StorageFile> => {
 		try {
-			const { data } = await apiInstance.patch<StorageFile>(`storage/files/${fileId}/move`, payload)
+			const { data } = await apiInstance.patch<StorageFile>(
+				`v1/storage/files/${fileId}/move`,
+				payload
+			)
 			return data
 		} catch (error) {
 			throw handleApiError(error)
@@ -58,7 +61,7 @@ export const filesApi = {
 	toggleFavorite: async (fileId: string, payload: ToggleFavoritePayload): Promise<StorageFile> => {
 		try {
 			const { data } = await apiInstance.patch<StorageFile>(
-				`storage/files/${fileId}/favorite`,
+				`v1/storage/files/${fileId}/favorite`,
 				payload
 			)
 			return data
@@ -70,7 +73,7 @@ export const filesApi = {
 	// DELETE /api/v1/storage/files/{fileId} - Удалить файл (в корзину)
 	deleteFile: async (fileId: string): Promise<void> => {
 		try {
-			await apiInstance.delete(`storage/files/${fileId}`)
+			await apiInstance.delete(`v1/storage/files/${fileId}`)
 		} catch (error) {
 			throw handleApiError(error)
 		}
@@ -79,7 +82,7 @@ export const filesApi = {
 	// GET /api/v1/storage/files - Получить список файлов
 	getFiles: async (params: GetStorageItemsParams): Promise<PaginatedResponse<StorageFile>> => {
 		try {
-			const { data } = await apiInstance.get<PaginatedResponse<StorageFile>>('storage/files', {
+			const { data } = await apiInstance.get<PaginatedResponse<StorageFile>>('v1/storage/files', {
 				params
 			})
 			return data
@@ -91,7 +94,7 @@ export const filesApi = {
 	// GET /api/v1/storage/files/stats - Получить статистику хранилища
 	getStorageStats: async (): Promise<StorageStats> => {
 		try {
-			const { data } = await apiInstance.get<StorageStats>('storage/files/stats')
+			const { data } = await apiInstance.get<StorageStats>('v1/storage/files/stats')
 			return data
 		} catch (error) {
 			throw handleApiError(error)

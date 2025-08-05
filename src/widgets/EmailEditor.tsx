@@ -13,6 +13,7 @@ import { ExportModal } from './ExportModal/ExportModal'
 import { Header } from './Header/Header'
 import { PreviewOverlay } from './PreviewOverlay'
 import { PropertiesPanel } from './PropertiesPanel/PropertiesPanel'
+import { StorageModal } from './StorageWindow/ui/StorageModal'
 import {
 	Container,
 	MjmlBlock,
@@ -40,7 +41,9 @@ const EmailEditor = () => {
 		updateBodyHtml,
 		isSaveModuleModalOpen,
 		nodeIdToSave,
-		closeSaveModuleModal
+		closeSaveModuleModal,
+		isStorageModalOpen,
+		closeStorageModal
 	} = useEditorTemplateStore()
 
 	const handleNodesChange = (query: { getSerializedNodes: () => SerializedNodes }) => {
@@ -110,6 +113,7 @@ const EmailEditor = () => {
 				nodeId={nodeIdToSave}
 				onClose={closeSaveModuleModal}
 			/>
+			<StorageModal isOpen={isStorageModalOpen} onClose={closeStorageModal} />
 		</Editor>
 	)
 }

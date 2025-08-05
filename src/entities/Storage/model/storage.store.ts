@@ -20,6 +20,8 @@ import {
 	createTrashSlice
 } from './slices'
 
+export type ActiveView = 'files' | 'recent' | 'favorites' | 'trash'
+
 export interface StorageState {
 	// Состояние данных
 	items: StorageItems
@@ -35,6 +37,7 @@ export interface StorageState {
 			totalPages: number
 		}
 	}
+	activeView: ActiveView
 
 	// Параметры запроса
 	queryParams: GetStorageItemsParams
@@ -94,6 +97,7 @@ export interface StorageState {
 	setSortParams: (sortBy: 'name' | 'createdAt' | 'size', sortOrder: 'asc' | 'desc') => void
 	toggleFavoritesOnly: () => void
 	setPage: (page: number) => void
+	setActiveView: (view: ActiveView) => void
 
 	// Множественный выбор
 	selectFile: (fileId: string) => void
@@ -104,18 +108,47 @@ export interface StorageState {
 	toggleFavoriteForSelectedFiles: (isFavorite: boolean) => Promise<void>
 }
 
-const createStorageStore = () => {
-	return create<StorageState>((set, get) => {
-		return {
-			...createBaseSlice(set, get),
-			...createFilesSlice(set, get),
-			...createFoldersSlice(set, get),
-			...createTrashSlice(set, get),
-			...createNavigationSlice(set, get),
-			...createSelectionSlice(set, get)
-		} as StorageState
-	})
-}
+export const createStorageStore = (initialState: Partial<StorageState>) =>
+	create<StorageState>((set, get) => ({
+		...(createBaseSlice(set, get) as StorageState),
+		...initialState,
+		...createFilesSlice(set, get),
+		...createFoldersSlice(set, get),
+		...createTrashSlice(set, get),
+		...createNavigationSlice(set, get),
+		...createSelectionSlice(set, get),
+
+		setActiveView: (view: ActiveView) => {
+			set({ activeView: view })
+
+			// Обновляем параметры запроса в зависимости от вкладки
+			if (view === 'trash') {
+				get().fetchTrashedFiles()
+			} else {
+				// Обновляем параметры запроса
+				const currentParams = get().queryParams
+				let newParams = { ...currentParams }
+
+				if (view === 'favorites') {
+					newParams = { ...newParams, onlyFavorites: true }
+				} else if (view === 'recent') {
+					newParams = { ...newParams, sortBy: 'createdAt', sortOrder: 'desc' }
+				} else if (view === 'files') {
+					// Сбрасываем параметры для обычных файлов
+					newParams = {
+						...newParams,
+						onlyFavorites: false,
+						sortBy: 'name',
+						sortOrder: 'asc'
+					}
+				}
+
+				// Обновляем параметры и загружаем данные
+				set({ queryParams: newParams })
+				get().fetchStorageItems()
+			}
+		}
+	}))
 
 export const { Provider: StorageProvider, useStore: useStorageStore } =
 	createStoreContext(createStorageStore)

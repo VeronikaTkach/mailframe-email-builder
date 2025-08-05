@@ -13,7 +13,7 @@ export const trashApi = {
 		params: GetStorageItemsParams
 	): Promise<PaginatedResponse<StorageFile>> => {
 		try {
-			const { data } = await apiInstance.get<PaginatedResponse<StorageFile>>('storage/trash', {
+			const { data } = await apiInstance.get<PaginatedResponse<StorageFile>>('v1/storage/trash', {
 				params
 			})
 			return data
@@ -25,7 +25,7 @@ export const trashApi = {
 	// DELETE /api/v1/storage/trash - Очистить корзину (удалить все файлы)
 	emptyTrash: async (): Promise<void> => {
 		try {
-			await apiInstance.delete('storage/trash')
+			await apiInstance.delete('v1/storage/trash')
 		} catch (error) {
 			throw handleApiError(error)
 		}
@@ -35,7 +35,7 @@ export const trashApi = {
 	restoreFile: async (fileId: string, payload: RestoreFilePayload): Promise<StorageFile> => {
 		try {
 			const { data } = await apiInstance.post<StorageFile>(
-				`storage/trash/${fileId}/restore`,
+				`v1/storage/trash/${fileId}/restore`,
 				payload
 			)
 			return data
@@ -47,7 +47,7 @@ export const trashApi = {
 	// DELETE /api/v1/storage/trash/{fileId} - Окончательно удалить файл из корзины
 	permanentDeleteFile: async (fileId: string): Promise<void> => {
 		try {
-			await apiInstance.delete(`storage/trash/${fileId}`)
+			await apiInstance.delete(`v1/storage/trash/${fileId}`)
 		} catch (error) {
 			throw handleApiError(error)
 		}

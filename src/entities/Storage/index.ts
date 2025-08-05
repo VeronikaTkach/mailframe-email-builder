@@ -1,2 +1,2 @@
 export * from './api'
-export { StorageProvider, useStorageStore } from './model/storage.store'
+export { StorageProvider, useStorageStore, type ActiveView } from './model/storage.store'

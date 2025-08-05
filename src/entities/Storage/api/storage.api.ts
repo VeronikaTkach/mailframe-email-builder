@@ -6,7 +6,7 @@ export const storageApi = {
 	// GET /api/v1/storage/items - Получить содержимое папки (файлы и папки)
 	getStorageItems: async (params: GetStorageItemsParams): Promise<StorageItems> => {
 		try {
-			const { data } = await apiInstance.get<StorageItems>('storage/items', {
+			const { data } = await apiInstance.get<StorageItems>('v1/storage/items', {
 				params
 			})
 			return data
