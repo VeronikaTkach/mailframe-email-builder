@@ -1,26 +1,32 @@
 import { Layout } from '@consta/uikit/Layout'
 import { Text } from '@consta/uikit/Text'
-import { useEffect } from 'react'
 
 import { StorageModalSkeleton } from './StorageModalSkeleton'
-import { useStorageStore } from '@/entities/Storage'
+import {
+	FileCard,
+	FolderCard,
+	type StorageFile,
+	type StorageFolder,
+	useStorageStore
+} from '@/entities/Storage'
 
 export const StorageModalContent = () => {
-	const { items, loading, activeView, trashedFiles, fetchStorageItems, fetchTrashedFiles } =
+	const { items, loading, activeView, trashedFiles, selectFile, selectFolder, selectedItems } =
 		useStorageStore()
-
-	useEffect(() => {
-		if (activeView === 'trash') {
-			fetchTrashedFiles()
-		} else {
-			fetchStorageItems()
-		}
-	}, [activeView, fetchStorageItems, fetchTrashedFiles])
 
 	const isLoading = activeView === 'trash' ? loading.trashedFiles : loading.items
 	const currentItems =
 		activeView === 'trash' ? trashedFiles.items : [...items.folders, ...items.files]
 	const isEmpty = !currentItems.length
+
+	// Обработчики для выбора файлов и папок
+	const handleSelectFile = (file: StorageFile) => {
+		selectFile(file.id)
+	}
+
+	const handleSelectFolder = (folder: StorageFolder) => {
+		selectFolder(folder.id)
+	}
 
 	return (
 		<Layout
@@ -48,15 +54,39 @@ export const StorageModalContent = () => {
 					</div>
 				) : (
 					<div className='p-8'>
-						<ul>
-							{currentItems.map(item => (
-								<li key={item.id}>
-									<Text>
-										{'filesCount' in item ? '📁' : '📄'} {item.name}
-									</Text>
-								</li>
+						<div className='flex flex-wrap'>
+							{/* Отображаем сначала папки */}
+							{items.folders.map(folder => (
+								<div
+									key={folder.id}
+									className='mb-6 px-3'
+									style={{ width: '16.666%', minWidth: '180px' }}
+								>
+									<FolderCard
+										folder={folder}
+										onClick={folder => console.log('Открыть папку', folder)}
+										onSelect={handleSelectFolder}
+										isSelected={selectedItems.folders.includes(folder.id)}
+									/>
+								</div>
 							))}
-						</ul>
+
+							{/* Затем отображаем файлы */}
+							{(activeView === 'trash' ? trashedFiles.items : items.files).map(file => (
+								<div
+									key={file.id}
+									className='mb-6 px-3'
+									style={{ width: '16.666%', minWidth: '180px' }}
+								>
+									<FileCard
+										file={file}
+										onClick={file => console.log('Открыть файл', file)}
+										onSelect={handleSelectFile}
+										isSelected={selectedItems.files.includes(file.id)}
+									/>
+								</div>
+							))}
+						</div>
 					</div>
 				)}
 			</Layout>

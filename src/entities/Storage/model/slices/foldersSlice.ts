@@ -1,3 +1,5 @@
+import { handleApiError } from '@/shared/api'
+
 import type { MoveFolderPayload, UpdateFolderPayload } from '../../api'
 import { foldersApi } from '../../api'
 import type { StorageStateCreator } from '../types'
@@ -8,8 +10,7 @@ import type { StorageStateCreator } from '../types'
 export const createFoldersSlice: StorageStateCreator = (set, get) => ({
 	fetchFolderTree: async () => {
 		set({
-			loading: { ...get().loading, folderTree: true },
-			errors: { ...get().errors, folderTree: null }
+			loading: { ...get().loading, folderTree: true }
 		})
 		try {
 			const data = await foldersApi.getFoldersTree()
@@ -17,20 +18,23 @@ export const createFoldersSlice: StorageStateCreator = (set, get) => ({
 				folderTree: data,
 				loading: { ...get().loading, folderTree: false }
 			})
+			return { success: true }
 		} catch (error) {
-			const errorMessage = error instanceof Error ? error.message : 'Ошибка загрузки дерева папок'
+			const errorResponse = handleApiError(error)
 			set({
-				loading: { ...get().loading, folderTree: false },
-				errors: { ...get().errors, folderTree: errorMessage }
+				loading: { ...get().loading, folderTree: false }
 			})
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		}
 	},
 
 	// Операции с папками
 	createFolder: async (name: string, parentId?: string | null) => {
 		set({
-			loading: { ...get().loading, operation: true },
-			errors: { ...get().errors, operation: null }
+			loading: { ...get().loading, operation: true }
 		})
 		try {
 			await foldersApi.createFolder({
@@ -40,19 +44,22 @@ export const createFoldersSlice: StorageStateCreator = (set, get) => ({
 			await get().fetchStorageItems()
 			await get().fetchFolderTree()
 			set({ loading: { ...get().loading, operation: false } })
+			return { success: true }
 		} catch (error) {
-			const errorMessage = error instanceof Error ? error.message : 'Ошибка создания папки'
+			const errorResponse = handleApiError(error)
 			set({
-				loading: { ...get().loading, operation: false },
-				errors: { ...get().errors, operation: errorMessage }
+				loading: { ...get().loading, operation: false }
 			})
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		}
 	},
 
 	renameFolder: async (folderId: string, name: string) => {
 		set({
-			loading: { ...get().loading, operation: true },
-			errors: { ...get().errors, operation: null }
+			loading: { ...get().loading, operation: true }
 		})
 		try {
 			const payload: UpdateFolderPayload = { name }
@@ -60,19 +67,22 @@ export const createFoldersSlice: StorageStateCreator = (set, get) => ({
 			await get().fetchStorageItems()
 			await get().fetchFolderTree()
 			set({ loading: { ...get().loading, operation: false } })
+			return { success: true }
 		} catch (error) {
-			const errorMessage = error instanceof Error ? error.message : 'Ошибка переименования папки'
+			const errorResponse = handleApiError(error)
 			set({
-				loading: { ...get().loading, operation: false },
-				errors: { ...get().errors, operation: errorMessage }
+				loading: { ...get().loading, operation: false }
 			})
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		}
 	},
 
 	moveFolder: async (folderId: string, newParentId: string | null) => {
 		set({
-			loading: { ...get().loading, operation: true },
-			errors: { ...get().errors, operation: null }
+			loading: { ...get().loading, operation: true }
 		})
 		try {
 			const payload: MoveFolderPayload = { newParentId }
@@ -80,19 +90,22 @@ export const createFoldersSlice: StorageStateCreator = (set, get) => ({
 			await get().fetchStorageItems()
 			await get().fetchFolderTree()
 			set({ loading: { ...get().loading, operation: false } })
+			return { success: true }
 		} catch (error) {
-			const errorMessage = error instanceof Error ? error.message : 'Ошибка перемещения папки'
+			const errorResponse = handleApiError(error)
 			set({
-				loading: { ...get().loading, operation: false },
-				errors: { ...get().errors, operation: errorMessage }
+				loading: { ...get().loading, operation: false }
 			})
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		}
 	},
 
 	deleteFolder: async (folderId: string) => {
 		set({
-			loading: { ...get().loading, operation: true },
-			errors: { ...get().errors, operation: null }
+			loading: { ...get().loading, operation: true }
 		})
 		try {
 			await foldersApi.deleteFolder(folderId)
@@ -100,12 +113,16 @@ export const createFoldersSlice: StorageStateCreator = (set, get) => ({
 			await get().fetchFolderTree()
 			await get().fetchStorageStats()
 			set({ loading: { ...get().loading, operation: false } })
+			return { success: true }
 		} catch (error) {
-			const errorMessage = error instanceof Error ? error.message : 'Ошибка удаления папки'
+			const errorResponse = handleApiError(error)
 			set({
-				loading: { ...get().loading, operation: false },
-				errors: { ...get().errors, operation: errorMessage }
+				loading: { ...get().loading, operation: false }
 			})
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		}
 	}
 })

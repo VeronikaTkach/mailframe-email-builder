@@ -54,15 +54,6 @@ export const createBaseSlice: StorageStateCreator = () => {
 			operation: false
 		},
 
-		errors: {
-			items: null,
-			folderTree: null,
-			stats: null,
-			trashedFiles: null,
-			upload: null,
-			operation: null
-		},
-
 		// Выбранные элементы
 		selectedItems: {
 			files: [] as string[],

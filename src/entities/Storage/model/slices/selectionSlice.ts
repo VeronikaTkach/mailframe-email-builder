@@ -1,3 +1,5 @@
+import { handleApiError } from '@/shared/api'
+
 import { filesApi, foldersApi } from '../../api'
 import type { StorageStateCreator } from '../types'
 
@@ -41,8 +43,7 @@ export const createSelectionSlice: StorageStateCreator = (set, get) => ({
 	deleteSelectedItems: async () => {
 		const { selectedItems } = get()
 		set({
-			loading: { ...get().loading, operation: true },
-			errors: { ...get().errors, operation: null }
+			loading: { ...get().loading, operation: true }
 		})
 
 		try {
@@ -61,12 +62,13 @@ export const createSelectionSlice: StorageStateCreator = (set, get) => ({
 			await get().fetchStorageItems()
 			await get().fetchFolderTree()
 			await get().fetchStorageStats()
+			return { success: true }
 		} catch (error) {
-			const errorMessage =
-				error instanceof Error ? error.message : 'Ошибка при удалении выбранных элементов'
-			set({
-				errors: { ...get().errors, operation: errorMessage }
-			})
+			const errorResponse = handleApiError(error)
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		} finally {
 			set({ loading: { ...get().loading, operation: false } })
 		}
@@ -75,8 +77,7 @@ export const createSelectionSlice: StorageStateCreator = (set, get) => ({
 	moveSelectedItems: async (targetFolderId: string | null) => {
 		const { selectedItems } = get()
 		set({
-			loading: { ...get().loading, operation: true },
-			errors: { ...get().errors, operation: null }
+			loading: { ...get().loading, operation: true }
 		})
 
 		try {
@@ -94,12 +95,13 @@ export const createSelectionSlice: StorageStateCreator = (set, get) => ({
 			set({ selectedItems: { files: [], folders: [] } })
 			await get().fetchStorageItems()
 			await get().fetchFolderTree()
+			return { success: true }
 		} catch (error) {
-			const errorMessage =
-				error instanceof Error ? error.message : 'Ошибка при перемещении выбранных элементов'
-			set({
-				errors: { ...get().errors, operation: errorMessage }
-			})
+			const errorResponse = handleApiError(error)
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		} finally {
 			set({ loading: { ...get().loading, operation: false } })
 		}
@@ -108,8 +110,7 @@ export const createSelectionSlice: StorageStateCreator = (set, get) => ({
 	toggleFavoriteForSelectedFiles: async (isFavorite: boolean) => {
 		const { selectedItems } = get()
 		set({
-			loading: { ...get().loading, operation: true },
-			errors: { ...get().errors, operation: null }
+			loading: { ...get().loading, operation: true }
 		})
 
 		try {
@@ -121,12 +122,13 @@ export const createSelectionSlice: StorageStateCreator = (set, get) => ({
 			// Очищаем выбор и обновляем список
 			set({ selectedItems: { files: [], folders: [] } })
 			await get().fetchStorageItems()
+			return { success: true }
 		} catch (error) {
-			const errorMessage =
-				error instanceof Error ? error.message : 'Ошибка при изменении статуса избранного'
-			set({
-				errors: { ...get().errors, operation: errorMessage }
-			})
+			const errorResponse = handleApiError(error)
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		} finally {
 			set({ loading: { ...get().loading, operation: false } })
 		}

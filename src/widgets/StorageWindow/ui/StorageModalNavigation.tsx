@@ -7,6 +7,8 @@ import { Layout } from '@consta/uikit/Layout'
 import { Text } from '@consta/uikit/Text'
 import React from 'react'
 
+import { CreateFolderModal, UploadFilesContainer, useCreateFolder } from '@/features/Storage'
+
 import { type ActiveView, useStorageStore } from '@/entities/Storage'
 
 type IconComponent = React.FC<React.SVGProps<SVGSVGElement> & { size: 's' | 'm' | 'xs' | 'l' }>
@@ -48,6 +50,23 @@ const NavItem: React.FC<NavItemProps> = ({ icon: Icon, label, view, isActive, on
 
 export const StorageModalNavigation = () => {
 	const { activeView, setActiveView } = useStorageStore()
+	const {
+		isModalOpen: isCreateFolderModalOpen,
+		loading: createFolderLoading,
+		openModal: openCreateFolderModal,
+		closeModal: closeCreateFolderModal,
+		handleCreateFolder
+	} = useCreateFolder()
+
+	const [isUploadFilesModalOpen, setIsUploadFilesModalOpen] = React.useState(false)
+
+	const openUploadFilesModal = () => {
+		setIsUploadFilesModalOpen(true)
+	}
+
+	const closeUploadFilesModal = () => {
+		setIsUploadFilesModalOpen(false)
+	}
 
 	const navItems: Omit<NavItemProps, 'isActive' | 'onClick'>[] = [
 		{ icon: IconFolderClosed, label: 'Файлы', view: 'files' },
@@ -58,8 +77,20 @@ export const StorageModalNavigation = () => {
 
 	return (
 		<Layout direction='column' className='w-[15vw] gap-2 p-8'>
-			<Button view='primary' size='m' label='Загрузить' className='mb-2' />
-			<Button view='secondary' size='m' label='Создать папку' className='mb-4' />
+			<Button
+				view='primary'
+				size='m'
+				label='Загрузить'
+				className='mb-2'
+				onClick={openUploadFilesModal}
+			/>
+			<Button
+				view='secondary'
+				size='m'
+				label='Создать папку'
+				className='mb-4'
+				onClick={openCreateFolderModal}
+			/>
 			{navItems.map(item => (
 				<NavItem
 					key={item.view}
@@ -68,6 +99,15 @@ export const StorageModalNavigation = () => {
 					onClick={setActiveView}
 				/>
 			))}
+
+			<CreateFolderModal
+				isOpen={isCreateFolderModalOpen}
+				onClose={closeCreateFolderModal}
+				onSubmit={handleCreateFolder}
+				loading={createFolderLoading}
+			/>
+
+			<UploadFilesContainer isOpen={isUploadFilesModalOpen} onClose={closeUploadFilesModal} />
 		</Layout>
 	)
 }

@@ -1,16 +1,18 @@
-import { SkeletonBrick, SkeletonText } from '@consta/uikit/Skeleton'
+const SkeletonCard = () => (
+	<div className='animate-pulse'>
+		<div className='mb-2 h-[120px] rounded bg-gray-200'></div>
+		<div className='mb-1 h-4 w-3/4 rounded bg-gray-200'></div>
+		<div className='h-3 w-1/2 rounded bg-gray-200'></div>
+	</div>
+)
 
 export const StorageModalSkeleton = () => {
 	return (
 		<div className='p-8'>
-			<div className='mt-8 grid grid-cols-4 gap-4'>
-				{Array.from({ length: 8 }).map((_, index) => (
-					<div key={index} className='rounded border border-gray-100 p-4'>
-						<SkeletonBrick height={120} className='mb-2' />
-						<SkeletonText rows={1} fontSize='m' className='mb-1' />
-						<div style={{ width: '40%' }}>
-							<SkeletonText rows={1} fontSize='s' />
-						</div>
+			<div className='flex flex-wrap'>
+				{Array.from({ length: 12 }).map((_, index) => (
+					<div key={index} className='mb-6 px-3' style={{ width: '16.666%', minWidth: '180px' }}>
+						<SkeletonCard />
 					</div>
 				))}
 			</div>

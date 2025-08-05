@@ -3,6 +3,10 @@ import { AxiosError } from 'axios'
 import type { ErrorResponse } from './types'
 
 export function handleApiError(e: unknown): ErrorResponse {
+	if (e && typeof e === 'object' && 'message' in e && 'error' in e && 'statusCode' in e) {
+		return e as ErrorResponse
+	}
+
 	const error = e as AxiosError<ErrorResponse>
 
 	if (

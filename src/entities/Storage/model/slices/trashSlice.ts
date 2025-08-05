@@ -1,3 +1,5 @@
+import { handleApiError } from '@/shared/api'
+
 import type { RestoreFilePayload } from '../../api'
 import { trashApi } from '../../api'
 import type { StorageStateCreator } from '../types'
@@ -8,8 +10,7 @@ import type { StorageStateCreator } from '../types'
 export const createTrashSlice: StorageStateCreator = (set, get) => ({
 	fetchTrashedFiles: async () => {
 		set({
-			loading: { ...get().loading, trashedFiles: true },
-			errors: { ...get().errors, trashedFiles: null }
+			loading: { ...get().loading, trashedFiles: true }
 		})
 		try {
 			const params = {
@@ -24,72 +25,83 @@ export const createTrashSlice: StorageStateCreator = (set, get) => ({
 				},
 				loading: { ...get().loading, trashedFiles: false }
 			})
+			return { success: true }
 		} catch (error) {
-			const errorMessage =
-				error instanceof Error ? error.message : 'Ошибка загрузки файлов из корзины'
+			const errorResponse = handleApiError(error)
 			set({
-				loading: { ...get().loading, trashedFiles: false },
-				errors: { ...get().errors, trashedFiles: errorMessage }
+				loading: { ...get().loading, trashedFiles: false }
 			})
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		}
 	},
 
 	// Операции с корзиной
 	restoreFile: async (fileId: string, payload: RestoreFilePayload) => {
 		set({
-			loading: { ...get().loading, operation: true },
-			errors: { ...get().errors, operation: null }
+			loading: { ...get().loading, operation: true }
 		})
 		try {
 			await trashApi.restoreFile(fileId, payload)
 			await get().fetchTrashedFiles()
 			await get().fetchStorageStats()
 			set({ loading: { ...get().loading, operation: false } })
+			return { success: true }
 		} catch (error) {
-			const errorMessage = error instanceof Error ? error.message : 'Ошибка восстановления файла'
+			const errorResponse = handleApiError(error)
 			set({
-				loading: { ...get().loading, operation: false },
-				errors: { ...get().errors, operation: errorMessage }
+				loading: { ...get().loading, operation: false }
 			})
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		}
 	},
 
 	permanentDeleteFile: async (fileId: string) => {
 		set({
-			loading: { ...get().loading, operation: true },
-			errors: { ...get().errors, operation: null }
+			loading: { ...get().loading, operation: true }
 		})
 		try {
 			await trashApi.permanentDeleteFile(fileId)
 			await get().fetchTrashedFiles()
 			await get().fetchStorageStats()
 			set({ loading: { ...get().loading, operation: false } })
+			return { success: true }
 		} catch (error) {
-			const errorMessage =
-				error instanceof Error ? error.message : 'Ошибка окончательного удаления файла'
+			const errorResponse = handleApiError(error)
 			set({
-				loading: { ...get().loading, operation: false },
-				errors: { ...get().errors, operation: errorMessage }
+				loading: { ...get().loading, operation: false }
 			})
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		}
 	},
 
 	emptyTrash: async () => {
 		set({
-			loading: { ...get().loading, operation: true },
-			errors: { ...get().errors, operation: null }
+			loading: { ...get().loading, operation: true }
 		})
 		try {
 			await trashApi.emptyTrash()
 			await get().fetchTrashedFiles()
 			await get().fetchStorageStats()
 			set({ loading: { ...get().loading, operation: false } })
+			return { success: true }
 		} catch (error) {
-			const errorMessage = error instanceof Error ? error.message : 'Ошибка очистки корзины'
+			const errorResponse = handleApiError(error)
 			set({
-				loading: { ...get().loading, operation: false },
-				errors: { ...get().errors, operation: errorMessage }
+				loading: { ...get().loading, operation: false }
 			})
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		}
 	}
 })

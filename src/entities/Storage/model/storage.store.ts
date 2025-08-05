@@ -10,6 +10,7 @@ import type {
 	StorageItems,
 	StorageStats
 } from '../api'
+import { filesApi } from '../api/files.api'
 
 import {
 	createBaseSlice,
@@ -51,14 +52,6 @@ export interface StorageState {
 		upload: boolean
 		operation: boolean
 	}
-	errors: {
-		items: string | null
-		folderTree: string | null
-		stats: string | null
-		trashedFiles: string | null
-		upload: string | null
-		operation: string | null
-	}
 
 	// Выбранные элементы
 	selectedItems: {
@@ -67,28 +60,46 @@ export interface StorageState {
 	}
 
 	// Методы для работы с API
-	fetchStorageItems: () => Promise<void>
-	fetchFolderTree: () => Promise<void>
-	fetchStorageStats: () => Promise<void>
-	fetchTrashedFiles: () => Promise<void>
+	fetchStorageItems: () => Promise<{ success: boolean; error?: string }>
+	fetchFolderTree: () => Promise<{ success: boolean; error?: string }>
+	fetchStorageStats: () => Promise<{ success: boolean; error?: string }>
+	fetchTrashedFiles: () => Promise<{ success: boolean; error?: string }>
 
 	// Операции с файлами
-	uploadFile: (file: File, folderId?: string | null) => Promise<void>
-	renameFile: (fileId: string, name: string) => Promise<void>
-	moveFile: (fileId: string, folderId: string | null) => Promise<void>
-	deleteFile: (fileId: string) => Promise<void>
-	toggleFavorite: (fileId: string, isFavorite: boolean) => Promise<void>
+	uploadFile: (
+		file: File,
+		folderId?: string | null
+	) => Promise<{ success: boolean; error?: string }>
+	renameFile: (fileId: string, name: string) => Promise<{ success: boolean; error?: string }>
+	moveFile: (
+		fileId: string,
+		folderId: string | null
+	) => Promise<{ success: boolean; error?: string }>
+	deleteFile: (fileId: string) => Promise<{ success: boolean; error?: string }>
+	toggleFavorite: (
+		fileId: string,
+		isFavorite: boolean
+	) => Promise<{ success: boolean; error?: string }>
 
 	// Операции с папками
-	createFolder: (name: string, parentId?: string | null) => Promise<void>
-	renameFolder: (folderId: string, name: string) => Promise<void>
-	moveFolder: (folderId: string, newParentId: string | null) => Promise<void>
-	deleteFolder: (folderId: string) => Promise<void>
+	createFolder: (
+		name: string,
+		parentId?: string | null
+	) => Promise<{ success: boolean; error?: string }>
+	renameFolder: (folderId: string, name: string) => Promise<{ success: boolean; error?: string }>
+	moveFolder: (
+		folderId: string,
+		newParentId: string | null
+	) => Promise<{ success: boolean; error?: string }>
+	deleteFolder: (folderId: string) => Promise<{ success: boolean; error?: string }>
 
 	// Операции с корзиной
-	restoreFile: (fileId: string, payload: RestoreFilePayload) => Promise<void>
-	permanentDeleteFile: (fileId: string) => Promise<void>
-	emptyTrash: () => Promise<void>
+	restoreFile: (
+		fileId: string,
+		payload: RestoreFilePayload
+	) => Promise<{ success: boolean; error?: string }>
+	permanentDeleteFile: (fileId: string) => Promise<{ success: boolean; error?: string }>
+	emptyTrash: () => Promise<{ success: boolean; error?: string }>
 
 	// Навигация и фильтрация
 	setCurrentFolder: (folderId: string | null) => void
@@ -103,9 +114,13 @@ export interface StorageState {
 	selectFile: (fileId: string) => void
 	selectFolder: (folderId: string) => void
 	clearSelection: () => void
-	deleteSelectedItems: () => Promise<void>
-	moveSelectedItems: (targetFolderId: string | null) => Promise<void>
-	toggleFavoriteForSelectedFiles: (isFavorite: boolean) => Promise<void>
+	deleteSelectedItems: () => Promise<{ success: boolean; error?: string }>
+	moveSelectedItems: (
+		targetFolderId: string | null
+	) => Promise<{ success: boolean; error?: string }>
+	toggleFavoriteForSelectedFiles: (
+		isFavorite: boolean
+	) => Promise<{ success: boolean; error?: string }>
 }
 
 export const createStorageStore = (initialState: Partial<StorageState>) =>
@@ -124,27 +139,62 @@ export const createStorageStore = (initialState: Partial<StorageState>) =>
 			// Обновляем параметры запроса в зависимости от вкладки
 			if (view === 'trash') {
 				get().fetchTrashedFiles()
-			} else {
-				// Обновляем параметры запроса
-				const currentParams = get().queryParams
-				let newParams = { ...currentParams }
+				return
+			}
 
-				if (view === 'favorites') {
-					newParams = { ...newParams, onlyFavorites: true }
-				} else if (view === 'recent') {
-					newParams = { ...newParams, sortBy: 'createdAt', sortOrder: 'desc' }
-				} else if (view === 'files') {
-					// Сбрасываем параметры для обычных файлов
-					newParams = {
-						...newParams,
-						onlyFavorites: false,
-						sortBy: 'name',
-						sortOrder: 'asc'
-					}
+			// Обновляем параметры запроса
+			const currentParams = get().queryParams
+			let newParams = { ...currentParams }
+
+			if (view === 'favorites') {
+				newParams = { ...newParams, onlyFavorites: true }
+			} else if (view === 'recent') {
+				newParams = { ...newParams, sortBy: 'createdAt', sortOrder: 'desc', onlyFavorites: false }
+			} else if (view === 'files') {
+				newParams = {
+					...newParams,
+					onlyFavorites: false,
+					sortBy: 'name',
+					sortOrder: 'asc'
 				}
+			}
 
-				// Обновляем параметры и загружаем данные
-				set({ queryParams: newParams })
+			// Обновляем параметры запроса
+			set({ queryParams: newParams })
+
+			// Выбираем API в зависимости от вкладки
+			if (view === 'favorites' || view === 'recent') {
+				set({
+					loading: { ...get().loading, items: true }
+				})
+
+				filesApi
+					.getFiles(newParams)
+					.then(response => {
+						const itemsData: StorageItems = {
+							files: response.data,
+							folders: [],
+							meta: {
+								totalFiles: response.meta.total,
+								path: [{ id: null, name: 'Root' }],
+								parentId: null,
+								page: response.meta.page,
+								limit: response.meta.limit,
+								totalPages: response.meta.totalPages
+							}
+						}
+
+						set({
+							items: itemsData,
+							loading: { ...get().loading, items: false }
+						})
+					})
+					.catch(() => {
+						set({
+							loading: { ...get().loading, items: false }
+						})
+					})
+			} else if (view === 'files') {
 				get().fetchStorageItems()
 			}
 		}

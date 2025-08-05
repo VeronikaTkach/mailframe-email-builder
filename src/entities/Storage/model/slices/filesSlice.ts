@@ -1,3 +1,5 @@
+import { handleApiError } from '@/shared/api'
+
 import type { MoveFilePayload, ToggleFavoritePayload, UpdateFilePayload } from '../../api'
 import { filesApi, storageApi } from '../../api'
 import type { StorageStateCreator } from '../types'
@@ -9,8 +11,7 @@ export const createFilesSlice: StorageStateCreator = (set, get) => ({
 	// Методы для работы с API
 	fetchStorageItems: async () => {
 		set({
-			loading: { ...get().loading, items: true },
-			errors: { ...get().errors, items: null }
+			loading: { ...get().loading, items: true }
 		})
 		try {
 			const data = await storageApi.getStorageItems(get().queryParams)
@@ -19,19 +20,22 @@ export const createFilesSlice: StorageStateCreator = (set, get) => ({
 				currentFolderId: get().queryParams.parentId,
 				loading: { ...get().loading, items: false }
 			})
+			return { success: true }
 		} catch (error) {
-			const errorMessage = error instanceof Error ? error.message : 'Ошибка загрузки файлов'
+			const errorResponse = handleApiError(error)
 			set({
-				loading: { ...get().loading, items: false },
-				errors: { ...get().errors, items: errorMessage }
+				loading: { ...get().loading, items: false }
 			})
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		}
 	},
 
 	fetchStorageStats: async () => {
 		set({
-			loading: { ...get().loading, stats: true },
-			errors: { ...get().errors, stats: null }
+			loading: { ...get().loading, stats: true }
 		})
 		try {
 			const data = await filesApi.getStorageStats()
@@ -39,21 +43,23 @@ export const createFilesSlice: StorageStateCreator = (set, get) => ({
 				stats: data,
 				loading: { ...get().loading, stats: false }
 			})
+			return { success: true }
 		} catch (error) {
-			const errorMessage =
-				error instanceof Error ? error.message : 'Ошибка загрузки статистики хранилища'
+			const errorResponse = handleApiError(error)
 			set({
-				loading: { ...get().loading, stats: false },
-				errors: { ...get().errors, stats: errorMessage }
+				loading: { ...get().loading, stats: false }
 			})
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		}
 	},
 
 	// Операции с файлами
 	uploadFile: async (file: File, folderId?: string | null) => {
 		set({
-			loading: { ...get().loading, upload: true },
-			errors: { ...get().errors, upload: null }
+			loading: { ...get().loading, upload: true }
 		})
 		try {
 			await filesApi.uploadFile({
@@ -63,38 +69,44 @@ export const createFilesSlice: StorageStateCreator = (set, get) => ({
 			await get().fetchStorageItems()
 			await get().fetchStorageStats()
 			set({ loading: { ...get().loading, upload: false } })
+			return { success: true }
 		} catch (error) {
-			const errorMessage = error instanceof Error ? error.message : 'Ошибка загрузки файла'
+			const errorResponse = handleApiError(error)
 			set({
-				loading: { ...get().loading, upload: false },
-				errors: { ...get().errors, upload: errorMessage }
+				loading: { ...get().loading, upload: false }
 			})
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		}
 	},
 
 	renameFile: async (fileId: string, name: string) => {
 		set({
-			loading: { ...get().loading, operation: true },
-			errors: { ...get().errors, operation: null }
+			loading: { ...get().loading, operation: true }
 		})
 		try {
 			const payload: UpdateFilePayload = { name }
 			await filesApi.renameFile(fileId, payload)
 			await get().fetchStorageItems()
 			set({ loading: { ...get().loading, operation: false } })
+			return { success: true }
 		} catch (error) {
-			const errorMessage = error instanceof Error ? error.message : 'Ошибка переименования файла'
+			const errorResponse = handleApiError(error)
 			set({
-				loading: { ...get().loading, operation: false },
-				errors: { ...get().errors, operation: errorMessage }
+				loading: { ...get().loading, operation: false }
 			})
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		}
 	},
 
 	moveFile: async (fileId: string, folderId: string | null) => {
 		set({
-			loading: { ...get().loading, operation: true },
-			errors: { ...get().errors, operation: null }
+			loading: { ...get().loading, operation: true }
 		})
 		try {
 			const payload: MoveFilePayload = { folderId }
@@ -102,51 +114,60 @@ export const createFilesSlice: StorageStateCreator = (set, get) => ({
 			await get().fetchStorageItems()
 			await get().fetchFolderTree() // Обновляем дерево папок
 			set({ loading: { ...get().loading, operation: false } })
+			return { success: true }
 		} catch (error) {
-			const errorMessage = error instanceof Error ? error.message : 'Ошибка перемещения файла'
+			const errorResponse = handleApiError(error)
 			set({
-				loading: { ...get().loading, operation: false },
-				errors: { ...get().errors, operation: errorMessage }
+				loading: { ...get().loading, operation: false }
 			})
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		}
 	},
 
 	deleteFile: async (fileId: string) => {
 		set({
-			loading: { ...get().loading, operation: true },
-			errors: { ...get().errors, operation: null }
+			loading: { ...get().loading, operation: true }
 		})
 		try {
 			await filesApi.deleteFile(fileId)
 			await get().fetchStorageItems()
 			await get().fetchStorageStats()
 			set({ loading: { ...get().loading, operation: false } })
+			return { success: true }
 		} catch (error) {
-			const errorMessage = error instanceof Error ? error.message : 'Ошибка удаления файла'
+			const errorResponse = handleApiError(error)
 			set({
-				loading: { ...get().loading, operation: false },
-				errors: { ...get().errors, operation: errorMessage }
+				loading: { ...get().loading, operation: false }
 			})
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		}
 	},
 
 	toggleFavorite: async (fileId: string, isFavorite: boolean) => {
 		set({
-			loading: { ...get().loading, operation: true },
-			errors: { ...get().errors, operation: null }
+			loading: { ...get().loading, operation: true }
 		})
 		try {
 			const payload: ToggleFavoritePayload = { isFavorite }
 			await filesApi.toggleFavorite(fileId, payload)
 			await get().fetchStorageItems()
 			set({ loading: { ...get().loading, operation: false } })
+			return { success: true }
 		} catch (error) {
-			const errorMessage =
-				error instanceof Error ? error.message : 'Ошибка изменения статуса избранного'
+			const errorResponse = handleApiError(error)
 			set({
-				loading: { ...get().loading, operation: false },
-				errors: { ...get().errors, operation: errorMessage }
+				loading: { ...get().loading, operation: false }
 			})
+			return {
+				success: false,
+				error: errorResponse.message
+			}
 		}
 	}
 })
