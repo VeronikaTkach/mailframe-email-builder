@@ -33,6 +33,7 @@ export const createBaseSlice: StorageStateCreator = () => {
 				totalPages: 1
 			}
 		},
+		isBulkMode: false,
 
 		// Параметры запроса
 		queryParams: {

@@ -112,7 +112,6 @@ export const createFilesSlice: StorageStateCreator = (set, get) => ({
 			const payload: MoveFilePayload = { folderId }
 			await filesApi.moveFile(fileId, payload)
 			await get().fetchStorageItems()
-			await get().fetchFolderTree() // Обновляем дерево папок
 			set({ loading: { ...get().loading, operation: false } })
 			return { success: true }
 		} catch (error) {

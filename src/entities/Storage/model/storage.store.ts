@@ -40,6 +40,9 @@ export interface StorageState {
 	}
 	activeView: ActiveView
 
+	// Режим массового выбора
+	isBulkMode: boolean
+
 	// Параметры запроса
 	queryParams: GetStorageItemsParams
 
@@ -109,6 +112,10 @@ export interface StorageState {
 	toggleFavoritesOnly: () => void
 	setPage: (page: number) => void
 	setActiveView: (view: ActiveView) => void
+
+	// Управление режимом массового выбора
+	setBulkMode: (enabled: boolean) => void
+	toggleBulkMode: () => void
 
 	// Множественный выбор
 	selectFile: (fileId: string) => void

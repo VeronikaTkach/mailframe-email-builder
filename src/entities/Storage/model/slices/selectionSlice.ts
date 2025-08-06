@@ -7,6 +7,19 @@ import type { StorageStateCreator } from '../types'
  * Слайс для множественного выбора элементов
  */
 export const createSelectionSlice: StorageStateCreator = (set, get) => ({
+	// Методы для управления режимом массового выбора
+	setBulkMode: (enabled: boolean) => {
+		set({ isBulkMode: enabled })
+		// При выключении режима массового выбора очищаем выбранные элементы
+		if (!enabled) {
+			get().clearSelection()
+		}
+	},
+	toggleBulkMode: () => {
+		const currentMode = get().isBulkMode
+		get().setBulkMode(!currentMode)
+	},
+
 	// Множественный выбор
 	selectFile: (fileId: string) => {
 		set(state => {

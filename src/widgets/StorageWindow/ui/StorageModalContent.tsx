@@ -1,14 +1,10 @@
 import { Layout } from '@consta/uikit/Layout'
 import { Text } from '@consta/uikit/Text'
 
+import { FileCardWithActions, FolderCardWithActions } from '@/features/Storage'
+
 import { StorageModalSkeleton } from './StorageModalSkeleton'
-import {
-	FileCard,
-	FolderCard,
-	type StorageFile,
-	type StorageFolder,
-	useStorageStore
-} from '@/entities/Storage'
+import { type StorageFile, type StorageFolder, useStorageStore } from '@/entities/Storage'
 
 export const StorageModalContent = () => {
 	const { items, loading, activeView, trashedFiles, selectFile, selectFolder, selectedItems } =
@@ -56,20 +52,21 @@ export const StorageModalContent = () => {
 					<div className='p-8'>
 						<div className='flex flex-wrap'>
 							{/* Отображаем сначала папки */}
-							{items.folders.map(folder => (
-								<div
-									key={folder.id}
-									className='mb-6 px-3'
-									style={{ width: '16.666%', minWidth: '180px' }}
-								>
-									<FolderCard
-										folder={folder}
-										onClick={folder => console.log('Открыть папку', folder)}
-										onSelect={handleSelectFolder}
-										isSelected={selectedItems.folders.includes(folder.id)}
-									/>
-								</div>
-							))}
+							{activeView === 'files' &&
+								items.folders.map(folder => (
+									<div
+										key={folder.id}
+										className='mb-6 px-3'
+										style={{ width: '16.666%', minWidth: '180px' }}
+									>
+										<FolderCardWithActions
+											folder={folder}
+											onClick={(folder: StorageFolder) => console.log('Открыть папку', folder)}
+											onSelect={handleSelectFolder}
+											isSelected={selectedItems.folders.includes(folder.id)}
+										/>
+									</div>
+								))}
 
 							{/* Затем отображаем файлы */}
 							{(activeView === 'trash' ? trashedFiles.items : items.files).map(file => (
@@ -78,9 +75,9 @@ export const StorageModalContent = () => {
 									className='mb-6 px-3'
 									style={{ width: '16.666%', minWidth: '180px' }}
 								>
-									<FileCard
+									<FileCardWithActions
 										file={file}
-										onClick={file => console.log('Открыть файл', file)}
+										onClick={(file: StorageFile) => console.log('Открыть файл', file)}
 										onSelect={handleSelectFile}
 										isSelected={selectedItems.files.includes(file.id)}
 									/>
