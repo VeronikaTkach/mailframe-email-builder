@@ -22,7 +22,8 @@ export const MjmlText = ({
 	paddingLeft
 }: MjmlTextProps) => {
 	const {
-		connectors: { connect, drag }
+		connectors: { connect, drag },
+		setProp
 	} = useNode()
 
 	return (
@@ -44,6 +45,13 @@ export const MjmlText = ({
 				paddingRight,
 				paddingBottom,
 				paddingLeft
+			}}
+			contentEditable
+			suppressContentEditableWarning
+			onInput={e => {
+				setProp(props => {
+					props.text = (e.target as HTMLElement).innerText
+				})
 			}}
 			dangerouslySetInnerHTML={{ __html: markdownToHtml(text || 'Новый текст') }}
 		/>
