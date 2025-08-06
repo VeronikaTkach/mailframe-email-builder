@@ -1,6 +1,11 @@
 import { handleApiError } from '@/shared/api'
 
-import type { MoveFilePayload, ToggleFavoritePayload, UpdateFilePayload } from '../../api'
+import type {
+	MoveFilePayload,
+	StorageItems,
+	ToggleFavoritePayload,
+	UpdateFilePayload
+} from '../../api'
 import { filesApi, storageApi } from '../../api'
 import type { StorageStateCreator } from '../types'
 
@@ -66,8 +71,6 @@ export const createFilesSlice: StorageStateCreator = (set, get) => ({
 				file,
 				folderId: folderId || get().currentFolderId
 			})
-			await get().fetchStorageItems()
-			await get().fetchStorageStats()
 			set({ loading: { ...get().loading, upload: false } })
 			return { success: true }
 		} catch (error) {
@@ -89,7 +92,26 @@ export const createFilesSlice: StorageStateCreator = (set, get) => ({
 		try {
 			const payload: UpdateFilePayload = { name }
 			await filesApi.renameFile(fileId, payload)
-			await get().fetchStorageItems()
+			const activeView = get().activeView
+			if (activeView === 'files') {
+				await get().fetchStorageItems()
+			} else {
+				const currentParams = get().queryParams
+				const response = await filesApi.getFiles(currentParams)
+				const itemsData: StorageItems = {
+					files: response.data,
+					folders: [],
+					meta: {
+						totalFiles: response.meta.total,
+						path: [{ id: null, name: 'Root' }],
+						parentId: null,
+						page: response.meta.page,
+						limit: response.meta.limit,
+						totalPages: response.meta.totalPages
+					}
+				}
+				set({ items: itemsData })
+			}
 			set({ loading: { ...get().loading, operation: false } })
 			return { success: true }
 		} catch (error) {
@@ -111,7 +133,26 @@ export const createFilesSlice: StorageStateCreator = (set, get) => ({
 		try {
 			const payload: MoveFilePayload = { folderId }
 			await filesApi.moveFile(fileId, payload)
-			await get().fetchStorageItems()
+			const activeView = get().activeView
+			if (activeView === 'files') {
+				await get().fetchStorageItems()
+			} else {
+				const currentParams = get().queryParams
+				const response = await filesApi.getFiles(currentParams)
+				const itemsData: StorageItems = {
+					files: response.data,
+					folders: [],
+					meta: {
+						totalFiles: response.meta.total,
+						path: [{ id: null, name: 'Root' }],
+						parentId: null,
+						page: response.meta.page,
+						limit: response.meta.limit,
+						totalPages: response.meta.totalPages
+					}
+				}
+				set({ items: itemsData })
+			}
 			set({ loading: { ...get().loading, operation: false } })
 			return { success: true }
 		} catch (error) {
@@ -132,7 +173,26 @@ export const createFilesSlice: StorageStateCreator = (set, get) => ({
 		})
 		try {
 			await filesApi.deleteFile(fileId)
-			await get().fetchStorageItems()
+			const activeView = get().activeView
+			if (activeView === 'files') {
+				await get().fetchStorageItems()
+			} else {
+				const currentParams = get().queryParams
+				const response = await filesApi.getFiles(currentParams)
+				const itemsData: StorageItems = {
+					files: response.data,
+					folders: [],
+					meta: {
+						totalFiles: response.meta.total,
+						path: [{ id: null, name: 'Root' }],
+						parentId: null,
+						page: response.meta.page,
+						limit: response.meta.limit,
+						totalPages: response.meta.totalPages
+					}
+				}
+				set({ items: itemsData })
+			}
 			await get().fetchStorageStats()
 			set({ loading: { ...get().loading, operation: false } })
 			return { success: true }
@@ -155,7 +215,26 @@ export const createFilesSlice: StorageStateCreator = (set, get) => ({
 		try {
 			const payload: ToggleFavoritePayload = { isFavorite }
 			await filesApi.toggleFavorite(fileId, payload)
-			await get().fetchStorageItems()
+			const activeView = get().activeView
+			if (activeView === 'files') {
+				await get().fetchStorageItems()
+			} else {
+				const currentParams = get().queryParams
+				const response = await filesApi.getFiles(currentParams)
+				const itemsData: StorageItems = {
+					files: response.data,
+					folders: [],
+					meta: {
+						totalFiles: response.meta.total,
+						path: [{ id: null, name: 'Root' }],
+						parentId: null,
+						page: response.meta.page,
+						limit: response.meta.limit,
+						totalPages: response.meta.totalPages
+					}
+				}
+				set({ items: itemsData })
+			}
 			set({ loading: { ...get().loading, operation: false } })
 			return { success: true }
 		} catch (error) {

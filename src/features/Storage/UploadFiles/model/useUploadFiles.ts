@@ -8,7 +8,7 @@ export const useUploadFiles = () => {
 	const [loading, setLoading] = useState(false)
 	const [files, setFiles] = useState<File[]>([])
 	const [error, setError] = useState<string | null>(null)
-	const { uploadFile, currentFolderId } = useStorageStore()
+	const { uploadFile, currentFolderId, fetchStorageStats, fetchStorageItems } = useStorageStore()
 
 	// Максимальный размер файла в байтах (20 МБ)
 	const MAX_FILE_SIZE = 20 * 1024 * 1024
@@ -98,6 +98,8 @@ export const useUploadFiles = () => {
 				setFiles([])
 				return false
 			}
+			fetchStorageStats()
+			fetchStorageItems()
 
 			return true
 		} catch (error) {
