@@ -3,7 +3,7 @@ import { IconTable } from '@consta/icons/IconTable'
 import { IconTrash } from '@consta/icons/IconTrash'
 import { Button } from '@consta/uikit/Button'
 import { EditorContext } from '@tiptap/react'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 
 import {
 	DropdownMenu,
@@ -22,7 +22,23 @@ const TooltipButton = ({ tooltip, children }: { tooltip: string; children: React
 
 export const TableInsertButton = () => {
 	const { editor } = React.useContext(EditorContext)
+	const [, forceUpdate] = useState(0)
+
+	useEffect(() => {
+		if (!editor) return
+
+		const update = () => forceUpdate(x => x + 1)
+		editor.on('selectionUpdate', update)
+		editor.on('transaction', update)
+
+		return () => {
+			editor.off('selectionUpdate', update)
+			editor.off('transaction', update)
+		}
+	}, [editor])
+
 	if (!editor) return null
+
 	return (
 		<TooltipButton tooltip='Insert Table'>
 			<Button
@@ -61,16 +77,14 @@ export const TableActionsButton = () => {
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<TooltipButton tooltip='Table Actions'>
-					<Button
-						onlyIcon
-						size='s'
-						view='ghost'
-						iconLeft={IconAdd}
-						className='tiptap-toolbar-btn'
-						title='...'
-					/>
-				</TooltipButton>
+				<Button
+					onlyIcon
+					size='s'
+					view='ghost'
+					iconLeft={IconAdd}
+					className='tiptap-toolbar-btn'
+					title='Table Actions'
+				/>
 			</DropdownMenuTrigger>
 
 			<DropdownMenuContent className='tiptap-dropdown-menu-content' align='end' side='bottom'>
@@ -118,6 +132,21 @@ export const TableActionsButton = () => {
 /** Компонент для панели TipTap, используем в ToolbarGroup */
 export const TableToolbarButtons: React.FC = () => {
 	const { editor } = React.useContext(EditorContext)
+	const [, forceUpdate] = useState(0)
+
+	useEffect(() => {
+		if (!editor) return
+
+		const update = () => forceUpdate(x => x + 1)
+		editor.on('selectionUpdate', update)
+		editor.on('transaction', update)
+
+		return () => {
+			editor.off('selectionUpdate', update)
+			editor.off('transaction', update)
+		}
+	}, [editor])
+
 	if (!editor) return null
 
 	return (
