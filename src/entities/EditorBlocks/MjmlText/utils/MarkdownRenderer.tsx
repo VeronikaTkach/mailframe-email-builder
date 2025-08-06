@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { type AnchorHTMLAttributes } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
@@ -7,6 +7,28 @@ import { markdownStyles } from './markdownStyles'
 
 interface MarkdownRendererProps {
 	text: string
+}
+
+// Функция парсинга атрибутов {color="#hex" underline}
+function parseLinkAttrs(title: string | null) {
+	if (!title) return {}
+	const attrPattern = /(\w+)="([^"]+)"|underline/g
+	let color: string | undefined
+	let underline = false
+	let match
+	while ((match = attrPattern.exec(title))) {
+		if (match[1] === 'color') color = match[2]
+		if (match[0] === 'underline') underline = true
+	}
+	return { color, underline }
+}
+
+// Патчим входящий markdown: переносим {...} из текста в title
+function patchLinkAttrs(md: string) {
+	return md.replace(
+		/\[([^\]]+)\]\(([^)]+)\)\{([^}]+)\}/g,
+		(_m, text, url, attrs) => `[${text}](${url} "${attrs}")`
+	)
 }
 
 export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ text }) => {
@@ -56,12 +78,37 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ text }) => {
 		),
 		thead: props => <thead style={markdownStyles.thead} {...props} />,
 		tbody: props => <tbody style={markdownStyles.tbody} {...props} />,
-		tr: props => <tr style={markdownStyles.tr} {...props} />
+		tr: props => <tr style={markdownStyles.tr} {...props} />,
+		a: ({
+			href,
+			title,
+			children,
+			...props
+		}: React.PropsWithChildren<AnchorHTMLAttributes<HTMLAnchorElement>>) => {
+			const { color, underline } = parseLinkAttrs(typeof title === 'string' ? title : '')
+			return (
+				<a
+					href={typeof href === 'string' ? href : undefined}
+					style={{
+						color: color || '#0072E6',
+						textDecoration: underline ? 'underline' : 'none',
+						cursor: 'pointer'
+					}}
+					target='_blank'
+					rel='noopener noreferrer'
+					{...props}
+				>
+					{children}
+				</a>
+			)
+		}
 	}
+
+	const patchedText = patchLinkAttrs(text)
 
 	return (
 		<ReactMarkdown remarkPlugins={[remarkGfm]} components={MarkdownComponents}>
-			{text}
+			{patchedText}
 		</ReactMarkdown>
 	)
 }

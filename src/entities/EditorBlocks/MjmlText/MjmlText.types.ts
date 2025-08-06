@@ -1,5 +1,6 @@
 export interface MjmlTextProps {
 	href: string
+	url: string
 	text: string
 	tag: 'h1' | 'h2' | 'h3' | 'h4' | 'p'
 	fontSize: string

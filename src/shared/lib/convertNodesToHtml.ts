@@ -1,8 +1,31 @@
 import type { NodeId, SerializedNode } from '@craftjs/core'
 import { marked } from 'marked'
 
+// Функция для преобразования Markdown-ссылок с {color="#hex" underline} в HTML
+function replaceStyledLinks(md: string): string {
+	return md.replace(/\[([^\]]+)\]\(([^)\s]+)\)\{([^}]+)\}/g, (_m, text, url, attrs) => {
+		let color: string | undefined
+		let underline = false
+		const attrPattern = /(\w+)="([^"]+)"|underline/g
+		let match
+		while ((match = attrPattern.exec(attrs))) {
+			if (match[1] === 'color') color = match[2]
+			if (match[0] === 'underline') underline = true
+		}
+		const style = [
+			color ? `color: ${color}` : '',
+			underline ? 'text-decoration: underline' : 'text-decoration: none'
+		]
+			.filter(Boolean)
+			.join('; ')
+
+		return `<a href="${url}" style="${style}" target="_blank" rel="noopener noreferrer">${text}</a>`
+	})
+}
+
 const markdownToHtml = (markdown: string): string => {
-	return marked.parse(markdown) as string
+	const styledMd = replaceStyledLinks(markdown)
+	return marked.parse(styledMd) as string
 }
 
 const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>): string => {
@@ -47,8 +70,8 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 				.join(';')
 
 			return `<div style="${style}">
-          ${childrenHtml}
-        </div>`
+    ${childrenHtml}
+  </div>`
 		}
 
 		case 'MjmlSection':
@@ -122,6 +145,28 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 						.tiptap-display ul[data-type="taskList"] li { display: flex; align-items: flex-start; }
 						.tiptap-display ul[data-type="taskList"] li > label { margin-right: 8px; margin-top: 4px; }
 						.tiptap-display ul[data-type="taskList"] li > div { margin-top: 0; }
+
+						.tiptap-display table {
+							border-collapse: collapse;
+							width: 100%;
+							table-layout: auto;
+						}
+						.tiptap-display th,
+						.tiptap-display td {
+							border: 1px solid #d4d4d4;
+							padding: 6px 8px;
+							background: #fff;
+						}
+						.tiptap-display th {
+							background: #f5f7fa;
+							font-weight: 600;
+							text-align: center;
+							vertical-align: middle;
+						}
+						.tiptap-display td {
+							text-align: left;
+							vertical-align: middle;
+						}
 				</style>
 			`
 

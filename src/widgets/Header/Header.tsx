@@ -13,10 +13,9 @@ import { AutosaveIndicator } from '@/entities/EditorTemplate'
 interface HeaderProps {
 	templateName: string
 	onTemplateNameChange: (name: string) => void
-	onExport: () => void
 }
 
-export const Header: React.FC<HeaderProps> = ({ templateName, onTemplateNameChange, onExport }) => {
+export const Header: React.FC<HeaderProps> = ({ templateName, onTemplateNameChange }) => {
 	const navigate = useNavigate()
 	const [isEditing, setIsEditing] = useState(false)
 	const [localName, setLocalName] = useState(templateName)
@@ -83,9 +82,6 @@ export const Header: React.FC<HeaderProps> = ({ templateName, onTemplateNameChan
 
 			{/* Правая часть */}
 			<div className='flex items-center gap-3'>
-				{/* <div className='mx-6 text-[14px] whitespace-nowrap text-gray-400 select-none'>
-					Изменения сохранены
-				</div> */}
 				<AutosaveIndicator />
 				<Button
 					view='clear'
@@ -94,7 +90,6 @@ export const Header: React.FC<HeaderProps> = ({ templateName, onTemplateNameChan
 					className='rounded-full'
 					style={{ color: '#0078D2' }}
 				/>
-				<Button view='primary' size='m' label='Создать рассылку' onClick={onExport} />
 			</div>
 		</header>
 	)

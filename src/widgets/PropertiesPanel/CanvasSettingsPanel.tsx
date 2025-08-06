@@ -1,111 +1,145 @@
-import { IconUpload } from '@consta/icons/IconUpload'
-import { Button } from '@consta/uikit/Button'
-import { Select } from '@consta/uikit/Select'
 import { Switch } from '@consta/uikit/Switch'
 import { Text } from '@consta/uikit/Text'
-import { useEditor } from '@craftjs/core'
+import { type Node, type NodeId, useEditor } from '@craftjs/core'
 import React, { useEffect, useState } from 'react'
+
+import { useFileUpload } from '@/shared/lib/UploadFile'
+import type { SelectedFileData } from '@/shared/types'
+import { PaddingsControl, StepperField } from '@/shared/ui'
+import { ImagePreviewWithActions } from '@/shared/ui/ImagePreviewWithActions'
+import { ImageUpload } from '@/shared/ui/ImageUpload'
+
+const MIN_WIDTH = 320
+const MAX_WIDTH = 600
+
+type Padding = { top: number; right: number; bottom: number; left: number }
+
+interface ContainerProps {
+	background?: string
+	hasBgImage?: boolean
+	bgImage?: File | null
+	bgImageUrl?: string | null
+	emailWidth?: number
+	padding?: Padding
+}
+
+interface CanvasSettingsPanelProps {
+	startFileSelection?: (callback: (file: SelectedFileData) => void) => void
+}
 
 function isValidHex(str: string) {
 	return /^#[0-9a-fA-F]{6}$/.test(str)
 }
 
-type WidthOption = { value: number; label: string }
-
-const widthOptions: WidthOption[] = [300, 400, 500, 600, 700, 800, 900].map(v => ({
-	value: v,
-	label: `${v}px`
-}))
-
-export const CanvasSettingsPanel: React.FC = () => {
-	// Получаем actions и prop-ы root-элемента
+export const CanvasSettingsPanel: React.FC<CanvasSettingsPanelProps> = ({ startFileSelection }) => {
 	const { rootNode } = useEditor(state => {
 		const entry = Object.entries(state.nodes).find(
-			([, node]: any) => node.data?.name === 'Container' && !node.data?.parent
+			([, node]) => (node as Node).data?.name === 'Container' && !(node as Node).data?.parent
 		)
-		return { rootNode: entry ? entry[1] : undefined }
+		return { rootNode: entry ? (entry[1] as Node) : undefined }
 	})
 
-	// Локальные значения для input[type=text]
 	const [bgInput, setBgInput] = useState('#FFFFFF')
-	const [linkInput, setLinkInput] = useState('#33363C')
+	const [widthInput, setWidthInput] = useState('600')
+	const [showImageUpload, setShowImageUpload] = useState(false)
+	const { upload, isLoading } = useFileUpload()
+
 	const { actions } = useEditor()
-	// Получаем текущие props из rootNode
-	// Извлекаем параметры
-	const props = rootNode?.data?.props || {}
+	const props: ContainerProps = rootNode?.data?.props || {}
 	const background = props.background || '#FFFFFF'
 	const hasBgImage = props.hasBgImage || false
 	const bgImage = props.bgImage || null
-	const emailWidth = props.emailWidth || 730
-	const borderRadius = props.borderRadius || 8
-	const padding = props.padding || { top: 0, right: 0, bottom: 0, left: 0 }
-	const underlineLinks = props.underlineLinks ?? true
-	const linkColor = props.linkColor || '#33363C'
+	const bgImageUrl = props.bgImageUrl || null
+	const emailWidth = props.emailWidth || 600
+	const padding: Padding = props.padding || { top: 0, right: 0, bottom: 0, left: 0 }
 
-	// Синхронизация с инпутами
+	useEffect(() => setWidthInput(String(emailWidth)), [emailWidth])
 	useEffect(() => setBgInput(background), [background])
-	useEffect(() => setLinkInput(linkColor), [linkColor])
 
-	// --- Handlers ---
-
-	const updateProps = (partial: any) => {
+	const updateProps = (partial: Partial<ContainerProps>) => {
 		if (!rootNode?.id) return
-		actions.setProp(rootNode.id, (props: any) => {
+		actions.setProp(rootNode.id as NodeId, (props: ContainerProps) => {
 			Object.assign(props, partial)
 		})
 	}
 
-	// Цвет фона
-	const handleSetBackground = (value: string) => {
-		updateProps({ background: value })
+	const handleSetBackground = (value: string) => updateProps({ background: value })
+
+	const handleWidthInput = (n: number) => {
+		const value = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, n))
+		updateProps({ emailWidth: value })
+	}
+	const handleWidthInputRaw = (v: string | number) => setWidthInput(String(v))
+	const handleWidthBlur = () => {
+		const n = parseInt(widthInput, 10)
+		if (!isNaN(n) && n >= MIN_WIDTH && n <= MAX_WIDTH) {
+			updateProps({ emailWidth: n })
+		} else {
+			setWidthInput(String(emailWidth))
+		}
+	}
+	const handleWidthInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+		if (e.key === 'Enter') handleWidthBlur()
 	}
 
-	// Ширина письма
-	const handleSetWidth = (value: number) => {
-		updateProps({ emailWidth: Math.max(320, Math.min(900, value)) })
+	const handleSetPadding = (next: {
+		paddingTop: string
+		paddingRight: string
+		paddingBottom: string
+		paddingLeft: string
+	}) => {
+		updateProps({
+			padding: {
+				top: parseInt(next.paddingTop) || 0,
+				right: parseInt(next.paddingRight) || 0,
+				bottom: parseInt(next.paddingBottom) || 0,
+				left: parseInt(next.paddingLeft) || 0
+			}
+		})
 	}
 
-	// Border radius
-	const handleSetBorderRadius = (value: number) => {
-		updateProps({ borderRadius: Math.max(0, Math.min(50, value)) })
-	}
-
-	// Padding
-	const handleSetPadding = (side: keyof typeof padding, value: number) => {
-		const nextPadding = { ...padding, [side]: Math.max(0, value) }
-		updateProps({ padding: nextPadding })
-	}
-
-	// BgImage (bool)
 	const handleSetHasBgImage = (checked: boolean) => {
 		if (checked) updateProps({ hasBgImage: true })
-		else updateProps({ hasBgImage: false, bgImage: null })
+		else updateProps({ hasBgImage: false, bgImage: null, bgImageUrl: null })
 	}
 
-	// BgImage (file)
-	const handleBgImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		const file = e.target.files?.[0] || null
-		updateProps({ bgImage: file, hasBgImage: !!file })
+	const handleBgImageChange = async (file: File) => {
+		const uploadedFile = await upload(file)
+		if (uploadedFile) {
+			updateProps({
+				bgImageUrl: uploadedFile.url,
+				hasBgImage: true,
+				bgImage: null
+			})
+			setShowImageUpload(false)
+		}
 	}
 
-	// BgImage сброс
+	const handleSelectFromLibrary = () => {
+		if (startFileSelection) {
+			startFileSelection(file => {
+				updateProps({
+					bgImageUrl: file.url,
+					hasBgImage: true,
+					bgImage: null
+				})
+				setShowImageUpload(false)
+			})
+		}
+	}
+
 	const handleResetBgImage = () => {
-		updateProps({ bgImage: null, hasBgImage: false })
+		updateProps({ bgImage: null, bgImageUrl: null })
+		setShowImageUpload(false)
 	}
 
-	// Подчеркивание ссылок
-	const handleSetUnderlineLinks = (checked: boolean) => {
-		updateProps({ underlineLinks: checked })
+	const formatFileSize = (bytes: number) => {
+		if (bytes < 1024) return bytes + ' B'
+		else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB'
+		else return (bytes / 1048576).toFixed(1) + ' MB'
 	}
 
-	// Цвет ссылки
-	const handleSetLinkColor = (value: string) => {
-		updateProps({ linkColor: value })
-	}
-
-	if (!rootNode) {
-		return <div>Canvas не найден</div>
-	}
+	if (!rootNode) return <div>Canvas не найден</div>
 
 	return (
 		<div className='flex flex-col gap-6'>
@@ -148,207 +182,72 @@ export const CanvasSettingsPanel: React.FC = () => {
 					</Text>
 					<Switch
 						checked={hasBgImage}
-						onChange={e => handleSetHasBgImage(e.target.checked)}
+						onChange={e => {
+							handleSetHasBgImage(e.target.checked)
+							if (e.target.checked) {
+								if (!bgImage && !bgImageUrl) setShowImageUpload(true)
+							} else {
+								setShowImageUpload(false)
+							}
+						}}
 						size='m'
 						view='primary'
 					/>
 				</div>
-				{hasBgImage && (
-					<div className='mt-2 flex flex-col items-center rounded-lg border border-dashed border-[#6b7c93] p-4'>
-						<IconUpload size='l' className='mb-2 text-[#6b7c93]' />
-						<Text size='s' view='secondary' className='mb-1 text-center'>
-							Перетащите сюда файл для загрузки
-						</Text>
-						<Text size='xs' view='secondary' className='mb-3 text-center'>
-							Поддерживаемые форматы: PNG, TIFF, JPG. Подходят файлы до 1,5 МБ.
-						</Text>
-						<label>
-							<Button
-								size='s'
-								view='primary'
-								label='Выбрать файлы'
-								iconLeft={IconUpload}
-								as='span'
-								className='mb-2'
-							/>
-							<input
-								type='file'
-								accept='image/png,image/jpeg,image/tiff'
-								className='hidden'
-								onChange={handleBgImageChange}
-							/>
-						</label>
-						{bgImage && (
-							<div className='mt-2 flex items-center gap-2'>
-								<Text size='xs' view='secondary'>
-									{bgImage.name}
-								</Text>
-								<Button size='xs' view='clear' label='Удалить' onClick={handleResetBgImage} />
-							</div>
-						)}
+
+				{hasBgImage && (bgImageUrl || bgImage) && !showImageUpload ? (
+					<div className='mt-3'>
+						<ImagePreviewWithActions
+							src={bgImageUrl || (bgImage instanceof File ? URL.createObjectURL(bgImage) : '')}
+							alt='Фоновое изображение'
+							onReplace={() => setShowImageUpload(true)}
+							onDelete={handleResetBgImage}
+							fileDetails={bgImage ? { name: bgImage.name, size: bgImage.size } : undefined}
+							formatFileSize={formatFileSize}
+						/>
 					</div>
-				)}
+				) : hasBgImage && showImageUpload ? (
+					<div className='mt-3'>
+						<ImageUpload
+							onFileSelect={handleBgImageChange}
+							onLibrarySelect={handleSelectFromLibrary}
+							isLoading={isLoading}
+						/>
+					</div>
+				) : null}
 			</div>
 
 			{/* Ширина письма */}
-			<div className='flex items-center justify-between'>
-				<Text size='s' view='primary' weight='light'>
+			<div>
+				<Text size='s' view='primary' weight='light' className='mb-1'>
 					Ширина письма
 				</Text>
-				<div className='flex items-center'>
-					{/* сам селект */}
-					<div className='flex rounded-lg border border-[#F3F5F7]'>
-						<input
-							readOnly
-							value={emailWidth}
-							className='-mr-2 h-8 w-12 rounded-lg border-none bg-[#F3F5F7] text-center text-sm font-medium focus:ring-0 focus:outline-none'
-						/>
-						<Select<WidthOption>
-							size='s'
-							view='clear'
-							className='w-20 rounded-lg bg-[#F3F5F7]'
-							items={widthOptions}
-							value={widthOptions.find(o => o.value === emailWidth) || null}
-							onChange={selected => {
-								if (selected) handleSetWidth(selected.value)
-							}}
-							getItemKey={item => String(item.value)}
-							getItemLabel={item => item.label}
-						/>
-					</div>
-
-					{/* минус */}
-					<Button
-						size='m'
-						view='clear'
-						label='−'
-						onClick={() => handleSetWidth(emailWidth - 100)}
-					/>
-					{/* плюс */}
-					<Button
-						size='m'
-						view='clear'
-						label='+'
-						onClick={() => handleSetWidth(emailWidth + 100)}
-					/>
-				</div>
-			</div>
-
-			{/* Border radius */}
-			{/* <div>
-        <Text size="xs" view="secondary" className="mb-1 block">
-          Скругление
-        </Text>
-        <div className="flex items-center space-x-2">
-          <Button
-            size="xs"
-            iconLeft={IconRemove}
-            view="clear"
-            onClick={() => handleSetBorderRadius(borderRadius - 2)}
-          />
-          <input
-            type="number"
-            value={borderRadius}
-            min={0}
-            max={50}
-            onChange={(e) => handleSetBorderRadius(Number(e.target.value))}
-            className="border px-2 py-1 w-16 text-center rounded text-xs"
-          />
-          <span className="text-xs">px</span>
-          <Button
-            size="xs"
-            iconLeft={IconAdd}
-            view="clear"
-            onClick={() => handleSetBorderRadius(borderRadius + 2)}
-          />
-        </div>
-      </div> */}
-
-			{/* Отступы */}
-			<div>
-				<Text size='s' className='mb-2' view='primary' weight='light'>
-					Отступы
-				</Text>
-				<div className='grid grid-cols-2 gap-x-6 gap-y-4'>
-					{(['top', 'right', 'bottom', 'left'] as const).map(side => (
-						<div key={side} className='flex flex-col items-start'>
-							<Text size='s' view='primary' weight='light' className='mb-1 capitalize'>
-								{side === 'top'
-									? 'Верх'
-									: side === 'right'
-										? 'Правая'
-										: side === 'bottom'
-											? 'Низ'
-											: 'Левая'}
-							</Text>
-							<div className='flex items-center'>
-								<Button
-									size='m'
-									view='clear'
-									label='−'
-									onClick={() => handleSetPadding(side, padding[side] - 1)}
-								/>
-								<input
-									type='number'
-									value={padding[side]}
-									min={0}
-									onChange={e => handleSetPadding(side, Number(e.target.value))}
-									className='h-8 w-12 rounded border-none bg-[#F3F5F7] text-center text-sm font-medium'
-									style={{ appearance: 'textfield' }}
-								/>
-								<Button
-									size='m'
-									view='clear'
-									label='+'
-									onClick={() => handleSetPadding(side, padding[side] + 1)}
-								/>
-							</div>
-						</div>
-					))}
-				</div>
-			</div>
-
-			{/* Подчеркивание ссылок */}
-			<div className='flex items-center justify-between'>
-				<Text size='s' view='primary' weight='light'>
-					Подчеркивание ссылок
-				</Text>
-				<Switch
-					checked={underlineLinks}
-					onChange={e => handleSetUnderlineLinks(e.target.checked)}
-					size='m'
-					view='primary'
+				<StepperField
+					value={widthInput}
+					min={MIN_WIDTH}
+					max={MAX_WIDTH}
+					step={10}
+					onChange={handleWidthInput}
+					onChangeRaw={handleWidthInputRaw}
+					onBlur={handleWidthBlur}
+					onKeyDown={handleWidthInputKeyDown}
+					className='w-24'
 				/>
-			</div>
-
-			{/* Цвет ссылки */}
-			<div className='flex items-center justify-between'>
-				<Text size='s' view='primary' weight='light'>
-					Цвет ссылки
-				</Text>
-				<div className='flex items-center gap-2 rounded-lg bg-[#F3F5F7] px-3 py-2'>
-					<input
-						type='color'
-						value={isValidHex(linkInput) ? linkInput : '#33363C'}
-						onChange={e => {
-							handleSetLinkColor(e.target.value)
-							setLinkInput(e.target.value)
-						}}
-						className='h-6 w-6 rounded border-none bg-transparent p-0'
-					/>
-					<input
-						type='text'
-						value={linkInput}
-						onChange={e => setLinkInput(e.target.value)}
-						onBlur={() => {
-							if (isValidHex(linkInput)) handleSetLinkColor(linkInput)
-							else setLinkInput(linkColor)
-						}}
-						className='w-20 border-none bg-transparent text-sm font-medium text-[#23272F] focus:outline-none'
-						maxLength={7}
-					/>
+				<div className='mt-1 text-xs text-gray-400'>
+					от {MIN_WIDTH} до {MAX_WIDTH}
 				</div>
 			</div>
+
+			{/* Внутренние отступы */}
+			<PaddingsControl
+				value={{
+					paddingTop: String(padding.top) + 'px',
+					paddingRight: String(padding.right) + 'px',
+					paddingBottom: String(padding.bottom) + 'px',
+					paddingLeft: String(padding.left) + 'px'
+				}}
+				onChange={handleSetPadding}
+			/>
 		</div>
 	)
 }

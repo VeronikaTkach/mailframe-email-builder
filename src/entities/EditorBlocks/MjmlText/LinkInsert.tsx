@@ -1,72 +1,132 @@
-import { Button } from '@consta/uikit/Button'
+import { Checkbox } from '@consta/uikit/Checkbox'
+import { Text as CUIText } from '@consta/uikit/Text'
 import { TextField } from '@consta/uikit/TextField'
 import React, { useEffect, useState } from 'react'
 
 interface LinkInsertProps {
-	onTextUpdate?: (html: string) => void
+	text?: string // текущий текст блока (markdown)
+	onTextUpdate?: (text: string) => void
 }
 
-export const LinkInsert: React.FC<LinkInsertProps> = ({ onTextUpdate }) => {
-	const [url, setUrl] = useState('')
-	const [range, setRange] = useState<Range | null>(null)
+function parseMarkdownLink(md?: string) {
+	if (!md) return null
+	const match = md.match(/\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)(?:\{([^}]+)\})?/)
+	if (!match) return null
+	const text = match[1] || ''
+	const url = match[2] || ''
+	const attr = match[3] || ''
+	const color = attr.match(/color="([^"]+)"/)?.[1] || '#0072E6'
+	const underline = /underline/.test(attr)
+	return { text, url, color, underline }
+}
 
-	// При выделении текста сохраняем range
+function buildMarkdownLink({
+	text,
+	url,
+	color,
+	underline
+}: {
+	text: string
+	url: string
+	color: string
+	underline: boolean
+}) {
+	const attr: string[] = []
+	if (color && color !== '#0072E6') attr.push(`color="${color}"`)
+	if (underline) attr.push('underline')
+	return attr.length ? `[${text}](${url}){${attr.join(' ')}}` : `[${text}](${url})`
+}
+
+export const LinkInsert: React.FC<LinkInsertProps> = ({ text = '', onTextUpdate }) => {
+	const parsed = parseMarkdownLink(text)
+	const [open, setOpen] = useState(!!parsed)
+	const [linkText, setLinkText] = useState(parsed?.text ?? '')
+	const [url, setUrl] = useState(parsed?.url ?? '')
+	const [linkColor, setLinkColor] = useState(parsed?.color ?? '#0072E6')
+	const [underline, setUnderline] = useState(parsed?.underline ?? false)
+
 	useEffect(() => {
-		const handler = () => {
-			const sel = window.getSelection()
-			if (
-				sel &&
-				sel.rangeCount > 0 &&
-				!sel.isCollapsed &&
-				sel.anchorNode &&
-				(sel.anchorNode as HTMLElement).parentElement?.closest('[data-editable]')
-			) {
-				// Сохраняем копию range (cloneRange)
-				setRange(sel.getRangeAt(0).cloneRange())
-			}
+		const parsed = parseMarkdownLink(text)
+		setOpen(!!parsed)
+		setLinkText(parsed?.text ?? '')
+		setUrl(parsed?.url ?? '')
+		setLinkColor(parsed?.color ?? '#0072E6')
+		setUnderline(parsed?.underline ?? false)
+	}, [text])
+
+	useEffect(() => {
+		if (!onTextUpdate || !open) return
+		if (linkText && url) {
+			onTextUpdate(buildMarkdownLink({ text: linkText, url, color: linkColor, underline }))
 		}
-		document.addEventListener('selectionchange', handler)
-		return () => document.removeEventListener('selectionchange', handler)
-	}, [])
+	}, [linkText, url, linkColor, underline, open]) // eslint-disable-line
 
-	// Вставка ссылки по сохранённому range
-	const handleInsert = () => {
-		if (range && url) {
-			// Восстанавливаем selection в контенте
-			const sel = window.getSelection()
-			sel?.removeAllRanges()
-			sel?.addRange(range)
-
-			const selectedText = sel?.toString() || ''
-			if (selectedText) {
-				const a = document.createElement('a')
-				a.href = url
-				a.textContent = selectedText
-				range.deleteContents()
-				range.insertNode(a)
-
-				// Обновляем html родительского data-editable
-				const editable = (range.commonAncestorContainer as HTMLElement).closest('[data-editable]')
-				if (editable && onTextUpdate) {
-					onTextUpdate((editable as HTMLElement).innerHTML)
-				}
-				setUrl('')
-				setRange(null)
-			}
+	const handleToggle = (checked: boolean) => {
+		setOpen(checked)
+		if (!checked && onTextUpdate) {
+			onTextUpdate(linkText)
 		}
 	}
 
 	return (
-		<div className='consta-gray-placeholder mb-2 flex items-center gap-2'>
-			<TextField
-				value={url}
-				size='s'
-				view='default'
-				placeholder='Вставьте ссылку'
-				className='w-full'
-				onChange={(val: string | null) => setUrl(val ?? '')}
-			/>
-			<Button size='s' label='ОК' view='primary' disabled={!url || !range} onClick={handleInsert} />
+		<div className='space-y-2'>
+			<div className='flex items-center justify-between'>
+				<CUIText size='s' weight='light' className='text-gray-500'>
+					URL
+				</CUIText>
+				<Checkbox
+					checked={open}
+					onChange={e => handleToggle(e.target.checked)}
+					label='Добавить ссылку'
+					size='s'
+				/>
+			</div>
+			{open && (
+				<div className='space-y-2 pt-2'>
+					<TextField
+						label='Текст'
+						value={linkText}
+						size='s'
+						onChange={v => setLinkText(v ?? '')}
+						placeholder='Текст для ссылки'
+						className='w-full text-gray-500'
+					/>
+					<TextField
+						label='Ссылка'
+						value={url}
+						size='s'
+						onChange={v => setUrl(v ?? '')}
+						placeholder='https://example.com'
+						className='w-full text-gray-500'
+					/>
+					<div>
+						<CUIText size='s' weight='light' className='mb-1 text-gray-500'>
+							Параметры ссылки
+						</CUIText>
+						<div className='flex items-center gap-2 rounded-lg bg-[#F3F5F7] px-3 py-2'>
+							<input
+								type='color'
+								value={linkColor}
+								onChange={e => setLinkColor(e.target.value)}
+								className='h-6 w-6 rounded border-none bg-transparent p-0'
+							/>
+							<input
+								type='text'
+								readOnly
+								value={linkColor}
+								className='w-17.5 border-none bg-transparent text-sm font-light text-[#23272F] focus:outline-none'
+							/>
+							<Checkbox
+								checked={underline}
+								onChange={e => setUnderline(e.target.checked)}
+								label='Подчеркнуть'
+								size='s'
+								className='ml-3'
+							/>
+						</div>
+					</div>
+				</div>
+			)}
 		</div>
 	)
 }

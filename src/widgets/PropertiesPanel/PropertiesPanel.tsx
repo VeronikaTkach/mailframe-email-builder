@@ -98,7 +98,7 @@ export const PropertiesPanel: React.FC = () => {
 					</div>
 					<div className='space-y-4'>
 						{isCanvas ? (
-							<CanvasSettingsPanel />
+							<CanvasSettingsPanel startFileSelection={startFileSelection} />
 						) : (
 							selected.settings && React.createElement(selected.settings, propsToPass)
 						)}

@@ -1,13 +1,12 @@
 import { useNode } from '@craftjs/core'
-import React, { useEffect, useRef, useState } from 'react'
 
 import type { MjmlTextProps } from './MjmlText.types'
 import { MjmlTextSettings } from './MjmlTextSettings'
-import { MarkdownRenderer, getTextFromElement } from './utils'
+import { markdownToHtml } from './utils'
 
 export const MjmlText = ({
 	text,
-	tag,
+
 	fontSize,
 	fontFamily,
 	fontWeight,
@@ -20,37 +19,17 @@ export const MjmlText = ({
 	paddingTop,
 	paddingRight,
 	paddingBottom,
-	paddingLeft,
-	...props
+	paddingLeft
 }: MjmlTextProps) => {
 	const {
-		connectors: { connect, drag },
-		setProp
+		connectors: { connect, drag }
 	} = useNode()
-	const ref = useRef<HTMLElement>(null)
-	const [isEditing, setIsEditing] = useState(false)
-	const [markdownText, setMarkdownText] = useState(text || 'Новый текст')
-
-	// Обновляем локальное состояние при изменении props
-	useEffect(() => {
-		setMarkdownText(text || 'Новый текст')
-	}, [text])
-
-	const handleBlur = (e: React.FocusEvent<HTMLElement>) => {
-		setIsEditing(false)
-		setProp((props: Record<string, unknown>) => {
-			props.text = getTextFromElement(e.currentTarget)
-		})
-	}
-
-	const handleFocus = () => {
-		setIsEditing(true)
-	}
-
-	const Tag = tag || 'p'
 
 	return (
 		<div
+			ref={node => {
+				if (node) connect(drag(node))
+			}}
 			style={{
 				fontSize,
 				fontFamily,
@@ -66,44 +45,8 @@ export const MjmlText = ({
 				paddingBottom,
 				paddingLeft
 			}}
-		>
-			{isEditing ? (
-				<Tag
-					{...props}
-					ref={(node: HTMLElement | null) => {
-						if (node) {
-							connect(drag(node))
-							ref.current = node
-						}
-					}}
-					style={{
-						padding: '5px 0',
-						outline: 'none',
-						cursor: 'text',
-						whiteSpace: 'pre-wrap'
-					}}
-					contentEditable
-					suppressContentEditableWarning
-					onBlur={handleBlur}
-					onFocus={handleFocus}
-					spellCheck={false}
-				>
-					{markdownText}
-				</Tag>
-			) : (
-				<div
-					ref={(node: HTMLElement | null) => {
-						if (node) {
-							connect(drag(node))
-						}
-					}}
-					onClick={() => setIsEditing(true)}
-					style={{ cursor: 'text', padding: '5px 0' }}
-				>
-					<MarkdownRenderer text={markdownText} />
-				</div>
-			)}
-		</div>
+			dangerouslySetInnerHTML={{ __html: markdownToHtml(text || 'Новый текст') }}
+		/>
 	)
 }
 

@@ -9,7 +9,7 @@ import React from 'react'
 
 import { PaddingsControl, StepperField } from '@/shared/ui'
 
-// import { LinkInsert } from './LinkInsert'
+import { LinkInsert } from './LinkInsert'
 import type { MjmlTextProps } from './MjmlText.types'
 
 const textStyleOptions: {
@@ -113,13 +113,14 @@ export const MjmlTextSettings: React.FC = () => {
 				</div>
 			</div>
 			{/* ВСТАВКА ССЫЛКИ */}
-			{/* <LinkInsert
-				onTextUpdate={html =>
+			<LinkInsert
+				text={props.text || ''}
+				onTextUpdate={newText =>
 					setProp((p: { text: string }) => {
-						p.text = html
+						p.text = newText
 					})
 				}
-			/> */}
+			/>
 
 			{/* Шрифт */}
 			<div className='flex items-center justify-between'>

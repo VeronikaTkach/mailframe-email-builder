@@ -14,7 +14,7 @@ const StorageInitializer = ({ isOpen }: { isOpen: boolean }) => {
 	// При открытии модалки загружаем данные
 	useEffect(() => {
 		if (isOpen) {
-			setActiveView('files')
+			// setActiveView('files')
 			fetchStorageStats()
 		}
 	}, [isOpen, setActiveView])

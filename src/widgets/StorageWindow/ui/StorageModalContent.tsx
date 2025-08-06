@@ -51,7 +51,7 @@ export const StorageModalContent = () => {
 			closeStorageModal()
 		} else {
 			// Логика по умолчанию, если не в режиме выбора
-			console.log('Открыть файл для предпросмотра:', file)
+			// console.log('Открыть файл для предпросмотра:', file)
 		}
 	}
 

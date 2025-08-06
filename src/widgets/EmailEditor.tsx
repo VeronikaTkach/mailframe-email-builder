@@ -9,7 +9,6 @@ import { RenderNodeWithToolbar } from '../features/NodeToolbar'
 
 import { Canvas } from './Canvas/Canvas'
 import { EditorTools } from './EditorTools'
-import { ExportModal } from './ExportModal/ExportModal'
 import { Header } from './Header/Header'
 import { PreviewOverlay } from './PreviewOverlay'
 import { PropertiesPanel } from './PropertiesPanel/PropertiesPanel'
@@ -32,7 +31,6 @@ import { useEditorTemplateStore } from '@/entities/EditorTemplate'
 import { Sidebar } from '@/widgets/Sidebar'
 
 const EmailEditor = () => {
-	const [isExportModalOpen, setIsExportModalOpen] = useState(false)
 	const [isPreviewMode, setIsPreviewMode] = useState(false)
 	const {
 		template,
@@ -52,10 +50,6 @@ const EmailEditor = () => {
 
 		const bodyHtml = generateHtmlFromNodes(serializedNodes)
 		updateBodyHtml(bodyHtml)
-	}
-
-	const handleExport = () => {
-		setIsExportModalOpen(true)
 	}
 
 	const togglePreviewMode = () => {
@@ -85,7 +79,6 @@ const EmailEditor = () => {
 				<Header
 					templateName={template?.name || 'Название шаблона'}
 					onTemplateNameChange={updateName}
-					onExport={handleExport}
 				/>
 				{isPreviewMode && (
 					<PreviewOverlay
@@ -107,7 +100,6 @@ const EmailEditor = () => {
 				)}
 			</div>
 
-			<ExportModal isOpen={isExportModalOpen} onClose={() => setIsExportModalOpen(false)} />
 			<SaveModuleModal
 				isOpen={isSaveModuleModalOpen}
 				nodeId={nodeIdToSave}

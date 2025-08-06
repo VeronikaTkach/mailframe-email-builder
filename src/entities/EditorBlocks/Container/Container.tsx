@@ -14,7 +14,9 @@ export const Container: UserComponent<ContainerProps> = ({
 	padding = { top: 0, right: 0, bottom: 0, left: 0 },
 	emailWidth = 600,
 	emailHeight = 400,
-	style = {}
+	style = {},
+	bgImageUrl,
+	hasBgImage
 }) => {
 	const {
 		connectors: { connect, drag }
@@ -48,6 +50,14 @@ export const Container: UserComponent<ContainerProps> = ({
 				position: 'relative',
 				border: '1px dashed #687182',
 				boxSizing: 'border-box',
+				...(hasBgImage && bgImageUrl
+					? {
+							backgroundImage: `url(${bgImageUrl})`,
+							backgroundRepeat: 'no-repeat',
+							backgroundSize: 'cover',
+							backgroundPosition: 'center'
+						}
+					: {}),
 				...style
 			}}
 		>

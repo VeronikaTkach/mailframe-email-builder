@@ -19,6 +19,10 @@
         "@tiptap/extension-highlight": "^3.0.9",
         "@tiptap/extension-image": "^3.0.9",
         "@tiptap/extension-link": "^3.0.9",
+        "@tiptap/extension-table": "^3.0.9",
+        "@tiptap/extension-table-cell": "^3.0.9",
+        "@tiptap/extension-table-header": "^3.0.9",
+        "@tiptap/extension-table-row": "^3.0.9",
         "@tiptap/extension-text-align": "^3.0.9",
         "@tiptap/extension-underline": "^3.0.9",
         "@tiptap/pm": "^3.0.9",
@@ -548,6 +552,14 @@
     "@tiptap/extension-paragraph": ["@tiptap/extension-paragraph@3.0.9", "", { "peerDependencies": { "@tiptap/core": "^3.0.9" } }, "sha512-K5zGg4zLxxqAG0BgtRpLvKclYSGoSSuU1Fza0M5MwUgrFA0S2q4JnLB1czQ77S4pfb3hpScIe50fwJzZmIUEQw=="],
 
     "@tiptap/extension-strike": ["@tiptap/extension-strike@3.0.9", "", { "peerDependencies": { "@tiptap/core": "^3.0.9" } }, "sha512-2TBQ9P/FGe+/34ckfwP+eCdb4vbxDVZ5qD0piDIR9Ws5QI5IdtW90pNO4roxiPeRdVFrhTbFPEIuL0tg4NQRmg=="],
+
+    "@tiptap/extension-table": ["@tiptap/extension-table@3.0.9", "", { "peerDependencies": { "@tiptap/core": "^3.0.9", "@tiptap/pm": "^3.0.9" } }, "sha512-jygDvj9MIwMlzs2c+4MZwXCXI6sc7LcKgPFoJ93qiCn6CZrDwaX3XzxXi0VAg7MexsUi1nVaGZQk/gv+Pf3rKw=="],
+
+    "@tiptap/extension-table-cell": ["@tiptap/extension-table-cell@3.0.9", "", { "peerDependencies": { "@tiptap/extension-table": "^3.0.9" } }, "sha512-3prTFcDCBdZJD+nzkFWFejbEVMbfuNI73GPce+Pk3hLy4cSXFnF0QKjdG8oBoAWULMIsE4FPyY3enQJ4brI6ew=="],
+
+    "@tiptap/extension-table-header": ["@tiptap/extension-table-header@3.0.9", "", { "peerDependencies": { "@tiptap/extension-table": "^3.0.9" } }, "sha512-yPLDzw1EHM6MtuqQIMTmI1ZOAg7ReY09CdYLGtMbSdcLvrg1afg/oOc7K5qSt5qOcLYHW8TJlyykjfhz/qoQtg=="],
+
+    "@tiptap/extension-table-row": ["@tiptap/extension-table-row@3.0.9", "", { "peerDependencies": { "@tiptap/extension-table": "^3.0.9" } }, "sha512-BfaKJqYGjWa5TjGRjNZzbYwaExp29VV1WlJsR7SjdQ74DhY70/cth1Jt70LHSpTfJeclwbYwGOGVdXZqTwUtWA=="],
 
     "@tiptap/extension-text": ["@tiptap/extension-text@3.0.9", "", { "peerDependencies": { "@tiptap/core": "^3.0.9" } }, "sha512-yWdz4aW1nu5YGcinxfu3FXiwMnP/7jp+s7dFXhq9m/6zhDUD2+qyUwhJfIU4Tcz+BGdVHqoNgOA3QXLMA6jyFA=="],
 

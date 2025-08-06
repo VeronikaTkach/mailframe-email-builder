@@ -2,6 +2,10 @@
 import Image from '@tiptap/extension-image'
 import Link from '@tiptap/extension-link'
 import { TaskItem, TaskList } from '@tiptap/extension-list'
+import { Table } from '@tiptap/extension-table'
+import TableCell from '@tiptap/extension-table-cell'
+import TableHeader from '@tiptap/extension-table-header'
+import TableRow from '@tiptap/extension-table-row'
 import TextAlign from '@tiptap/extension-text-align'
 // --- Styles ---
 import Underline from '@tiptap/extension-underline'
@@ -11,6 +15,7 @@ import * as React from 'react'
 
 // --- Utils ---
 import { MAX_FILE_SIZE, handleImageUpload } from '@/shared/lib/tiptap'
+import { ListAndTableButtons, TableToolbarButtons } from '@/shared/ui'
 // --- Tiptap Nodes ---
 import { ImageUploadNode } from '@/shared/ui/tiptap/node/image-upload-node'
 // --- UI Primitives ---
@@ -18,10 +23,8 @@ import { Toolbar, ToolbarGroup, ToolbarSeparator } from '@/shared/ui/tiptap/prim
 // --- Tiptap UI ---
 import { BlockquoteButton } from '@/shared/ui/tiptap/ui/blockquote-button'
 import { CodeBlockButton } from '@/shared/ui/tiptap/ui/code-block-button'
-import { HeadingDropdownMenu } from '@/shared/ui/tiptap/ui/heading-dropdown-menu'
 import { ImageUploadButton } from '@/shared/ui/tiptap/ui/image-upload-button'
 import { LinkPopover } from '@/shared/ui/tiptap/ui/link-popover'
-import { ListDropdownMenu } from '@/shared/ui/tiptap/ui/list-dropdown-menu'
 import { MarkButton } from '@/shared/ui/tiptap/ui/mark-button'
 import { TextAlignButton } from '@/shared/ui/tiptap/ui/text-align-button'
 import { UndoRedoButton } from '@/shared/ui/tiptap/ui/undo-redo-button'
@@ -48,12 +51,16 @@ const MainToolbarContent = () => {
 				<MarkButton type='italic' />
 				<MarkButton type='underline' />
 			</ToolbarGroup>
+			<ToolbarSeparator />
+
+			<ToolbarGroup>
+				<ListAndTableButtons />
+				<TableToolbarButtons />
+			</ToolbarGroup>
 
 			<ToolbarSeparator />
 
 			<ToolbarGroup>
-				<HeadingDropdownMenu levels={[1, 2, 3]} />
-				<ListDropdownMenu types={['bulletList', 'orderedList']} />
 				<BlockquoteButton />
 				<CodeBlockButton />
 			</ToolbarGroup>
@@ -68,10 +75,11 @@ const MainToolbarContent = () => {
 			</ToolbarGroup>
 
 			<ToolbarSeparator />
-			{/* <MarkButton type='strike' /> */}
-			{/* <MarkButton type='code' /> */}
-			<LinkPopover />
-			<ImageUploadButton />
+
+			<ToolbarGroup>
+				<LinkPopover />
+				<ImageUploadButton />
+			</ToolbarGroup>
 
 			<ToolbarSeparator />
 		</>
@@ -103,7 +111,13 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({ value, onChange }) =
 			}),
 			Underline,
 			TaskList,
-			TaskItem.configure({ nested: true })
+			TaskItem.configure({ nested: true }),
+			Table.configure({
+				resizable: true
+			}),
+			TableRow,
+			TableCell,
+			TableHeader
 		],
 		content: value,
 		onUpdate: ({ editor }) => {
@@ -137,7 +151,7 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({ value, onChange }) =
 				</Toolbar>
 
 				<div className='tiptap-content'>
-					<EditorContent editor={editor} />
+					<EditorContent editor={editor} className='tiptap-custom-editor' />
 				</div>
 			</EditorContext.Provider>
 		</div>

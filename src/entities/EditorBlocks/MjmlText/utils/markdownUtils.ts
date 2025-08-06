@@ -18,9 +18,28 @@ export const markdownTemplates = {
 3. Третий элемент`
 }
 
-// Конвертирует Markdown в HTML
+// 1. Патчим только кастомные ссылки
+function replaceStyledLinks(md: string): string {
+	return md.replace(/\[([^\]]+)\]\(([^)\s]+)\)\{([^}]+)\}/g, (_m, text, url, attrs) => {
+		let color: string | undefined
+		let underline = false
+		const attrPattern = /(\w+)="([^"]+)"|underline/g
+		let match
+		while ((match = attrPattern.exec(attrs))) {
+			if (match[1] === 'color') color = match[2]
+			if (match[0] === 'underline') underline = true
+		}
+		const style = [color ? `color: ${color}` : '', underline ? 'text-decoration: underline' : '']
+			.filter(Boolean)
+			.join('; ')
+		return `<a href="${url}" style="${style}" target="_blank" rel="noopener noreferrer">${text}</a>`
+	})
+}
+
+// 2. Конвертируем маркдаун в html
 export const markdownToHtml = (markdown: string): string => {
-	return marked.parse(markdown) as string
+	const patched = replaceStyledLinks(markdown)
+	return marked.parse(patched) as string
 }
 
 // Вставляет шаблон Markdown в текст на позиции курсора

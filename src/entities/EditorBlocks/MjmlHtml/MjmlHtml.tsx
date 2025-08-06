@@ -37,7 +37,7 @@ export const MjmlHtml = ({
 				}}
 			>
 				<div
-					className='tiptap-display'
+					className='tiptap-display tiptap-custom-editor'
 					dangerouslySetInnerHTML={{ __html: html || '<div>Текстовый редактор</div>' }}
 				/>
 			</div>
