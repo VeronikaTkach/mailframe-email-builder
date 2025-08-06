@@ -224,6 +224,7 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 						margin-right: 0;
 						font-style: italic;
 					}
+					.mjml-text-container a { color: #3b82f6; }
 				</style>
 			`
 
