@@ -129,7 +129,7 @@ export const CanvasSettingsPanel: React.FC<CanvasSettingsPanelProps> = ({ startF
 	}
 
 	const handleResetBgImage = () => {
-		updateProps({ bgImage: null, bgImageUrl: null })
+		updateProps({ hasBgImage: false, bgImage: null, bgImageUrl: null })
 		setShowImageUpload(false)
 	}
 
