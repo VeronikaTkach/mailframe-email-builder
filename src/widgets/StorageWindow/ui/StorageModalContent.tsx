@@ -1,7 +1,11 @@
 import { Layout } from '@consta/uikit/Layout'
 import { Text } from '@consta/uikit/Text'
 
-import { FileCardWithActions, FolderCardWithActions } from '@/features/Storage'
+import {
+	FileCardWithActions,
+	FolderCardWithActions,
+	TrashFileCardWithActions
+} from '@/features/Storage'
 
 import { StorageModalSkeleton } from './StorageModalSkeleton'
 import { type StorageFile, type StorageFolder, useStorageStore } from '@/entities/Storage'
@@ -75,12 +79,21 @@ export const StorageModalContent = () => {
 									className='mb-6 px-3'
 									style={{ width: '16.666%', minWidth: '180px' }}
 								>
-									<FileCardWithActions
-										file={file}
-										onClick={(file: StorageFile) => console.log('Открыть файл', file)}
-										onSelect={handleSelectFile}
-										isSelected={selectedItems.files.includes(file.id)}
-									/>
+									{activeView === 'trash' ? (
+										<TrashFileCardWithActions
+											file={file}
+											onClick={(file: StorageFile) => console.log('Открыть файл', file)}
+											onSelect={handleSelectFile}
+											isSelected={selectedItems.files.includes(file.id)}
+										/>
+									) : (
+										<FileCardWithActions
+											file={file}
+											onClick={(file: StorageFile) => console.log('Открыть файл', file)}
+											onSelect={handleSelectFile}
+											isSelected={selectedItems.files.includes(file.id)}
+										/>
+									)}
 								</div>
 							))}
 						</div>
