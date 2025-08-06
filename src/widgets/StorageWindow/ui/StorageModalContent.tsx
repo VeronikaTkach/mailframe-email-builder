@@ -7,7 +7,10 @@ import {
 	TrashFileCardWithActions
 } from '@/features/Storage'
 
+import type { SelectedFileData } from '@/shared/types'
+
 import { StorageModalSkeleton } from './StorageModalSkeleton'
+import { useEditorTemplateStore } from '@/entities/EditorTemplate'
 import {
 	type StorageFile,
 	type StorageFolder,
@@ -19,6 +22,7 @@ export const StorageModalContent = () => {
 	const { items, loading, activeView, trashedFiles, selectFile, selectFolder, selectedItems } =
 		useStorageStore()
 	const { navigateToFolder } = useStorageNavigation()
+	const { onFileSelectCallback, closeStorageModal } = useEditorTemplateStore()
 
 	const isLoading = activeView === 'trash' ? loading.trashedFiles : loading.items
 	const currentItems =
@@ -32,6 +36,23 @@ export const StorageModalContent = () => {
 
 	const handleSelectFolder = (folder: StorageFolder) => {
 		selectFolder(folder.id)
+	}
+
+	const handleFileCardClick = (file: StorageFile) => {
+		if (onFileSelectCallback) {
+			const selectedFile: SelectedFileData = {
+				url: file.url,
+				name: file.name,
+				size: file.size,
+				width: file.metadata?.width as number | undefined,
+				height: file.metadata?.height as number | undefined
+			}
+			onFileSelectCallback(selectedFile)
+			closeStorageModal()
+		} else {
+			// Логика по умолчанию, если не в режиме выбора
+			console.log('Открыть файл для предпросмотра:', file)
+		}
 	}
 
 	return (
@@ -88,14 +109,14 @@ export const StorageModalContent = () => {
 									{activeView === 'trash' ? (
 										<TrashFileCardWithActions
 											file={file}
-											onClick={(file: StorageFile) => console.log('Открыть файл', file)}
+											onClick={handleFileCardClick}
 											onSelect={handleSelectFile}
 											isSelected={selectedItems.files.includes(file.id)}
 										/>
 									) : (
 										<FileCardWithActions
 											file={file}
-											onClick={(file: StorageFile) => console.log('Открыть файл', file)}
+											onClick={handleFileCardClick}
 											onSelect={handleSelectFile}
 											isSelected={selectedItems.files.includes(file.id)}
 										/>

@@ -5,17 +5,25 @@ import { IconAttach } from '@consta/icons/IconAttach'
 import { IconCardsCompact } from '@consta/icons/IconCardsCompact'
 import { IconEdit } from '@consta/icons/IconEdit'
 import { Button } from '@consta/uikit/Button'
+import { Loader } from '@consta/uikit/Loader'
 import { Text } from '@consta/uikit/Text'
 import { TextField } from '@consta/uikit/TextField'
 import { useNode } from '@craftjs/core'
 import React, { useRef, useState } from 'react'
 
+import { useFileUpload } from '@/shared/lib/UploadFile'
+import type { SelectedFileData } from '@/shared/types'
 import { AlignButtons } from '@/shared/ui/AlignButtons/AlignButtons'
 import type { AlignOption } from '@/shared/ui/AlignButtons/alignOptions.types'
 import { PaddingsControl } from '@/shared/ui/PaddingControl'
 import { StepperField } from '@/shared/ui/StepperField'
 
 import type { MjmlImageProps } from './MjmlImage.types'
+
+interface MjmlImageSettingsProps {
+	startFileSelection?: (callback: (file: SelectedFileData) => void) => void
+	formatFileSize?: (bytes: number) => string
+}
 
 const DEFAULT_IMAGE =
 	'https://steamuserimages-a.akamaihd.net/ugc/2079019457927111911/45068F1A462AF6EB757ADABDD621AB5FDE49E38E/?imw=512&imh=512&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=true'
@@ -26,9 +34,13 @@ const alignOptions: AlignOption[] = [
 	{ Icon: IconAlignBlocksRight as IconComponent, value: 'right' }
 ]
 
-export const MjmlImageSettings: React.FC = () => {
+export const MjmlImageSettings: React.FC<MjmlImageSettingsProps> = ({
+	startFileSelection,
+	formatFileSize
+}) => {
 	const [showModal, setShowModal] = useState(false)
-
+	const [isDragging, setIsDragging] = useState(false)
+	const { upload, isLoading } = useFileUpload()
 	const {
 		actions: { setProp },
 		src,
@@ -41,7 +53,8 @@ export const MjmlImageSettings: React.FC = () => {
 		paddingBottom,
 		paddingLeft,
 		paddingRight,
-		href
+		href,
+		fileDetails
 	} = useNode<
 		MjmlImageProps & {
 			paddingTop: string
@@ -59,60 +72,136 @@ export const MjmlImageSettings: React.FC = () => {
 		paddingTop: node.data.props.paddingTop,
 		paddingBottom: node.data.props.paddingBottom,
 		paddingLeft: node.data.props.paddingLeft,
-		paddingRight: node.data.props.paddingRight
+		paddingRight: node.data.props.paddingRight,
+		href: node.data.props.href,
+		fileDetails: node.data.props.fileDetails
 	}))
 
 	const fileInputRef = useRef<HTMLInputElement>(null)
+
+	const handleFileUpload = async (file: File) => {
+		const uploadedFile = await upload(file)
+		if (uploadedFile) {
+			setProp((props: MjmlImageProps) => {
+				props.src = uploadedFile.url
+				props.alt = uploadedFile.name
+				props.width = '200px'
+				props.height = 'auto'
+				props.fileDetails = {
+					name: uploadedFile.name,
+					size: uploadedFile.size,
+					width: uploadedFile.metadata?.width || 0,
+					height: uploadedFile.metadata?.height || 0
+				}
+			})
+		}
+	}
+
+	// Выбор из библиотеки
+	const handleSelectFromLibrary = () => {
+		if (startFileSelection) {
+			startFileSelection(file => {
+				setProp((props: MjmlImageProps) => {
+					props.src = file.url
+					props.alt = file.name
+					props.width = '200px'
+					props.height = 'auto'
+					props.fileDetails = {
+						name: file.name,
+						size: file.size,
+						width: file.width || 0,
+						height: file.height || 0
+					}
+				})
+			})
+		} else {
+			alert('Функция выбора файла не подключена')
+		}
+	}
+
+	const handleRemoveImage = () => {
+		setProp((props: MjmlImageProps) => {
+			props.src = DEFAULT_IMAGE
+			props.alt = ''
+			props.fileDetails = undefined
+		})
+	}
 
 	// Загрузка с компьютера
 	const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
 		const file = event.target.files?.[0]
 		if (file) {
-			const reader = new FileReader()
-			reader.onload = e => {
-				setProp((props: MjmlImageProps) => {
-					props.src = e.target?.result as string
-				})
-			}
-			reader.readAsDataURL(file)
+			handleFileUpload(file)
 		}
 	}
 
-	// Функция изменения числовых значений (width, height, borderRadius и margin)
-	const handleNumberChange = (key: string, increment: number, fallback = '0px') => {
-		setProp((props: any) => {
-			const current = parseInt(props[key], 10) || 0
-			let next = current + increment
-			if (next < 0) next = 0
-			props[key] = `${next}px`
-		})
+	const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+		event.preventDefault()
+		setIsDragging(false)
+		const file = event.dataTransfer.files?.[0]
+		if (file) {
+			handleFileUpload(file)
+		}
+	}
+
+	const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+		event.preventDefault()
+	}
+
+	const handleDragEnter = (event: React.DragEvent<HTMLDivElement>) => {
+		event.preventDefault()
+		setIsDragging(true)
+	}
+
+	const handleDragLeave = (event: React.DragEvent<HTMLDivElement>) => {
+		event.preventDefault()
+		setIsDragging(false)
 	}
 
 	// Первоначальная панель выбора изображения
 	const isDefaultImage = !src || src === DEFAULT_IMAGE
 
 	if (isDefaultImage) {
+		const dropzoneClassName = `relative flex flex-col items-center rounded-lg border border-dashed p-6 text-center transition-colors ${
+			isDragging ? 'border-green-500 bg-green-50' : 'border-blue-300'
+		}`
+
 		return (
-			<div className='flex flex-col items-center rounded-lg border border-dashed border-blue-300 p-6 text-center'>
-				<IconAttach size='m' view='secondary' className='mb-3' />
-				<Text size='m' view='secondary' weight='light' className='mb-2 font-medium'>
-					Перетащите сюда файл для загрузки
-				</Text>
-				<Text size='s' view='secondary' weight='light' className='mb-4'>
-					Поддерживаемые форматы: PNG, TIFF, JPG. До 1,5 Мб.
-				</Text>
+			<div
+				className={dropzoneClassName}
+				onDrop={handleDrop}
+				onDragOver={handleDragOver}
+				onDragEnter={handleDragEnter}
+				onDragLeave={handleDragLeave}
+			>
+				{isLoading && (
+					<div className='absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-white/80'>
+						<Loader />
+					</div>
+				)}
+				<div className='pointer-events-none'>
+					<IconAttach size='m' view='secondary' className='mb-3' />
+					<Text size='m' view='secondary' weight='light' className='mb-2 font-medium'>
+						Перетащите сюда файл для загрузки
+					</Text>
+					<Text size='s' view='secondary' weight='light' className='mb-4'>
+						Поддерживаемые форматы: PNG, TIFF, JPG. До 1,5 Мб.
+					</Text>
+				</div>
 				<div className='flex w-full flex-col gap-2'>
 					<Button
 						view='primary'
 						label='Из библиотеки'
 						size='m'
-						onClick={() => alert('Выбор из библиотеки будет реализован позже')}
+						onClick={handleSelectFromLibrary}
+						disabled={isLoading}
 					/>
 					<Button
 						view='secondary'
 						label='С компьютера'
 						size='m'
 						onClick={() => fileInputRef.current?.click()}
+						disabled={isLoading}
 					/>
 					<input
 						type='file'
@@ -131,80 +220,82 @@ export const MjmlImageSettings: React.FC = () => {
 		<div>
 			{/* Превью + сброс */}
 			<div className='relative mb-4 flex justify-center'>
+				{/* Всё содержимое превью (картинка + карандаш) */}
 				<div className='relative'>
-					{/* Всё содержимое превью (картинка + карандаш) */}
-					<div className='relative'>
-						<img
-							src={src}
-							alt={alt}
-							className='max-h-[200px] max-w-[272px] rounded border border-dashed border-blue-300 p-[20px]'
-							style={{
-								objectFit: 'contain',
-								background: '#ECF1F4'
-							}}
-						/>
-						{/* Карандаш */}
-						<Button
-							view='ghost'
-							size='s'
-							iconLeft={IconEdit}
-							className='!absolute !top-2 !right-2'
-							onClick={() => setShowModal(true)}
-							title='Заменить изображение'
-							onlyIcon
-						/>
-						{/* Blur-оверлей поверх всего превью */}
-						{showModal && (
-							<div className='absolute inset-0 z-10 rounded bg-black/20 backdrop-blur-[6px] transition' />
-						)}
-						{/* Модалка над оверлеем */}
-						{showModal && (
-							<div className='absolute inset-0 z-20 flex flex-col items-center justify-center'>
-								<div className='flex flex-col items-center gap-3 rounded-lg bg-transparent px-6 py-4'>
-									<Button
-										label='Заменить'
-										view='primary'
-										size='s'
-										className='mb-2 w-[92px]'
-										onClick={() => {
-											setShowModal(false)
-											alert('Заменить')
-										}}
-									/>
-									<Button
-										label='Удалить'
-										view='secondary'
-										size='s'
-										className='w-[92px]'
-										onClick={() => {
-											setShowModal(false)
-											alert('Удалить')
-										}}
-									/>
-								</div>
+					<img
+						src={src}
+						alt={alt}
+						className='max-h-[200px] max-w-[272px] rounded border border-dashed border-blue-300 p-[20px]'
+						style={{
+							objectFit: 'contain',
+							background: '#ECF1F4'
+						}}
+					/>
+					{/* Карандаш */}
+					<Button
+						view='ghost'
+						size='s'
+						iconLeft={IconEdit}
+						className='!absolute !top-2 !right-2'
+						onClick={() => setShowModal(true)}
+						title='Заменить изображение'
+						onlyIcon
+					/>
+					{/* Blur-оверлей поверх всего превью */}
+					{showModal && (
+						<div className='absolute inset-0 z-10 rounded bg-black/20 backdrop-blur-[6px] transition' />
+					)}
+					{/* Модалка над оверлеем */}
+					{showModal && (
+						<div className='absolute inset-0 z-20 flex flex-col items-center justify-center'>
+							<div className='flex flex-col items-center gap-3 rounded-lg bg-transparent px-6 py-4'>
+								<Button
+									label='Заменить'
+									view='primary'
+									size='s'
+									className='mb-2 w-[92px]'
+									onClick={() => {
+										setShowModal(false)
+										handleSelectFromLibrary()
+									}}
+								/>
+								<Button
+									label='Удалить'
+									view='secondary'
+									size='s'
+									className='w-[92px]'
+									onClick={() => {
+										setShowModal(false)
+										handleRemoveImage()
+									}}
+								/>
 							</div>
-						)}
-					</div>
+						</div>
+					)}
 				</div>
 			</div>
 
-			{/* Параметры изображения — демо */}
-			<div className='mb-2'>
-				<Text view='primary' size='s' weight='light' className='text-xs text-gray-500'>
-					Параметры изображения
-				</Text>
-				<Text view='secondary' size='s' weight='light' className='truncate text-xs text-gray-500'>
-					myimage.png
-				</Text>
-				<div className='flex justify-between'>
-					<Text view='secondary' size='s' weight='light' className='text-xs text-gray-500'>
-						650 × 650 px
+			{/* Параметры изображения */}
+			{fileDetails && formatFileSize && (
+				<div className='mb-2'>
+					<Text view='primary' size='s' weight='light' className='text-xs text-gray-500'>
+						Параметры изображения
 					</Text>
-					<Text view='secondary' size='s' weight='light' className='text-xs text-gray-500'>
-						548 кБ
+					<Text view='secondary' size='s' weight='light' className='truncate text-xs text-gray-500'>
+						{fileDetails.name}
 					</Text>
+					<div className='flex justify-between'>
+						<Text view='secondary' size='s' weight='light' className='text-xs text-gray-500'>
+							{fileDetails.width && fileDetails.height
+								? `${fileDetails.width} × ${fileDetails.height} px`
+								: ''}
+						</Text>
+						<Text view='secondary' size='s' weight='light' className='text-xs text-gray-500'>
+							{formatFileSize(fileDetails.size)}
+						</Text>
+					</div>
 				</div>
-			</div>
+			)}
 
 			{/* URL (disabled, для копирования/просмотра) */}
 			<div className='mb-3'>

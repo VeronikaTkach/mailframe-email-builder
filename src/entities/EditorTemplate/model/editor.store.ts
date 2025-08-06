@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 
 import { createStoreContext } from '@/shared/lib'
+import type { SelectedFileData } from '@/shared/types'
 
 import type { TemplateDetailDto } from '../api'
 import { getTemplate, updateTemplate } from '../api'
@@ -33,6 +34,7 @@ interface EditorTemplateStore {
 
 	// Состояние модального окна хранилища
 	isStorageModalOpen: boolean
+	onFileSelectCallback: ((file: SelectedFileData) => void) | null
 
 	fetchTemplate: (id: string) => Promise<void>
 	setTemplate: (template: TemplateDetailDto) => void
@@ -51,6 +53,7 @@ interface EditorTemplateStore {
 	// Функции для управления модальным окном
 	openStorageModal: () => void
 	closeStorageModal: () => void
+	startFileSelection: (callback: (file: SelectedFileData) => void) => void
 }
 
 const defaultAutosaveConfig = {
@@ -99,7 +102,8 @@ const createEditorTemplateStore = (initialTemplate: TemplateDetailDto | null = n
 			nodeIdToSave: null,
 
 			// Начальные значения для состояния модального окна хранилища
-			isStorageModalOpen: true,
+			isStorageModalOpen: false,
+			onFileSelectCallback: null,
 
 			fetchTemplate: async (id: string) => {
 				set({
@@ -230,10 +234,13 @@ const createEditorTemplateStore = (initialTemplate: TemplateDetailDto | null = n
 
 			// Реализация функций для модального окна хранилища
 			openStorageModal: () => {
-				set({ isStorageModalOpen: true })
+				set({ isStorageModalOpen: true, onFileSelectCallback: null })
 			},
 			closeStorageModal: () => {
-				set({ isStorageModalOpen: false })
+				set({ isStorageModalOpen: false, onFileSelectCallback: null })
+			},
+			startFileSelection: callback => {
+				set({ isStorageModalOpen: true, onFileSelectCallback: callback })
 			}
 		}
 	})

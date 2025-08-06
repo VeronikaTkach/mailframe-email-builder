@@ -10,4 +10,10 @@ export interface MjmlImageProps {
 	paddingLeft?: string
 	paddingRight?: string
 	href?: string
+	fileDetails?: {
+		name: string
+		size: number
+		width: number
+		height: number
+	}
 }

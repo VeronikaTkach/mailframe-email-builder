@@ -78,7 +78,8 @@ MjmlImage.craft = {
 		paddingBottom: '0px',
 		paddingLeft: '0px',
 		paddingRight: '0px',
-		href: ''
+		href: '',
+		fileDetails: null
 	},
 	related: {
 		settings: MjmlImageSettings
