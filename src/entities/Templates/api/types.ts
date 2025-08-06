@@ -17,8 +17,8 @@ export interface UpdateTemplateDto {
 
 export interface SendTestEmailDto {
 	recipientEmail: string
-	testData?: Record<string, unknown>
 	subject?: string
+	testVariables?: Record<string, string>
 }
 
 // Основные типы ответов
