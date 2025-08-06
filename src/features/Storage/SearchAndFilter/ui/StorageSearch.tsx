@@ -18,8 +18,9 @@ export const StorageSearch: React.FC = () => {
 
 	return (
 		<div className='flex w-full items-center gap-2'>
+			<Button view='ghost' size='s' onlyIcon iconLeft={SortIcon} onClick={toggleSortOrder} />
 			<Select
-				size='xs'
+				size='s'
 				value={selectedValue}
 				onChange={handleSortChange}
 				items={SORT_BY_ITEMS}
@@ -27,7 +28,7 @@ export const StorageSearch: React.FC = () => {
 				placeholder='По названию'
 				style={{ width: '200px' }}
 			/>
-			<Button view='ghost' size='xs' onlyIcon iconLeft={SortIcon} onClick={toggleSortOrder} />
+
 			<SearchInput value={localSearch} onChange={handleSearchChange} />
 		</div>
 	)

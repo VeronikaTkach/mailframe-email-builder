@@ -1,11 +1,12 @@
 import { Button } from '@consta/uikit/Button'
+import { Combobox } from '@consta/uikit/Combobox'
 import { Modal } from '@consta/uikit/Modal'
-import { Select } from '@consta/uikit/Select'
 import { Text } from '@consta/uikit/Text'
+import { Folder, FolderUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
-import { useStorageStore } from '@/entities/Storage'
+import { type FolderTree, useStorageStore } from '@/entities/Storage'
 
 interface RestoreFileModalProps {
 	isOpen: boolean
@@ -15,23 +16,44 @@ interface RestoreFileModalProps {
 }
 
 interface FolderOption {
-	value: string | null
+	id: string | null
 	label: string
+	ancestorHasSibling: boolean[]
+	isLast: boolean
+}
+
+const flattenTreeForDisplay = (
+	nodes: FolderTree[],
+	parentLineage: boolean[] = [],
+	includeRoot = true
+): FolderOption[] => {
+	let options: FolderOption[] = includeRoot
+		? [{ id: null, label: 'Корневая папка', ancestorHasSibling: [], isLast: true }]
+		: []
+
+	nodes.forEach((node, index) => {
+		const isLast = index === nodes.length - 1
+		options.push({
+			id: node.id,
+			label: node.name,
+			ancestorHasSibling: parentLineage,
+			isLast: isLast
+		})
+
+		if (node.children && node.children.length > 0) {
+			const nextLineage = [...parentLineage, !isLast]
+			options = options.concat(flattenTreeForDisplay(node.children, nextLineage, false))
+		}
+	})
+
+	return options
 }
 
 export const RestoreFileModal = ({ isOpen, fileId, fileName, onClose }: RestoreFileModalProps) => {
 	const { folderTree, restoreFile, fetchFolderTree } = useStorageStore()
-	const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
+	const [selectedFolder, setSelectedFolder] = useState<FolderOption | null>(null)
+	const [folderOptions, setFolderOptions] = useState<FolderOption[]>([])
 	const [isLoading, setIsLoading] = useState(false)
-
-	// Создаем опции для выбора папки
-	const folderOptions: FolderOption[] = [
-		{ value: null, label: 'Корневая папка' },
-		...folderTree.map(folder => ({
-			value: folder.id,
-			label: folder.name
-		}))
-	]
 
 	useEffect(() => {
 		if (isOpen) {
@@ -39,10 +61,18 @@ export const RestoreFileModal = ({ isOpen, fileId, fileName, onClose }: RestoreF
 		}
 	}, [isOpen, fetchFolderTree])
 
+	useEffect(() => {
+		const flatFolders = flattenTreeForDisplay(folderTree)
+		setFolderOptions(flatFolders)
+		if (flatFolders.length > 0) {
+			setSelectedFolder(flatFolders[0])
+		}
+	}, [folderTree])
+
 	const handleRestore = async () => {
 		setIsLoading(true)
 		try {
-			const result = await restoreFile(fileId, { folderId: selectedFolderId })
+			const result = await restoreFile(fileId, { folderId: selectedFolder?.id ?? null })
 			if (result.success) {
 				toast.success(`Файл "${fileName}" восстановлен`)
 				onClose()
@@ -57,7 +87,7 @@ export const RestoreFileModal = ({ isOpen, fileId, fileName, onClose }: RestoreF
 	}
 
 	const handleClose = () => {
-		setSelectedFolderId(null)
+		setSelectedFolder(null)
 		onClose()
 	}
 
@@ -76,12 +106,45 @@ export const RestoreFileModal = ({ isOpen, fileId, fileName, onClose }: RestoreF
 					<Text size='s' weight='medium' className='mb-2'>
 						Выберите папку для восстановления:
 					</Text>
-					<Select
+					<Combobox
 						items={folderOptions}
-						value={folderOptions.find(option => option.value === selectedFolderId)}
-						onChange={value => setSelectedFolderId(value?.value ?? null)}
+						value={selectedFolder}
+						onChange={value => setSelectedFolder(value)}
 						getItemLabel={item => item.label}
-						getItemKey={item => item.value ?? 'root'}
+						getItemKey={item => item.id ?? 'root'}
+						renderItem={({ item, active, hovered, onClick, onMouseEnter, ref }) => (
+							<div
+								ref={ref}
+								onMouseEnter={onMouseEnter}
+								onClick={onClick}
+								className={`flex cursor-pointer items-center p-2 ${active ? 'bg-blue-100' : ''} ${
+									hovered ? 'bg-gray-100' : ''
+								}`}
+							>
+								{item.id === null ? (
+									<>
+										<FolderUp size={16} className='mr-2' />
+										<span>{item.label}</span>
+									</>
+								) : (
+									<>
+										{item.ancestorHasSibling.map((hasSibling, i) => (
+											<span
+												key={i}
+												className='inline-block w-5 text-center font-mono text-gray-400'
+											>
+												{hasSibling ? '│' : ' '}
+											</span>
+										))}
+										<span className='inline-block w-5 text-center font-mono text-gray-400'>
+											{item.isLast ? '└' : '├'}─
+										</span>
+										<Folder size={16} className='mr-2' />
+										<span>{item.label}</span>
+									</>
+								)}
+							</div>
+						)}
 						placeholder='Выберите папку'
 						size='s'
 					/>
@@ -89,13 +152,7 @@ export const RestoreFileModal = ({ isOpen, fileId, fileName, onClose }: RestoreF
 
 				<div className='flex justify-end gap-3'>
 					<Button label='Отмена' view='clear' size='s' onClick={handleClose} disabled={isLoading} />
-					<Button
-						label='Восстановить'
-						view='primary'
-						size='s'
-						onClick={handleRestore}
-						loading={isLoading}
-					/>
+					<Button label='Восстановить' view='primary' onClick={handleRestore} loading={isLoading} />
 				</div>
 			</div>
 		</Modal>

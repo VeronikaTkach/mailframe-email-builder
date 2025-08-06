@@ -17,7 +17,7 @@ export const createBaseSlice: StorageStateCreator = () => {
 				path: [],
 				parentId: null,
 				page: 1,
-				limit: 20,
+				limit: 100,
 				totalPages: 1
 			}
 		} as StorageItems,
@@ -42,7 +42,7 @@ export const createBaseSlice: StorageStateCreator = () => {
 			sortBy: 'createdAt' as const,
 			sortOrder: 'desc' as const,
 			page: 1,
-			limit: 20
+			limit: 100
 		},
 
 		// Состояния загрузки и ошибки

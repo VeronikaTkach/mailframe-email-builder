@@ -3,6 +3,7 @@ import { Combobox } from '@consta/uikit/Combobox'
 import { Layout } from '@consta/uikit/Layout'
 import { Modal } from '@consta/uikit/Modal'
 import { Text } from '@consta/uikit/Text'
+import { Folder, FolderUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -19,20 +20,34 @@ interface MoveItemModalProps {
 type FolderOption = {
 	id: string | null
 	label: string
-	level: number
+	ancestorHasSibling: boolean[]
+	isLast: boolean
 }
 
-const flattenFolderTree = (nodes: FolderTree[], level = 0, includeRoot = true): FolderOption[] => {
+const flattenTreeForDisplay = (
+	nodes: FolderTree[],
+	parentLineage: boolean[] = [],
+	includeRoot = true
+): FolderOption[] => {
 	let options: FolderOption[] = includeRoot
-		? [{ id: null, label: 'В корневую папку', level: 0 }]
+		? [{ id: null, label: 'В корневую папку', ancestorHasSibling: [], isLast: true }]
 		: []
 
-	for (const node of nodes) {
-		options.push({ id: node.id, label: node.name, level })
+	nodes.forEach((node, index) => {
+		const isLast = index === nodes.length - 1
+		options.push({
+			id: node.id,
+			label: node.name,
+			ancestorHasSibling: parentLineage,
+			isLast: isLast
+		})
+
 		if (node.children && node.children.length > 0) {
-			options = options.concat(flattenFolderTree(node.children, level + 1, false))
+			const nextLineage = [...parentLineage, !isLast]
+			options = options.concat(flattenTreeForDisplay(node.children, nextLineage, false))
 		}
-	}
+	})
+
 	return options
 }
 
@@ -47,7 +62,8 @@ export const MoveItemModal = ({
 	const [targetFolder, setTargetFolder] = useState<FolderOption | null>({
 		id: null,
 		label: 'В корневую папку',
-		level: 0
+		ancestorHasSibling: [],
+		isLast: true
 	})
 	const [folderOptions, setFolderOptions] = useState<FolderOption[]>([])
 
@@ -58,7 +74,9 @@ export const MoveItemModal = ({
 	}, [isOpen, fetchFolderTree])
 
 	useEffect(() => {
-		setFolderOptions(flattenFolderTree(folderTree))
+		const flatFolders = flattenTreeForDisplay(folderTree)
+		setFolderOptions(flatFolders)
+		setTargetFolder(flatFolders[0])
 	}, [folderTree])
 
 	const handleSubmit = async () => {
@@ -86,8 +104,9 @@ export const MoveItemModal = ({
 				<Combobox
 					items={folderOptions}
 					value={targetFolder}
-					onChange={setTargetFolder}
+					onChange={value => setTargetFolder(value)}
 					placeholder='Выберите папку'
+					size='s'
 					getItemLabel={item => item.label}
 					getItemKey={item => item.id || 'root'}
 					renderItem={({ item, active, hovered, onClick, onMouseEnter, ref }) => (
@@ -95,12 +114,29 @@ export const MoveItemModal = ({
 							ref={ref}
 							onMouseEnter={onMouseEnter}
 							onClick={onClick}
-							className={`cursor-pointer p-2 ${active ? 'bg-blue-100' : ''} ${
+							className={`flex cursor-pointer items-center p-2 ${active ? 'bg-blue-100' : ''} ${
 								hovered ? 'bg-gray-100' : ''
 							}`}
-							style={{ paddingLeft: `${item.level * 20 + 8}px` }}
 						>
-							{item.label}
+							{item.id === null ? (
+								<>
+									<FolderUp size={16} className='mr-2' />
+									<span>{item.label}</span>
+								</>
+							) : (
+								<>
+									{item.ancestorHasSibling.map((hasSibling, i) => (
+										<span key={i} className='inline-block w-5 text-center font-mono text-gray-400'>
+											{hasSibling ? '│' : ' '}
+										</span>
+									))}
+									<span className='inline-block w-5 text-center font-mono text-gray-400'>
+										{item.isLast ? '└' : '├'}─
+									</span>
+									<Folder size={16} className='mr-2' />
+									<span>{item.label}</span>
+								</>
+							)}
 						</div>
 					)}
 					className='mb-6'

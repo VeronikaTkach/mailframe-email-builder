@@ -43,23 +43,24 @@ export const StorageModalHeader = ({ onClose }: StorageModalHeaderProps) => {
 					<StorageBreadcrumbs />
 				</div>
 
-				<div className='flex w-1/3 items-center'>
-					<StorageSearch />
+				<div className='flex items-center gap-2'>
+					{/* Кнопка очистки корзины */}
+					{isTrashView && filesCount > 0 && (
+						<Button
+							view='primary'
+							iconLeft={IconTrash}
+							label='Очистить'
+							size='s'
+							onClick={() => setIsEmptyTrashModalOpen(true)}
+							style={{
+								background: 'var(--color-bg-alert)'
+							}}
+						/>
+					)}
+					<div className='flex items-center'>
+						<StorageSearch />
+					</div>
 				</div>
-
-				{/* Кнопка очистки корзины */}
-				{isTrashView && filesCount > 0 && (
-					<Button
-						view='primary'
-						iconLeft={IconTrash}
-						label='Очистить'
-						size='s'
-						onClick={() => setIsEmptyTrashModalOpen(true)}
-						style={{
-							background: 'var(--color-bg-alert)'
-						}}
-					/>
-				)}
 			</header>
 
 			<EmptyTrashModal
