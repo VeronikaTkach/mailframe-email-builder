@@ -1,205 +1,14 @@
 'use client'
 
+import { Loader } from '@consta/uikit/Loader'
 import type { NodeViewProps } from '@tiptap/react'
 import { NodeViewWrapper } from '@tiptap/react'
 import * as React from 'react'
+import { toast } from 'sonner'
 
+import { useFileUpload } from '@/shared/lib/UploadFile'
 import { isValidPosition } from '@/shared/lib/tiptap'
-import { CloseIcon } from '@/shared/ui/tiptap/icons/close-icon'
 import '@/shared/ui/tiptap/node/image-upload-node/image-upload-node.scss'
-import { Button } from '@/shared/ui/tiptap/primitive/button'
-
-export interface FileItem {
-	/**
-	 * Unique identifier for the file item
-	 */
-	id: string
-	/**
-	 * The actual File object being uploaded
-	 */
-	file: File
-	/**
-	 * Current upload progress as a percentage (0-100)
-	 */
-	progress: number
-	/**
-	 * Current status of the file upload process
-	 * @default "uploading"
-	 */
-	status: 'uploading' | 'success' | 'error'
-
-	/**
-	 * URL to the uploaded file, available after successful upload
-	 * @optional
-	 */
-	url?: string
-	/**
-	 * Controller that can be used to abort the upload process
-	 * @optional
-	 */
-	abortController?: AbortController
-}
-
-export interface UploadOptions {
-	/**
-	 * Maximum allowed file size in bytes
-	 */
-	maxSize: number
-	/**
-	 * Maximum number of files that can be uploaded
-	 */
-	limit: number
-	/**
-	 * String specifying acceptable file types (MIME types or extensions)
-	 * @example ".jpg,.png,image/jpeg" or "image/*"
-	 */
-	accept: string
-	/**
-	 * Function that handles the actual file upload process
-	 * @param {File} file - The file to be uploaded
-	 * @param {Function} onProgress - Callback function to report upload progress
-	 * @param {AbortSignal} signal - Signal that can be used to abort the upload
-	 * @returns {Promise<string>} Promise resolving to the URL of the uploaded file
-	 */
-	upload: (
-		file: File,
-		onProgress: (event: { progress: number }) => void,
-		signal: AbortSignal
-	) => Promise<string>
-	/**
-	 * Callback triggered when a file is uploaded successfully
-	 * @param {string} url - URL of the successfully uploaded file
-	 * @optional
-	 */
-	onSuccess?: (url: string) => void
-	/**
-	 * Callback triggered when an error occurs during upload
-	 * @param {Error} error - The error that occurred
-	 * @optional
-	 */
-	onError?: (error: Error) => void
-}
-
-/**
- * Custom hook for managing multiple file uploads with progress tracking and cancellation
- */
-function useFileUpload(options: UploadOptions) {
-	const [fileItems, setFileItems] = React.useState<FileItem[]>([])
-
-	const uploadFile = async (file: File): Promise<string | null> => {
-		if (file.size > options.maxSize) {
-			const error = new Error(
-				`File size exceeds maximum allowed (${options.maxSize / 1024 / 1024}MB)`
-			)
-			options.onError?.(error)
-			return null
-		}
-
-		const abortController = new AbortController()
-		const fileId = crypto.randomUUID()
-
-		const newFileItem: FileItem = {
-			id: fileId,
-			file,
-			progress: 0,
-			status: 'uploading',
-			abortController
-		}
-
-		setFileItems(prev => [...prev, newFileItem])
-
-		try {
-			if (!options.upload) {
-				throw new Error('Upload function is not defined')
-			}
-
-			const url = await options.upload(
-				file,
-				(event: { progress: number }) => {
-					setFileItems(prev =>
-						prev.map(item => (item.id === fileId ? { ...item, progress: event.progress } : item))
-					)
-				},
-				abortController.signal
-			)
-
-			if (!url) throw new Error('Upload failed: No URL returned')
-
-			if (!abortController.signal.aborted) {
-				setFileItems(prev =>
-					prev.map(item =>
-						item.id === fileId ? { ...item, status: 'success', url, progress: 100 } : item
-					)
-				)
-				options.onSuccess?.(url)
-				return url
-			}
-
-			return null
-		} catch (error) {
-			if (!abortController.signal.aborted) {
-				setFileItems(prev =>
-					prev.map(item => (item.id === fileId ? { ...item, status: 'error', progress: 0 } : item))
-				)
-				options.onError?.(error instanceof Error ? error : new Error('Upload failed'))
-			}
-			return null
-		}
-	}
-
-	const uploadFiles = async (files: File[]): Promise<string[]> => {
-		if (!files || files.length === 0) {
-			options.onError?.(new Error('No files to upload'))
-			return []
-		}
-
-		if (options.limit && files.length > options.limit) {
-			options.onError?.(
-				new Error(`Maximum ${options.limit} file${options.limit === 1 ? '' : 's'} allowed`)
-			)
-			return []
-		}
-
-		// Upload all files concurrently
-		const uploadPromises = files.map(file => uploadFile(file))
-		const results = await Promise.all(uploadPromises)
-
-		// Filter out null results (failed uploads)
-		return results.filter((url): url is string => url !== null)
-	}
-
-	const removeFileItem = (fileId: string) => {
-		setFileItems(prev => {
-			const fileToRemove = prev.find(item => item.id === fileId)
-			if (fileToRemove?.abortController) {
-				fileToRemove.abortController.abort()
-			}
-			if (fileToRemove?.url) {
-				URL.revokeObjectURL(fileToRemove.url)
-			}
-			return prev.filter(item => item.id !== fileId)
-		})
-	}
-
-	const clearAllFiles = () => {
-		fileItems.forEach(item => {
-			if (item.abortController) {
-				item.abortController.abort()
-			}
-			if (item.url) {
-				URL.revokeObjectURL(item.url)
-			}
-		})
-		setFileItems([])
-	}
-
-	return {
-		fileItems,
-		uploadFiles,
-		removeFileItem,
-		clearAllFiles
-	}
-}
 
 const CloudUploadIcon: React.FC = () => (
 	<svg
@@ -257,22 +66,10 @@ const FileCornerIcon: React.FC = () => (
 )
 
 interface ImageUploadDragAreaProps {
-	/**
-	 * Callback function triggered when files are dropped or selected
-	 * @param {File[]} files - Array of File objects that were dropped or selected
-	 */
 	onFile: (files: File[]) => void
-	/**
-	 * Optional child elements to render inside the drag area
-	 * @optional
-	 * @default undefined
-	 */
 	children?: React.ReactNode
 }
 
-/**
- * A component that creates a drag-and-drop area for image uploads
- */
 const ImageUploadDragArea: React.FC<ImageUploadDragAreaProps> = ({ onFile, children }) => {
 	const [isDragOver, setIsDragOver] = React.useState(false)
 	const [isDragActive, setIsDragActive] = React.useState(false)
@@ -304,31 +101,17 @@ const ImageUploadDragArea: React.FC<ImageUploadDragAreaProps> = ({ onFile, child
 		setIsDragActive(false)
 		setIsDragOver(false)
 
-		// Проверяем, есть ли перетаскиваемые ссылки (изображения из интернета)
-		const html = e.dataTransfer.getData('text/html')
-		if (html) {
-			const parser = new DOMParser()
-			const doc = parser.parseFromString(html, 'text/html')
-			const img = doc.querySelector('img')
-			if (img && img.src) {
-				// Вызываем onFile с "файлом-пустышкой", передавая URL в имени
-				onFile([new File([], img.src, { type: 'image/link' })])
-				return
-			}
+		const files = Array.from(e.dataTransfer.files)
+		if (files.length > 0) {
+			onFile(files)
 		}
-
-		const url = e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain')
-		if (url && url.match(/\.(jpeg|jpg|gif|png|webp|svg)$/i)) {
-			onFile([new File([], url, { type: 'image/link' })])
-			return
-		}
-
-		// Если это не ссылка на изображение, ничего не делаем
 	}
 
 	return (
 		<div
-			className={`tiptap-image-upload-drag-area ${isDragActive ? 'drag-active' : ''} ${isDragOver ? 'drag-over' : ''}`}
+			className={`tiptap-image-upload-drag-area ${isDragActive ? 'drag-active' : ''} ${
+				isDragOver ? 'drag-over' : ''
+			}`}
 			onDragEnter={handleDragEnter}
 			onDragLeave={handleDragLeave}
 			onDragOver={handleDragOver}
@@ -339,68 +122,7 @@ const ImageUploadDragArea: React.FC<ImageUploadDragAreaProps> = ({ onFile, child
 	)
 }
 
-interface ImageUploadPreviewProps {
-	/**
-	 * The file item to preview
-	 */
-	fileItem: FileItem
-	/**
-	 * Callback to remove this file from upload queue
-	 */
-	onRemove: () => void
-}
-
-/**
- * Component that displays a preview of an uploading file with progress
- */
-const ImageUploadPreview: React.FC<ImageUploadPreviewProps> = ({ fileItem, onRemove }) => {
-	const formatFileSize = (bytes: number) => {
-		if (bytes === 0) return '0 Bytes'
-		const k = 1024
-		const sizes = ['Bytes', 'KB', 'MB', 'GB']
-		const i = Math.floor(Math.log(bytes) / Math.log(k))
-		return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`
-	}
-
-	return (
-		<div className='tiptap-image-upload-preview'>
-			{fileItem.status === 'uploading' && (
-				<div className='tiptap-image-upload-progress' style={{ width: `${fileItem.progress}%` }} />
-			)}
-
-			<div className='tiptap-image-upload-preview-content'>
-				<div className='tiptap-image-upload-file-info'>
-					<div className='tiptap-image-upload-file-icon'>
-						<CloudUploadIcon />
-					</div>
-					<div className='tiptap-image-upload-details'>
-						<span className='tiptap-image-upload-text'>{fileItem.file.name}</span>
-						<span className='tiptap-image-upload-subtext'>
-							{formatFileSize(fileItem.file.size)}
-						</span>
-					</div>
-				</div>
-				<div className='tiptap-image-upload-actions'>
-					{fileItem.status === 'uploading' && (
-						<span className='tiptap-image-upload-progress-text'>{fileItem.progress}%</span>
-					)}
-					<Button
-						type='button'
-						data-style='ghost'
-						onClick={e => {
-							e.stopPropagation()
-							onRemove()
-						}}
-					>
-						<CloseIcon className='tiptap-button-icon' />
-					</Button>
-				</div>
-			</div>
-		</div>
-	)
-}
-
-const DropZoneContent: React.FC<{ maxSize: number; limit: number }> = ({ maxSize, limit }) => (
+const DropZoneContent: React.FC<{ maxSize: number }> = ({ maxSize }) => (
 	<>
 		<div className='tiptap-image-upload-dropzone'>
 			<FileIcon />
@@ -411,120 +133,84 @@ const DropZoneContent: React.FC<{ maxSize: number; limit: number }> = ({ maxSize
 		</div>
 
 		<div className='tiptap-image-upload-content'>
-			<span className='tiptap-image-upload-text'>Перетащите изображение</span>
+			<span className='tiptap-image-upload-text'>
+				<em>Нажмите для загрузки</em> или перетащите файлы сюда
+			</span>
 			<span className='tiptap-image-upload-subtext'>
-				Максимум {limit} файл{limit === 1 ? '' : 'а'}, до {maxSize / 1024 / 1024}МБ.
+				Максимум 1 файл, {maxSize / 1024 / 1024}мб.
 			</span>
 		</div>
 	</>
 )
 
 export const ImageUploadNode: React.FC<NodeViewProps> = props => {
-	const { accept, limit, maxSize } = props.node.attrs
+	const { accept, maxSize } = props.node.attrs
 	const inputRef = React.useRef<HTMLInputElement>(null)
-	const extension = props.extension
+	const { upload, isLoading } = useFileUpload()
 
-	const uploadOptions: UploadOptions = {
-		maxSize,
-		limit,
-		accept,
-		upload: extension.options.upload,
-		onSuccess: extension.options.onSuccess,
-		onError: extension.options.onError
-	}
-
-	const { fileItems, uploadFiles, removeFileItem, clearAllFiles } = useFileUpload(uploadOptions)
-
-	const handleUpload = async (files: File[]) => {
-		if (files.length > 0 && files[0].type === 'image/link') {
-			const url = files[0].name
-			const pos = props.getPos()
-			if (isValidPosition(pos)) {
-				props.editor
-					.chain()
-					.focus()
-					.deleteRange({ from: pos, to: pos + 1 })
-					.insertContentAt(pos, {
-						type: 'image',
-						attrs: { src: url, alt: 'image' }
-					})
-					.run()
-			}
+	const handleUpload = async (file: File) => {
+		if (!file) {
 			return
 		}
 
-		const urls = await uploadFiles(files)
+		if (file.size > maxSize) {
+			toast.error(`Файл не может быть больше ${maxSize / 1024 / 1024}мб`)
+			return
+		}
 
-		if (urls.length > 0) {
+		const result = await upload(file)
+
+		if (result && result.url) {
 			const pos = props.getPos()
 
 			if (isValidPosition(pos)) {
-				const imageNodes = urls.map((url, index) => {
-					const filename = files[index]?.name.replace(/\.[^/.]+$/, '') || 'unknown'
-					return {
-						type: 'image',
-						attrs: { src: url, alt: filename, title: filename }
-					}
-				})
+				const { url, name } = result
+				const alt = name.replace(/\.[^/.]+$/, '')
+				const imageNode = {
+					type: 'image',
+					attrs: { src: url, alt, title: alt }
+				}
 
 				props.editor
 					.chain()
 					.focus()
 					.deleteRange({ from: pos, to: pos + 1 })
-					.insertContentAt(pos, imageNodes)
+					.insertContentAt(pos, imageNode)
 					.run()
 			}
+		}
+	}
+
+	const handleFileSelect = (files: File[]) => {
+		if (files.length > 0) {
+			handleUpload(files[0])
 		}
 	}
 
 	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const files = e.target.files
-		if (!files || files.length === 0) {
-			extension.options.onError?.(new Error('No file selected'))
-			return
+		if (files) {
+			handleFileSelect(Array.from(files))
 		}
-		handleUpload(Array.from(files))
 	}
 
-	const hasFiles = fileItems.length > 0
+	const handleClick = () => {
+		if (inputRef.current && !isLoading) {
+			inputRef.current.value = ''
+			inputRef.current.click()
+		}
+	}
 
 	return (
-		<NodeViewWrapper
-			className='tiptap-image-upload'
-			tabIndex={0}
-			onClick={(e: React.MouseEvent) => e.preventDefault()}
-		>
-			{!hasFiles && (
-				<ImageUploadDragArea onFile={handleUpload}>
-					<DropZoneContent maxSize={maxSize} limit={limit} />
-				</ImageUploadDragArea>
-			)}
-
-			{hasFiles && (
-				<div className='tiptap-image-upload-previews'>
-					{fileItems.length > 1 && (
-						<div className='tiptap-image-upload-header'>
-							<span>Загрузка {fileItems.length} файлов</span>
-							<Button
-								type='button'
-								data-style='ghost'
-								onClick={e => {
-									e.stopPropagation()
-									clearAllFiles()
-								}}
-							>
-								Очистить все
-							</Button>
-						</div>
-					)}
-					{fileItems.map(fileItem => (
-						<ImageUploadPreview
-							key={fileItem.id}
-							fileItem={fileItem}
-							onRemove={() => removeFileItem(fileItem.id)}
-						/>
-					))}
+		<NodeViewWrapper className='tiptap-image-upload' tabIndex={0} onClick={handleClick}>
+			{isLoading ? (
+				<div className='tiptap-image-upload-loader'>
+					<Loader />
 				</div>
+			) : (
+				<ImageUploadDragArea onFile={handleFileSelect}>
+					<DropZoneContent maxSize={maxSize} />
+				</ImageUploadDragArea>
 			)}
 
 			<input
@@ -532,8 +218,9 @@ export const ImageUploadNode: React.FC<NodeViewProps> = props => {
 				name='file'
 				accept={accept}
 				type='file'
-				multiple={limit > 1}
+				multiple={false}
 				onChange={handleChange}
+				style={{ display: 'none' }}
 				onClick={(e: React.MouseEvent<HTMLInputElement>) => e.stopPropagation()}
 			/>
 		</NodeViewWrapper>
