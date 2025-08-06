@@ -69,13 +69,17 @@ export const FileCard = ({ file, onClick, onSelect, isSelected = false }: FileCa
 
 			{/* Информация о файле */}
 			<div className='flex flex-1 flex-col'>
-				<Text size='s' truncate className='font-medium'>
-					{file.name}
-				</Text>
-
-				<div className='mt-1 flex items-center justify-between'>
-					<Text size='xs' view='secondary' className='uppercase'>
+				<div className='flex items-center justify-between'>
+					<Text size='s' truncate className='font-medium'>
+						{file.name}
+					</Text>
+					<Text size='xs' view='secondary'>
 						{fileExtension}
+					</Text>
+				</div>
+				<div className='mt-1 flex items-center justify-between'>
+					<Text size='xs' view='secondary'>
+						{file.metadata?.width}x{file.metadata?.height}px
 					</Text>
 					<Text size='xs' view='secondary'>
 						{formatFileSize(file.size)}

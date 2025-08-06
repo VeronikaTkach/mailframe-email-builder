@@ -4,6 +4,8 @@ import { Layout } from '@consta/uikit/Layout'
 import { Modal } from '@consta/uikit/Modal'
 import { Text } from '@consta/uikit/Text'
 
+import { formatFileSize } from '@/entities/Storage'
+
 interface UploadFilesModalProps {
 	isOpen: boolean
 	onClose: () => void
@@ -86,7 +88,7 @@ export const UploadFilesModal = ({
 												<div className='flex items-center gap-2'>
 													<Text size='s'>{file.name}</Text>
 													<Text size='xs' view='secondary'>
-														({(file.size / 1024).toFixed(1)} КБ)
+														({formatFileSize(file.size)})
 													</Text>
 												</div>
 												<Button
