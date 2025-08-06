@@ -32,18 +32,7 @@ export const createNavigationSlice: StorageStateCreator = (set, get) => ({
 
 	setSortParams: (sortBy: 'name' | 'createdAt' | 'size', sortOrder: 'asc' | 'desc') => {
 		set(state => ({
-			queryParams: { ...state.queryParams, sortBy, sortOrder }
-		}))
-		get().fetchStorageItems()
-	},
-
-	toggleFavoritesOnly: () => {
-		set(state => ({
-			queryParams: {
-				...state.queryParams,
-				onlyFavorites: !state.queryParams.onlyFavorites,
-				page: 1
-			}
+			queryParams: { ...state.queryParams, sortBy, sortOrder, page: 1 }
 		}))
 		get().fetchStorageItems()
 	},

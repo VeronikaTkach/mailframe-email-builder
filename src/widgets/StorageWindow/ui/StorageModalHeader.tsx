@@ -4,8 +4,9 @@ import { Button } from '@consta/uikit/Button'
 import { Text } from '@consta/uikit/Text'
 import { useState } from 'react'
 
-import { EmptyTrashModal } from '@/features/Storage'
+import { EmptyTrashModal, StorageSearch } from '@/features/Storage'
 
+import { StorageBreadcrumbs } from './StorageBreadcrumbs'
 import { useStorageStore } from '@/entities/Storage'
 
 interface StorageModalHeaderProps {
@@ -39,6 +40,11 @@ export const StorageModalHeader = ({ onClose }: StorageModalHeaderProps) => {
 					<Text size='xl' view='primary' weight='bold'>
 						Хранилище
 					</Text>
+					<StorageBreadcrumbs />
+				</div>
+
+				<div className='flex w-1/3 items-center'>
+					<StorageSearch />
 				</div>
 
 				{/* Кнопка очистки корзины */}

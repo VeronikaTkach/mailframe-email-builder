@@ -9,12 +9,13 @@ import { StorageProvider, useStorageStore } from '@/entities/Storage'
 
 // Компонент-обертка для инициализации данных
 const StorageInitializer = ({ isOpen }: { isOpen: boolean }) => {
-	const { setActiveView } = useStorageStore()
+	const { setActiveView, fetchStorageStats } = useStorageStore()
 
 	// При открытии модалки загружаем данные
 	useEffect(() => {
 		if (isOpen) {
 			setActiveView('files')
+			fetchStorageStats()
 		}
 	}, [isOpen, setActiveView])
 

@@ -109,7 +109,6 @@ export interface StorageState {
 	navigateUp: () => void
 	setSearchQuery: (query: string) => void
 	setSortParams: (sortBy: 'name' | 'createdAt' | 'size', sortOrder: 'asc' | 'desc') => void
-	toggleFavoritesOnly: () => void
 	setPage: (page: number) => void
 	setActiveView: (view: ActiveView) => void
 

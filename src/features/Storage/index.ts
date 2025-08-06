@@ -1,5 +1,6 @@
 export * from './CreateFolder'
 export * from './FileActions'
 export * from './FolderActions'
+export * from './SearchAndFilter'
 export * from './TrashActions'
 export * from './UploadFiles'

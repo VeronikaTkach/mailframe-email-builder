@@ -2,6 +2,8 @@ import { handleApiError } from '@/shared/api'
 
 import type {
 	MoveFilePayload,
+	PaginatedResponse,
+	StorageFile,
 	StorageItems,
 	ToggleFavoritePayload,
 	UpdateFilePayload
@@ -19,12 +21,59 @@ export const createFilesSlice: StorageStateCreator = (set, get) => ({
 			loading: { ...get().loading, items: true }
 		})
 		try {
-			const data = await storageApi.getStorageItems(get().queryParams)
-			set({
-				items: data,
-				currentFolderId: get().queryParams.parentId,
-				loading: { ...get().loading, items: false }
-			})
+			const queryParams = get().queryParams
+
+			// Если есть поисковый запрос, ищем по всем файлам
+			if (queryParams.search) {
+				const response: PaginatedResponse<StorageFile> = await filesApi.getFiles(queryParams)
+				const itemsData: StorageItems = {
+					files: response.data,
+					folders: [], // При поиске папки не отображаем
+					meta: {
+						totalFiles: response.meta.total,
+						path: [{ id: null, name: 'Результаты поиска' }],
+						parentId: null,
+						page: response.meta.page,
+						limit: response.meta.limit,
+						totalPages: response.meta.totalPages
+					}
+				}
+				set({
+					items: itemsData,
+					currentFolderId: null, // Сбрасываем текущую папку при поиске
+					loading: { ...get().loading, items: false }
+				})
+			} else {
+				// Если сортировка по размеру, получаем только файлы
+				if (queryParams.sortBy === 'size') {
+					const filesResponse = await filesApi.getFiles(queryParams)
+					const itemsData: StorageItems = {
+						files: filesResponse.data,
+						folders: [],
+						meta: {
+							totalFiles: filesResponse.meta.total,
+							path: get().items.meta.path,
+							parentId: queryParams.parentId || null,
+							page: filesResponse.meta.page,
+							limit: filesResponse.meta.limit,
+							totalPages: filesResponse.meta.totalPages
+						}
+					}
+					set({
+						items: itemsData,
+						currentFolderId: queryParams.parentId,
+						loading: { ...get().loading, items: false }
+					})
+				} else {
+					// Иначе, загружаем содержимое текущей папки
+					const data = await storageApi.getStorageItems(queryParams)
+					set({
+						items: data,
+						currentFolderId: queryParams.parentId,
+						loading: { ...get().loading, items: false }
+					})
+				}
+			}
 			return { success: true }
 		} catch (error) {
 			const errorResponse = handleApiError(error)

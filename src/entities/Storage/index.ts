@@ -1,4 +1,5 @@
 export * from './api'
+export { useStorageNavigation } from './model/hooks/useStorageNavigation'
 export { StorageProvider, useStorageStore, type ActiveView } from './model/storage.store'
 export { formatFileSize } from './model/utils/formatFileSize'
 export { FileCard, FileTypeIcon, FolderCard } from './ui'

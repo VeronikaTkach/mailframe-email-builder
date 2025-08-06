@@ -8,11 +8,17 @@ import {
 } from '@/features/Storage'
 
 import { StorageModalSkeleton } from './StorageModalSkeleton'
-import { type StorageFile, type StorageFolder, useStorageStore } from '@/entities/Storage'
+import {
+	type StorageFile,
+	type StorageFolder,
+	useStorageNavigation,
+	useStorageStore
+} from '@/entities/Storage'
 
 export const StorageModalContent = () => {
 	const { items, loading, activeView, trashedFiles, selectFile, selectFolder, selectedItems } =
 		useStorageStore()
+	const { navigateToFolder } = useStorageNavigation()
 
 	const isLoading = activeView === 'trash' ? loading.trashedFiles : loading.items
 	const currentItems =
@@ -65,7 +71,7 @@ export const StorageModalContent = () => {
 									>
 										<FolderCardWithActions
 											folder={folder}
-											onClick={(folder: StorageFolder) => console.log('Открыть папку', folder)}
+											onClick={() => navigateToFolder(folder.id)}
 											onSelect={handleSelectFolder}
 											isSelected={selectedItems.folders.includes(folder.id)}
 										/>

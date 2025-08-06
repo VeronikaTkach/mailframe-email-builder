@@ -9,7 +9,7 @@ import React from 'react'
 
 import { CreateFolderModal, UploadFilesContainer, useCreateFolder } from '@/features/Storage'
 
-import { type ActiveView, useStorageStore } from '@/entities/Storage'
+import { type ActiveView, formatFileSize, useStorageStore } from '@/entities/Storage'
 
 type IconComponent = React.FC<React.SVGProps<SVGSVGElement> & { size: 's' | 'm' | 'xs' | 'l' }>
 interface NavItemProps {
@@ -49,7 +49,7 @@ const NavItem: React.FC<NavItemProps> = ({ icon: Icon, label, view, isActive, on
 }
 
 export const StorageModalNavigation = () => {
-	const { activeView, setActiveView } = useStorageStore()
+	const { activeView, setActiveView, stats } = useStorageStore()
 	const {
 		isModalOpen: isCreateFolderModalOpen,
 		loading: createFolderLoading,
@@ -99,6 +99,12 @@ export const StorageModalNavigation = () => {
 					onClick={setActiveView}
 				/>
 			))}
+
+			<Text size='s' view='secondary' weight='regular' className='mt-auto'>
+				Всего файлов: {stats?.totalFiles}
+				<br />
+				Использовано: {formatFileSize(stats?.totalSize ?? 0)}
+			</Text>
 
 			<CreateFolderModal
 				isOpen={isCreateFolderModalOpen}
