@@ -1,28 +1,65 @@
 import { IconClose } from '@consta/icons/IconClose'
+import { IconTrash } from '@consta/icons/IconTrash'
 import { Button } from '@consta/uikit/Button'
 import { Text } from '@consta/uikit/Text'
+import { useState } from 'react'
 
-export const StorageModalHeader = ({ onClose }: { onClose: () => void }) => {
+import { EmptyTrashModal } from '@/features/Storage'
+
+import { useStorageStore } from '@/entities/Storage'
+
+interface StorageModalHeaderProps {
+	onClose: () => void
+}
+
+export const StorageModalHeader = ({ onClose }: StorageModalHeaderProps) => {
+	const { activeView, trashedFiles } = useStorageStore()
+	const [isEmptyTrashModalOpen, setIsEmptyTrashModalOpen] = useState(false)
+
+	const filesCount = trashedFiles.items.length
+	const isTrashView = activeView === 'trash'
+
 	return (
-		<header className='flex w-full items-center justify-between border-b border-gray-200 bg-white px-8 py-5 shadow-sm'>
-			<div className='flex min-w-0 items-center gap-4'>
-				<Button
-					view='secondary'
-					iconLeft={IconClose}
-					size='s'
-					className='rounded-full border border-gray-200'
-					style={{
-						boxShadow: '0px 2px 8px 0px rgba(0,32,51,0.16)',
-						border: '1px solid #E5E6EB',
-						width: '40px',
-						height: '40px'
-					}}
-					onClick={() => onClose()}
-				/>
-				<Text size='xl' view='primary' weight='bold'>
-					Хранилище
-				</Text>
-			</div>
-		</header>
+		<>
+			<header className='flex w-full items-center justify-between border-b border-gray-200 bg-white px-8 py-5 shadow-sm'>
+				<div className='flex min-w-0 items-center gap-4'>
+					<Button
+						view='secondary'
+						iconLeft={IconClose}
+						size='s'
+						className='rounded-full border border-gray-200'
+						style={{
+							boxShadow: '0px 2px 8px 0px rgba(0,32,51,0.16)',
+							border: '1px solid #E5E6EB',
+							width: '40px',
+							height: '40px'
+						}}
+						onClick={() => onClose()}
+					/>
+					<Text size='xl' view='primary' weight='bold'>
+						Хранилище
+					</Text>
+				</div>
+
+				{/* Кнопка очистки корзины */}
+				{isTrashView && filesCount > 0 && (
+					<Button
+						view='primary'
+						iconLeft={IconTrash}
+						label='Очистить'
+						size='s'
+						onClick={() => setIsEmptyTrashModalOpen(true)}
+						style={{
+							background: 'var(--color-bg-alert)'
+						}}
+					/>
+				)}
+			</header>
+
+			<EmptyTrashModal
+				isOpen={isEmptyTrashModalOpen}
+				onClose={() => setIsEmptyTrashModalOpen(false)}
+			/>
+		</>
 	)
 }
