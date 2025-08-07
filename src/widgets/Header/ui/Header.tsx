@@ -1,6 +1,5 @@
 import { IconBackward } from '@consta/icons/IconBackward'
 import { IconEdit } from '@consta/icons/IconEdit'
-import { IconKebab } from '@consta/icons/IconKebab'
 import { Button } from '@consta/uikit/Button'
 import { TextField } from '@consta/uikit/TextField'
 import React, { useState } from 'react'
@@ -8,6 +7,7 @@ import { useNavigate } from 'react-router-dom'
 
 import { ROUTES } from '@/shared/constants'
 
+import { ActionsMenu } from './ActionsMenu'
 import { AutosaveIndicator } from '@/entities/EditorTemplate'
 
 interface HeaderProps {
@@ -81,15 +81,9 @@ export const Header: React.FC<HeaderProps> = ({ templateName, onTemplateNameChan
 			</div>
 
 			{/* Правая часть */}
-			<div className='flex items-center gap-3'>
+			<div className='flex items-center gap-6'>
 				<AutosaveIndicator />
-				<Button
-					view='clear'
-					iconLeft={IconKebab}
-					size='m'
-					className='rounded-full'
-					style={{ color: '#0078D2' }}
-				/>
+				<ActionsMenu />
 			</div>
 		</header>
 	)
