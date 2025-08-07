@@ -9,7 +9,6 @@ import { RenderNodeWithToolbar } from '../features/NodeToolbar'
 
 import { Canvas } from './Canvas'
 import { EditorTools } from './EditorTools'
-import { Header } from './Header/Header'
 import { PreviewOverlay } from './PreviewOverlay'
 import { PropertiesPanel } from './PropertiesPanel/PropertiesPanel'
 import {
@@ -33,7 +32,6 @@ const EmailEditor = () => {
 	const [isPreviewMode, setIsPreviewMode] = useState(false)
 	const {
 		template,
-		updateName,
 		updateEditorState,
 		updateBodyHtml,
 		isSaveModuleModalOpen,
@@ -73,10 +71,6 @@ const EmailEditor = () => {
 			}}
 		>
 			<div className='email-editor'>
-				<Header
-					templateName={template?.name || 'Название шаблона'}
-					onTemplateNameChange={updateName}
-				/>
 				{isPreviewMode && (
 					<PreviewOverlay
 						htmlContent={template?.bodyHtml || '<div>Нет контента для предпросмотра</div>'}

@@ -36,6 +36,9 @@ interface EditorTemplateStore {
 	isStorageModalOpen: boolean
 	onFileSelectCallback: ((file: SelectedFileData) => void) | null
 
+	// Состояние режима предпросмотра
+	isPreviewMode: boolean
+
 	fetchTemplate: (id: string) => Promise<void>
 	setTemplate: (template: TemplateDetailDto) => void
 	updateEditorState: (editorState: Record<string, unknown>) => void
@@ -54,6 +57,10 @@ interface EditorTemplateStore {
 	openStorageModal: () => void
 	closeStorageModal: () => void
 	startFileSelection: (callback: (file: SelectedFileData) => void) => void
+
+	// Методы для управления предпросмотром
+	openPreview: () => void
+	closePreview: () => void
 }
 
 const defaultAutosaveConfig = {
@@ -104,6 +111,9 @@ const createEditorTemplateStore = (initialTemplate: TemplateDetailDto | null = n
 			// Начальные значения для состояния модального окна хранилища
 			isStorageModalOpen: false,
 			onFileSelectCallback: null,
+
+			// Начальное состояние для режима предпросмотра
+			isPreviewMode: false,
 
 			fetchTemplate: async (id: string) => {
 				set({
@@ -241,6 +251,14 @@ const createEditorTemplateStore = (initialTemplate: TemplateDetailDto | null = n
 			},
 			startFileSelection: callback => {
 				set({ isStorageModalOpen: true, onFileSelectCallback: callback })
+			},
+
+			// Реализация методов для предпросмотра
+			openPreview: () => {
+				set({ isPreviewMode: true })
+			},
+			closePreview: () => {
+				set({ isPreviewMode: false })
 			}
 		}
 	})

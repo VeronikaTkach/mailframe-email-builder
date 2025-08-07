@@ -5,19 +5,18 @@ import { EditorView } from './ui/EditorVIew'
 import { EditorTemplateProvider, type TemplateDetailDto } from '@/entities/EditorTemplate'
 import { type GetBlocksResponseDto, ReusableBlocksProvider } from '@/entities/ReusableBlocks'
 import { type GetTagsResponseDto, TagsStoreProvider } from '@/entities/Tags'
-import EmailEditor from '@/widgets/EmailEditor'
 
 interface LoaderData {
-	templateData: TemplateDetailDto
+	template: TemplateDetailDto
 	blocks: GetBlocksResponseDto
 	tags: GetTagsResponseDto
 }
 
 export const EditorPage = () => {
-	const { templateData, blocks, tags } = useLoaderData() as LoaderData
+	const { template, blocks, tags } = useLoaderData() as LoaderData
 
 	return (
-		<EditorTemplateProvider value={templateData}>
+		<EditorTemplateProvider value={template}>
 			<ReusableBlocksProvider value={blocks}>
 				<TagsStoreProvider value={tags}>
 					<div className='flex h-[100vh] flex-col overflow-hidden bg-[#282c34]'>
@@ -26,7 +25,6 @@ export const EditorPage = () => {
 						<CleanupHandler />
 						{/* Основной компонент страницы редактора */}
 						<EditorView />
-						<EmailEditor />
 					</div>
 				</TagsStoreProvider>
 			</ReusableBlocksProvider>
