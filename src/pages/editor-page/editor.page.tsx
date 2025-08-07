@@ -16,7 +16,7 @@ export const EditorPage = () => {
 	const { template, blocks, tags } = useLoaderData() as LoaderData
 
 	return (
-		<EditorTemplateProvider value={template}>
+		<EditorTemplateProvider key={template.id} value={template}>
 			<ReusableBlocksProvider value={blocks}>
 				<TagsStoreProvider value={tags}>
 					<div className='flex h-[100vh] flex-col overflow-hidden bg-[#282c34]'>
