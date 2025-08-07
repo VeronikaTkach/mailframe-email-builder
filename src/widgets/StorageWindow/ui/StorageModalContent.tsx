@@ -84,7 +84,7 @@ export const StorageModalContent = () => {
 						<div className='flex flex-wrap'>
 							{/* Отображаем сначала папки */}
 							{activeView === 'files' &&
-								items.folders.map(folder => (
+								items.folders.map((folder: StorageFolder) => (
 									<div
 										key={folder.id}
 										className='mb-6 px-3'
@@ -100,29 +100,31 @@ export const StorageModalContent = () => {
 								))}
 
 							{/* Затем отображаем файлы */}
-							{(activeView === 'trash' ? trashedFiles.items : items.files).map(file => (
-								<div
-									key={file.id}
-									className='mb-6 px-3'
-									style={{ width: '16.666%', minWidth: '180px' }}
-								>
-									{activeView === 'trash' ? (
-										<TrashFileCardWithActions
-											file={file}
-											onClick={handleFileCardClick}
-											onSelect={handleSelectFile}
-											isSelected={selectedItems.files.includes(file.id)}
-										/>
-									) : (
-										<FileCardWithActions
-											file={file}
-											onClick={handleFileCardClick}
-											onSelect={handleSelectFile}
-											isSelected={selectedItems.files.includes(file.id)}
-										/>
-									)}
-								</div>
-							))}
+							{(activeView === 'trash' ? trashedFiles.items : items.files).map(
+								(file: StorageFile) => (
+									<div
+										key={file.id}
+										className='mb-6 px-3'
+										style={{ width: '16.666%', minWidth: '180px' }}
+									>
+										{activeView === 'trash' ? (
+											<TrashFileCardWithActions
+												file={file}
+												onClick={handleFileCardClick}
+												onSelect={handleSelectFile}
+												isSelected={selectedItems.files.includes(file.id)}
+											/>
+										) : (
+											<FileCardWithActions
+												file={file}
+												onClick={handleFileCardClick}
+												onSelect={handleSelectFile}
+												isSelected={selectedItems.files.includes(file.id)}
+											/>
+										)}
+									</div>
+								)
+							)}
 						</div>
 					</div>
 				)}

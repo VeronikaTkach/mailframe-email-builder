@@ -17,7 +17,7 @@ export const StorageSearch: React.FC = () => {
 	const SortIcon = sortOrder === 'asc' ? IconSortUpCenter : IconSortDownCenter
 
 	return (
-		<div className='flex w-full items-center gap-2'>
+		<div className='flex w-full flex-wrap items-center gap-2'>
 			<Button view='ghost' size='s' onlyIcon iconLeft={SortIcon} onClick={toggleSortOrder} />
 			<Select
 				size='s'
@@ -26,10 +26,14 @@ export const StorageSearch: React.FC = () => {
 				items={SORT_BY_ITEMS}
 				getItemLabel={item => item.label}
 				placeholder='По названию'
-				style={{ width: '200px' }}
+				className='max-w-[140px] min-w-[140px] flex-none'
 			/>
 
-			<SearchInput value={localSearch} onChange={handleSearchChange} />
+			<div className='min-w-[160px] flex-1'>
+				<div className='relative'>
+					<SearchInput value={localSearch} onChange={handleSearchChange} className='w-full' />
+				</div>
+			</div>
 		</div>
 	)
 }

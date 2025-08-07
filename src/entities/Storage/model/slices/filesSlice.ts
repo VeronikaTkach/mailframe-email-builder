@@ -14,18 +14,32 @@ import type { StorageStateCreator } from '../types'
 /**
  * Слайс для операций с файлами
  */
+let itemsController: AbortController | null = null
+let statsController: AbortController | null = null
+
 export const createFilesSlice: StorageStateCreator = (set, get) => ({
 	// Методы для работы с API
 	fetchStorageItems: async () => {
+		// abort previous
+		if (itemsController) itemsController.abort()
+		itemsController = new AbortController()
+		const signal = itemsController.signal
+
+		const currentVersion = get().requestVersion.items + 1
 		set({
-			loading: { ...get().loading, items: true }
+			loading: { ...get().loading, items: true },
+			requestVersion: { ...get().requestVersion, items: currentVersion }
 		})
 		try {
 			const queryParams = get().queryParams
 
 			// Если есть поисковый запрос, ищем по всем файлам
 			if (queryParams.search) {
-				const response: PaginatedResponse<StorageFile> = await filesApi.getFiles(queryParams)
+				const response: PaginatedResponse<StorageFile> = await filesApi.getFiles(
+					queryParams,
+					signal
+				)
+				if (get().requestVersion.items !== currentVersion) return { success: true }
 				const itemsData: StorageItems = {
 					files: response.data,
 					folders: [], // При поиске папки не отображаем
@@ -44,69 +58,61 @@ export const createFilesSlice: StorageStateCreator = (set, get) => ({
 					loading: { ...get().loading, items: false }
 				})
 			} else {
-				// Если сортировка по размеру, получаем только файлы
+				// Загружаем содержимое текущей папки
+				const data = await storageApi.getStorageItems(queryParams, signal)
+				if (get().requestVersion.items !== currentVersion) return { success: true }
+
+				// Если сортировка по размеру, применяем клиентскую сортировку по файлам в текущей папке
+				let nextItems = data
 				if (queryParams.sortBy === 'size') {
-					const filesResponse = await filesApi.getFiles(queryParams)
-					const itemsData: StorageItems = {
-						files: filesResponse.data,
-						folders: [],
-						meta: {
-							totalFiles: filesResponse.meta.total,
-							path: get().items.meta.path,
-							parentId: queryParams.parentId || null,
-							page: filesResponse.meta.page,
-							limit: filesResponse.meta.limit,
-							totalPages: filesResponse.meta.totalPages
-						}
+					const order = queryParams.sortOrder === 'asc' ? 1 : -1
+					nextItems = {
+						...data,
+						files: [...data.files].sort((a, b) => (a.size - b.size) * order)
 					}
-					set({
-						items: itemsData,
-						currentFolderId: queryParams.parentId,
-						loading: { ...get().loading, items: false }
-					})
-				} else {
-					// Иначе, загружаем содержимое текущей папки
-					const data = await storageApi.getStorageItems(queryParams)
-					set({
-						items: data,
-						currentFolderId: queryParams.parentId,
-						loading: { ...get().loading, items: false }
-					})
 				}
+
+				set({
+					items: nextItems,
+					currentFolderId: queryParams.parentId,
+					loading: { ...get().loading, items: false }
+				})
 			}
 			return { success: true }
-		} catch (error) {
-			const errorResponse = handleApiError(error)
+		} catch {
+			// ignore if stale or aborted
+			if (get().requestVersion.items !== currentVersion) return { success: false }
 			set({
 				loading: { ...get().loading, items: false }
 			})
-			return {
-				success: false,
-				error: errorResponse.message
-			}
+			return { success: false }
 		}
 	},
 
 	fetchStorageStats: async () => {
+		if (statsController) statsController.abort()
+		statsController = new AbortController()
+		const signal = statsController.signal
+
+		const currentVersion = get().requestVersion.stats + 1
 		set({
-			loading: { ...get().loading, stats: true }
+			loading: { ...get().loading, stats: true },
+			requestVersion: { ...get().requestVersion, stats: currentVersion }
 		})
 		try {
-			const data = await filesApi.getStorageStats()
+			const data = await filesApi.getStorageStats(signal)
+			if (get().requestVersion.stats !== currentVersion) return { success: true }
 			set({
 				stats: data,
 				loading: { ...get().loading, stats: false }
 			})
 			return { success: true }
-		} catch (error) {
-			const errorResponse = handleApiError(error)
+		} catch {
+			if (get().requestVersion.stats !== currentVersion) return { success: false }
 			set({
 				loading: { ...get().loading, stats: false }
 			})
-			return {
-				success: false,
-				error: errorResponse.message
-			}
+			return { success: false }
 		}
 	},
 

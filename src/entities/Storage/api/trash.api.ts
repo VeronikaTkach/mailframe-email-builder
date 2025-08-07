@@ -10,11 +10,13 @@ import type {
 export const trashApi = {
 	// GET /api/v1/storage/trash - Получить список файлов в корзине
 	getTrashedFiles: async (
-		params: GetStorageItemsParams
+		params: GetStorageItemsParams,
+		signal?: AbortSignal
 	): Promise<PaginatedResponse<StorageFile>> => {
 		try {
 			const { data } = await apiInstance.get<PaginatedResponse<StorageFile>>('v1/storage/trash', {
-				params
+				params,
+				signal
 			})
 			return data
 		} catch (error) {

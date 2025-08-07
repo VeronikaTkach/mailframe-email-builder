@@ -4,12 +4,15 @@ import { useEffect, useState } from 'react'
 import { useStorageStore } from '@/entities/Storage'
 
 export const useStorageSearch = () => {
-	const {
-		queryParams: { search },
-		setSearchQuery
-	} = useStorageStore()
+	const { activeView, viewQuery, setSearchQuery } = useStorageStore()
 
-	const [localSearch, setLocalSearch] = useState(search || '')
+	const currentSearch = viewQuery[activeView].search || ''
+	const [localSearch, setLocalSearch] = useState(currentSearch)
+
+	// Синхронизация поля ввода при смене вкладки/состояния поиска
+	useEffect(() => {
+		setLocalSearch(currentSearch)
+	}, [activeView, currentSearch])
 
 	const debouncedSetSearchQuery = useDebounce(setSearchQuery, 300)
 
