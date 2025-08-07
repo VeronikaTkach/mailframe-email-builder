@@ -5,9 +5,11 @@ import { ContextMenu } from '@consta/uikit/ContextMenu'
 import React, { useRef, useState } from 'react'
 
 import {
+	ExportTemplateModal,
 	RenameTemplateModal,
 	SendTestEmailModal,
 	menuItems,
+	useExportTemplateModal,
 	useRenameModal,
 	useSendTestEmailModal
 } from '@/features/TemplateActions'
@@ -27,6 +29,12 @@ export const ActionsMenu = () => {
 		closeModal: closeSendTestModal
 	} = useSendTestEmailModal()
 
+	const {
+		isModalOpen: isExportModalOpen,
+		openModal: openExportModal,
+		closeModal: closeExportModal
+	} = useExportTemplateModal()
+
 	const handleMenuClick = (e: React.MouseEvent) => {
 		e.stopPropagation()
 		setIsMenuOpen(!isMenuOpen)
@@ -38,7 +46,7 @@ export const ActionsMenu = () => {
 				openSendTestModal()
 				break
 			case 'export':
-				console.log('Action: export')
+				openExportModal()
 				break
 			case 'rename':
 				openRenameModal()
@@ -77,6 +85,7 @@ export const ActionsMenu = () => {
 			/>
 			<RenameTemplateModal isOpen={isRenameModalOpen} onClose={closeRenameModal} />
 			<SendTestEmailModal isOpen={isSendTestModalOpen} onClose={closeSendTestModal} />
+			<ExportTemplateModal isOpen={isExportModalOpen} onClose={closeExportModal} />
 		</>
 	)
 }

@@ -1,5 +1,6 @@
 import { IconClose } from '@consta/icons/IconClose'
 import { Button } from '@consta/uikit/Button'
+import { Layout } from '@consta/uikit/Layout'
 import { Modal } from '@consta/uikit/Modal'
 import { Text } from '@consta/uikit/Text'
 import { useState } from 'react'
@@ -64,8 +65,14 @@ export const SendTestEmailModal: React.FC<SendTestEmailModalProps> = ({ isOpen, 
 
 	return (
 		<Modal isOpen={isOpen} onClickOutside={handleClose} onEsc={handleClose} hasOverlay>
-			<form onSubmit={handleSubmit} className='w-[500px] p-6'>
-				<Text as='h3' size='l' view='primary' weight='bold' className='mb-4'>
+			<Layout
+				as='form'
+				onSubmit={handleSubmit}
+				direction='column'
+				className='p-6'
+				style={{ width: '500px' }}
+			>
+				<Text size='xl' weight='bold' className='mb-4'>
 					Отправить тестовое письмо
 				</Text>
 				<div className='mb-4'>
@@ -134,11 +141,11 @@ export const SendTestEmailModal: React.FC<SendTestEmailModalProps> = ({ isOpen, 
 					/>
 				</div>
 
-				<div className='flex justify-end gap-4'>
+				<Layout direction='row' className='justify-end gap-2'>
 					<Button label='Отмена' view='ghost' onClick={handleClose} disabled={isLoading} />
 					<Button type='submit' label='Отправить' view='primary' loading={isLoading} />
-				</div>
-			</form>
+				</Layout>
+			</Layout>
 		</Modal>
 	)
 }
