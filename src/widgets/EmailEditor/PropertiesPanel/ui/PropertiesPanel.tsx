@@ -7,12 +7,11 @@ import { useEditor } from '@craftjs/core'
 import React from 'react'
 
 import { copyNode } from '@/features/NodeActions'
+import { useStorageModalProvider } from '@/features/Storage'
 
 import { cn, formatFileSize } from '@/shared/lib'
 
 import { CanvasSettingsPanel } from '../../Canvas'
-
-import { useEditorTemplateStore } from '@/entities/EditorTemplate'
 
 // Универсальная функция для получения имени компонента
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -31,7 +30,7 @@ function getNodeDisplayName(node: any) {
 }
 
 export const PropertiesPanel: React.FC = () => {
-	const { startFileSelection } = useEditorTemplateStore()
+	const { selectFile } = useStorageModalProvider()
 	const { selected, actions, query } = useEditor(state => {
 		const [currentNodeId] = state.events.selected || []
 		let selected
@@ -52,8 +51,9 @@ export const PropertiesPanel: React.FC = () => {
 		selected &&
 		(selected.id === 'ROOT_CANVAS' || selected.id === 'ROOT' || selected.name === 'Container')
 
-	// Передаем startFileSelection только в настройки для MjmlImage
-	const propsToPass = selected?.name === 'Картинка' ? { startFileSelection, formatFileSize } : {}
+	// Передаем selectFile только в настройки для MjmlImage
+	const propsToPass =
+		selected?.name === 'Картинка' ? { startFileSelection: selectFile, formatFileSize } : {}
 
 	return (
 		<div className={cn('editor-properties', selected?.isWide ? 'w-[720px]' : 'w-[320px]')}>
@@ -99,7 +99,7 @@ export const PropertiesPanel: React.FC = () => {
 					</div>
 					<div className='space-y-4'>
 						{isCanvas ? (
-							<CanvasSettingsPanel startFileSelection={startFileSelection} />
+							<CanvasSettingsPanel startFileSelection={selectFile} />
 						) : (
 							selected.settings && React.createElement(selected.settings, propsToPass)
 						)}

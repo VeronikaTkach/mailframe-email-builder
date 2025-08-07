@@ -10,6 +10,12 @@ import './preview-overlay.css'
 export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({ htmlContent, onClose }) => {
 	const { isMobileView, containerRef, handleViewToggle } = usePreviewMode()
 
+	const desktopWidth = React.useMemo(() => {
+		const match = htmlContent.match(/width:\s*(\d+)px/)
+		const w = match ? parseInt(match[1], 10) : 600
+		return Number.isFinite(w) && w > 0 ? w : 600
+	}, [htmlContent])
+
 	return (
 		<div
 			className='fixed top-20 right-0 bottom-0 left-0 flex items-center justify-center'
@@ -21,7 +27,11 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({ htmlContent, onC
 					onViewToggle={handleViewToggle}
 					onClose={onClose}
 				/>
-				<PreviewContent htmlContent={htmlContent} isMobileView={isMobileView} />
+				<PreviewContent
+					htmlContent={htmlContent}
+					isMobileView={isMobileView}
+					desktopWidth={desktopWidth}
+				/>
 			</div>
 		</div>
 	)

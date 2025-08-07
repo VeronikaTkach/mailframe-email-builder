@@ -2,9 +2,7 @@ import { useEditor, useNode } from '@craftjs/core'
 import type { DragEvent, MouseEvent } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { copyNode } from '@/features/NodeActions'
-
-import { useEditorTemplateStore } from '@/entities/EditorTemplate'
+import { copyNode, useSaveNodeFeature } from '@/features/NodeActions'
 
 export const useNodeToolbar = () => {
 	const {
@@ -29,7 +27,8 @@ export const useNodeToolbar = () => {
 			deletable
 		}
 	})
-	const { openSaveModuleModal } = useEditorTemplateStore()
+
+	const { saveNode } = useSaveNodeFeature()
 
 	const indicatorRef = useRef<HTMLDivElement>(null)
 	const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -93,7 +92,7 @@ export const useNodeToolbar = () => {
 
 	const handleSave = (e: MouseEvent) => {
 		e.stopPropagation()
-		openSaveModuleModal(id)
+		saveNode(id)
 	}
 
 	const handleDelete = (e: MouseEvent) => {

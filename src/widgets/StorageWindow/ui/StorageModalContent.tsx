@@ -4,13 +4,13 @@ import { Text } from '@consta/uikit/Text'
 import {
 	FileCardWithActions,
 	FolderCardWithActions,
-	TrashFileCardWithActions
+	TrashFileCardWithActions,
+	useStorageModalProvider
 } from '@/features/Storage'
 
 import type { SelectedFileData } from '@/shared/types'
 
 import { StorageModalSkeleton } from './StorageModalSkeleton'
-import { useEditorTemplateStore } from '@/entities/EditorTemplate'
 import {
 	type StorageFile,
 	type StorageFolder,
@@ -22,7 +22,7 @@ export const StorageModalContent = () => {
 	const { items, loading, activeView, trashedFiles, selectFile, selectFolder, selectedItems } =
 		useStorageStore()
 	const { navigateToFolder } = useStorageNavigation()
-	const { onFileSelectCallback, closeStorageModal } = useEditorTemplateStore()
+	const { onFileSelectCallback, closeModal } = useStorageModalProvider()
 
 	const isLoading = activeView === 'trash' ? loading.trashedFiles : loading.items
 	const currentItems =
@@ -48,7 +48,7 @@ export const StorageModalContent = () => {
 				height: file.metadata?.height as number | undefined
 			}
 			onFileSelectCallback(selectedFile)
-			closeStorageModal()
+			closeModal()
 		} else {
 			// Логика по умолчанию, если не в режиме выбора
 			// console.log('Открыть файл для предпросмотра:', file)

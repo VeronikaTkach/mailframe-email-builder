@@ -30,4 +30,4 @@ export const menuItems = [
 		label: 'Удалить и выйти',
 		leftIcon: IconExit
 	}
-]
+] as const

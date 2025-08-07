@@ -1,7 +1,7 @@
 import type { SerializedNodes } from '@craftjs/core'
 import { Editor } from '@craftjs/core'
 
-import { SaveModuleModal } from '@/features/ModulesLibrary'
+import { useSaveNodeFeature } from '@/features/NodeActions'
 
 import { generateHtmlFromNodes } from '@/shared/lib'
 
@@ -27,15 +27,9 @@ import {
 import { useEditorTemplateStore } from '@/entities/EditorTemplate'
 
 const EmailEditor = () => {
-	const {
-		template,
-		updateEditorState,
-		updateBodyHtml,
-		isSaveModuleModalOpen,
-		nodeIdToSave,
-		closeSaveModuleModal,
-		openPreview
-	} = useEditorTemplateStore()
+	const { template, updateEditorState, updateBodyHtml, openPreview } = useEditorTemplateStore()
+
+	const { SaveNodeModalProvider } = useSaveNodeFeature()
 
 	const handleNodesChange = (query: { getSerializedNodes: () => SerializedNodes }) => {
 		const serializedNodes = query.getSerializedNodes()
@@ -75,11 +69,7 @@ const EmailEditor = () => {
 				<PropertiesPanel />
 			</div>
 
-			<SaveModuleModal
-				isOpen={isSaveModuleModalOpen}
-				nodeId={nodeIdToSave}
-				onClose={closeSaveModuleModal}
-			/>
+			<SaveNodeModalProvider />
 		</Editor>
 	)
 }
