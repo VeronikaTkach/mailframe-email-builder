@@ -2,7 +2,8 @@ import { useEditor, useNode } from '@craftjs/core'
 import type { DragEvent, MouseEvent } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { copyNode } from './copyNode'
+import { copyNode } from '@/features/NodeActions'
+
 import { useEditorTemplateStore } from '@/entities/EditorTemplate'
 
 export const useNodeToolbar = () => {

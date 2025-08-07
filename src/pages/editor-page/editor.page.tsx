@@ -20,11 +20,11 @@ export const EditorPage = () => {
 			<ReusableBlocksProvider value={blocks}>
 				<TagsStoreProvider value={tags}>
 					<div className='flex h-[100vh] flex-col overflow-hidden bg-[#282c34]'>
+						{/* Основной компонент страницы редактора */}
+						<EditorView />
 						{/* Вспомогательные компоненты для работы с unsaved changes */}
 						<BeforeUnloadHandler />
 						<CleanupHandler />
-						{/* Основной компонент страницы редактора */}
-						<EditorView />
 					</div>
 				</TagsStoreProvider>
 			</ReusableBlocksProvider>

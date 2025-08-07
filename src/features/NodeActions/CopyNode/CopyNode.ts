@@ -1,6 +1,6 @@
 import type { Node, NodeId, SerializedNode } from '@craftjs/core'
 
-import { type CopyNodeActions, type CopyNodeQuery } from './types'
+import type { CopyNodeActions, CopyNodeQuery } from './types'
 
 export const copyNode = (actions: CopyNodeActions, query: CopyNodeQuery, id: NodeId) => {
 	if (id === 'ROOT') return

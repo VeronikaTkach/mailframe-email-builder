@@ -30,7 +30,12 @@ export const DeleteModuleModal: React.FC<DeleteModuleModalProps> = ({
 				</Text>
 				<div className='flex justify-end gap-x-2'>
 					<Button label='Отмена' view='ghost' onClick={onClose} />
-					<Button label='Удалить' view='primary' onClick={handleConfirmDelete} />
+					<Button
+						label='Удалить'
+						view='primary'
+						onClick={handleConfirmDelete}
+						style={{ backgroundColor: 'var(--color-bg-alert)' }}
+					/>
 				</div>
 			</div>
 		</Modal>

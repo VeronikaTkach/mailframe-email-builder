@@ -74,6 +74,7 @@ export const useFilterPopover = () => {
 		if (!showFavorites) toggleShowFavorites()
 		if (!showUserBlocks) toggleShowUserBlocks()
 		if (!showSystemBlocks) toggleShowSystemBlocks()
+		fetchBlocks()
 	}
 
 	return {

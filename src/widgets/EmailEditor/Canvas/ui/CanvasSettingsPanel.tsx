@@ -3,11 +3,9 @@ import { Text } from '@consta/uikit/Text'
 import { type Node, type NodeId, useEditor } from '@craftjs/core'
 import React, { useEffect, useState } from 'react'
 
-import { useFileUpload } from '@/shared/lib/UploadFile'
+import { useFileUpload } from '@/shared/lib'
 import type { SelectedFileData } from '@/shared/types'
-import { PaddingsControl, StepperField } from '@/shared/ui'
-import { ImagePreviewWithActions } from '@/shared/ui/ImagePreviewWithActions'
-import { ImageUpload } from '@/shared/ui/ImageUpload'
+import { ImagePreviewWithActions, ImageUpload, PaddingsControl, StepperField } from '@/shared/ui'
 
 const MIN_WIDTH = 320
 const MAX_WIDTH = 600

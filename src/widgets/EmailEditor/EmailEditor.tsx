@@ -2,12 +2,12 @@ import type { SerializedNodes } from '@craftjs/core'
 import { Editor } from '@craftjs/core'
 
 import { SaveModuleModal } from '@/features/ModulesLibrary'
-import { RenderNodeWithToolbar } from '@/features/NodeToolbar'
 
 import { generateHtmlFromNodes } from '@/shared/lib'
 
 import { Canvas } from './Canvas'
 import { EditorTools } from './EditorTools'
+import { RenderNodeWithToolbar } from './NodeToolbar'
 import { PropertiesPanel } from './PropertiesPanel'
 import { Sidebar } from './Sidebar'
 import {

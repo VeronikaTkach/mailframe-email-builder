@@ -6,7 +6,7 @@ import { Text } from '@consta/uikit/Text'
 import { useEditor } from '@craftjs/core'
 import React from 'react'
 
-import { copyNode } from '@/features/NodeToolbar'
+import { copyNode } from '@/features/NodeActions'
 
 import { cn, formatFileSize } from '@/shared/lib'
 
