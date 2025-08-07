@@ -76,7 +76,7 @@ export const StorageModalContent = () => {
 				) : isEmpty ? (
 					<div className='flex h-full items-center justify-center p-8'>
 						<div className='text-center'>
-							<Text size='l'>Здесь пока ничего нет</Text>
+							<Text size='l'>Здесь ничего нет</Text>
 						</div>
 					</div>
 				) : (

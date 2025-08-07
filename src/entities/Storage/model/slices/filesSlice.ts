@@ -1,3 +1,5 @@
+import { toast } from 'sonner'
+
 import { handleApiError } from '@/shared/api'
 
 import type {
@@ -79,12 +81,14 @@ export const createFilesSlice: StorageStateCreator = (set, get) => ({
 				})
 			}
 			return { success: true }
-		} catch {
+		} catch (error) {
 			// ignore if stale or aborted
 			if (get().requestVersion.items !== currentVersion) return { success: false }
 			set({
 				loading: { ...get().loading, items: false }
 			})
+			const errorResponse = handleApiError(error)
+			toast.error(errorResponse.message || 'Не удалось загрузить файлы')
 			return { success: false }
 		}
 	},
@@ -107,11 +111,13 @@ export const createFilesSlice: StorageStateCreator = (set, get) => ({
 				loading: { ...get().loading, stats: false }
 			})
 			return { success: true }
-		} catch {
+		} catch (error) {
 			if (get().requestVersion.stats !== currentVersion) return { success: false }
 			set({
 				loading: { ...get().loading, stats: false }
 			})
+			const errorResponse = handleApiError(error)
+			toast.error(errorResponse.message || 'Не удалось загрузить статистику')
 			return { success: false }
 		}
 	},

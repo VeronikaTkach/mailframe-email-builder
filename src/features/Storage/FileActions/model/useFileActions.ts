@@ -1,5 +1,6 @@
 import { IconArrowRight } from '@consta/icons/IconArrowRight'
 import { IconEdit } from '@consta/icons/IconEdit'
+import { IconEye } from '@consta/icons/IconEye'
 import { IconFavoriteFilled } from '@consta/icons/IconFavoriteFilled'
 import { IconFavoriteStroked } from '@consta/icons/IconFavoriteStroked'
 import { IconTrash } from '@consta/icons/IconTrash'
@@ -17,6 +18,7 @@ export const useFileActions = (file: StorageFile) => {
 	const [isRenameModalOpen, setIsRenameModalOpen] = useState(false)
 	const [isMoveModalOpen, setIsMoveModalOpen] = useState(false)
 	const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
+	const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false)
 
 	const onMenuClick = useCallback((e: React.MouseEvent) => {
 		e.stopPropagation()
@@ -31,6 +33,12 @@ export const useFileActions = (file: StorageFile) => {
 		},
 		[file.id, file.isFavorite, toggleFavorite]
 	)
+
+	const handlePreviewClick = useCallback((e: React.MouseEvent) => {
+		e.stopPropagation()
+		setIsPreviewModalOpen(true)
+		setIsMenuOpen(false)
+	}, [])
 
 	const handleRenameClick = useCallback((e: React.MouseEvent) => {
 		e.stopPropagation()
@@ -53,6 +61,11 @@ export const useFileActions = (file: StorageFile) => {
 	const menuItems = useMemo(
 		() => [
 			{
+				label: 'Просмотр',
+				onClick: handlePreviewClick,
+				leftIcon: IconEye
+			},
+			{
 				label: file.isFavorite ? 'Убрать из избранного' : 'В избранное',
 				onClick: handleFavoriteClick,
 				leftIcon: file.isFavorite ? IconFavoriteFilled : IconFavoriteStroked
@@ -66,7 +79,14 @@ export const useFileActions = (file: StorageFile) => {
 				leftIcon: IconTrash
 			}
 		],
-		[file.isFavorite, handleFavoriteClick, handleRenameClick, handleMoveClick, handleDeleteClick]
+		[
+			file.isFavorite,
+			handlePreviewClick,
+			handleFavoriteClick,
+			handleRenameClick,
+			handleMoveClick,
+			handleDeleteClick
+		]
 	)
 
 	return {
@@ -76,10 +96,12 @@ export const useFileActions = (file: StorageFile) => {
 		isRenameModalOpen,
 		isMoveModalOpen,
 		isDeleteModalOpen,
+		isPreviewModalOpen,
 		onMenuClick,
 		setIsMenuOpen,
 		setIsRenameModalOpen,
 		setIsMoveModalOpen,
-		setIsDeleteModalOpen
+		setIsDeleteModalOpen,
+		setIsPreviewModalOpen
 	}
 }
