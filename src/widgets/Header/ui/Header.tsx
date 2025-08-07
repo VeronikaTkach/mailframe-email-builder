@@ -1,39 +1,16 @@
 import { IconBackward } from '@consta/icons/IconBackward'
-import { IconEdit } from '@consta/icons/IconEdit'
 import { Button } from '@consta/uikit/Button'
-import { TextField } from '@consta/uikit/TextField'
-import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+
+import { EditableTitle } from '@/features/TemplateActions'
 
 import { ROUTES } from '@/shared/constants'
 
-import { ActionsMenu } from './ActionsMenu'
+import { ActionsMenu } from './TemplateActions'
 import { AutosaveIndicator } from '@/entities/EditorTemplate'
 
-interface HeaderProps {
-	templateName: string
-	onTemplateNameChange: (name: string) => void
-}
-
-export const Header: React.FC<HeaderProps> = ({ templateName, onTemplateNameChange }) => {
+export const Header = () => {
 	const navigate = useNavigate()
-	const [isEditing, setIsEditing] = useState(false)
-	const [localName, setLocalName] = useState(templateName)
-
-	const handleNameSubmit = () => {
-		if (localName.trim()) {
-			onTemplateNameChange(localName)
-		}
-		setIsEditing(false)
-	}
-
-	const handleKeyDown = (e: React.KeyboardEvent) => {
-		if (e.key === 'Enter') handleNameSubmit()
-		if (e.key === 'Escape') {
-			setLocalName(templateName)
-			setIsEditing(false)
-		}
-	}
 
 	return (
 		<header className='flex w-full items-center justify-between border-b border-gray-200 bg-white px-8 py-5 shadow-sm'>
@@ -52,32 +29,7 @@ export const Header: React.FC<HeaderProps> = ({ templateName, onTemplateNameChan
 					}}
 					onClick={() => navigate(ROUTES.TEMPLATES)}
 				/>
-				{isEditing ? (
-					<TextField
-						value={localName}
-						onChange={v => setLocalName(v || '')}
-						onBlur={handleNameSubmit}
-						onKeyDown={handleKeyDown}
-						size='s'
-						autoFocus
-						className='min-w-[228px] text-xl font-medium'
-					/>
-				) : (
-					<div className='flex min-w-0 items-center gap-2'>
-						<h2
-							className='text-inter min-w-[228px] overflow-hidden text-[24px] font-bold whitespace-nowrap'
-							onClick={() => setIsEditing(true)}
-							style={{ cursor: 'pointer' }}
-						>
-							{templateName}
-						</h2>
-						<IconEdit
-							size='s'
-							className='cursor-pointer text-gray-500 hover:text-blue-600'
-							onClick={() => setIsEditing(true)}
-						/>
-					</div>
-				)}
+				<EditableTitle />
 			</div>
 
 			{/* Правая часть */}

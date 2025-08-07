@@ -5,22 +5,13 @@ import { PreviewOverlay } from '@/widgets/PreviewOverlay'
 import { StorageModal } from '@/widgets/StorageWindow'
 
 export const EditorView = () => {
-	const {
-		template,
-		updateName,
-		isStorageModalOpen,
-		closeStorageModal,
-		isPreviewMode,
-		closePreview
-	} = useEditorTemplateStore()
+	const { template, isStorageModalOpen, closeStorageModal, isPreviewMode, closePreview } =
+		useEditorTemplateStore()
 
 	return (
 		<div className='email-editor'>
 			{/* Header */}
-			<Header
-				templateName={template?.name || 'Название шаблона'}
-				onTemplateNameChange={updateName}
-			/>
+			<Header />
 			{/* PreviewOverlay */}
 			{isPreviewMode && (
 				<PreviewOverlay

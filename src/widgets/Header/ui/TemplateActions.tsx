@@ -1,55 +1,15 @@
-import { IconDocExport } from '@consta/icons/IconDocExport'
-import { IconDownload } from '@consta/icons/IconDownload'
-import { IconEdit } from '@consta/icons/IconEdit'
-import { IconExit } from '@consta/icons/IconExit'
-import { IconMail } from '@consta/icons/IconMail'
 import { IconSelect } from '@consta/icons/IconSelect'
 import { IconSelectOpen } from '@consta/icons/IconSelectOpen'
 import { Button } from '@consta/uikit/Button'
 import { ContextMenu } from '@consta/uikit/ContextMenu'
 import React, { useRef, useState } from 'react'
 
-const menuItems = [
-	{
-		label: 'Тестовое письмо',
-		leftIcon: IconMail,
-		onClick: () => {
-			console.log('Отправить тестовое письмо')
-		}
-	},
-	{
-		label: 'Скачать шаблон',
-		leftIcon: IconDownload,
-		onClick: () => {
-			console.log('Скачать шаблон')
-		}
-	},
-	{
-		label: 'Переименовать шаблон',
-		leftIcon: IconEdit,
-		onClick: () => {
-			console.log('Переименовать шаблон')
-		}
-	},
-	{
-		label: 'Создать копию',
-		leftIcon: IconDocExport,
-		onClick: () => {
-			console.log('Сделать копию шаблона')
-		}
-	},
-	{
-		label: 'Удалить и выйти',
-		leftIcon: IconExit,
-		onClick: () => {
-			console.log('Удалить и выйти')
-		}
-	}
-]
+import { RenameTemplateModal, menuItems, useRenameModal } from '@/features/TemplateActions'
 
 export const ActionsMenu = () => {
 	const [isMenuOpen, setIsMenuOpen] = useState(false)
 	const menuAnchorRef = useRef<HTMLButtonElement>(null)
+	const { isModalOpen, openModal: openRenameModal, closeModal: closeRenameModal } = useRenameModal()
 
 	const handleMenuClick = (e: React.MouseEvent) => {
 		e.stopPropagation()
@@ -57,12 +17,30 @@ export const ActionsMenu = () => {
 	}
 
 	const handleItemClick = (item: (typeof menuItems)[number]) => {
-		item.onClick()
+		switch (item.id) {
+			case 'sendTestEmail':
+				console.log('Action: sendTestEmail')
+				break
+			case 'export':
+				console.log('Action: export')
+				break
+			case 'rename':
+				openRenameModal()
+				break
+			case 'copy':
+				console.log('Action: copy')
+				break
+			case 'delete':
+				console.log('Action: delete')
+				break
+			default:
+				console.log('Unknown action')
+		}
 		setIsMenuOpen(false)
 	}
 
 	return (
-		<div>
+		<>
 			<Button
 				ref={menuAnchorRef}
 				onClick={handleMenuClick}
@@ -81,6 +59,7 @@ export const ActionsMenu = () => {
 				direction='downStartRight'
 				offset='xs'
 			/>
-		</div>
+			<RenameTemplateModal isOpen={isModalOpen} onClose={closeRenameModal} />
+		</>
 	)
 }
