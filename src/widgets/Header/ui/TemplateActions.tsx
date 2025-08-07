@@ -4,12 +4,28 @@ import { Button } from '@consta/uikit/Button'
 import { ContextMenu } from '@consta/uikit/ContextMenu'
 import React, { useRef, useState } from 'react'
 
-import { RenameTemplateModal, menuItems, useRenameModal } from '@/features/TemplateActions'
+import {
+	RenameTemplateModal,
+	SendTestEmailModal,
+	menuItems,
+	useRenameModal,
+	useSendTestEmailModal
+} from '@/features/TemplateActions'
 
 export const ActionsMenu = () => {
 	const [isMenuOpen, setIsMenuOpen] = useState(false)
 	const menuAnchorRef = useRef<HTMLButtonElement>(null)
-	const { isModalOpen, openModal: openRenameModal, closeModal: closeRenameModal } = useRenameModal()
+	const {
+		isModalOpen: isRenameModalOpen,
+		openModal: openRenameModal,
+		closeModal: closeRenameModal
+	} = useRenameModal()
+
+	const {
+		isModalOpen: isSendTestModalOpen,
+		openModal: openSendTestModal,
+		closeModal: closeSendTestModal
+	} = useSendTestEmailModal()
 
 	const handleMenuClick = (e: React.MouseEvent) => {
 		e.stopPropagation()
@@ -19,7 +35,7 @@ export const ActionsMenu = () => {
 	const handleItemClick = (item: (typeof menuItems)[number]) => {
 		switch (item.id) {
 			case 'sendTestEmail':
-				console.log('Action: sendTestEmail')
+				openSendTestModal()
 				break
 			case 'export':
 				console.log('Action: export')
@@ -59,7 +75,8 @@ export const ActionsMenu = () => {
 				direction='downStartRight'
 				offset='xs'
 			/>
-			<RenameTemplateModal isOpen={isModalOpen} onClose={closeRenameModal} />
+			<RenameTemplateModal isOpen={isRenameModalOpen} onClose={closeRenameModal} />
+			<SendTestEmailModal isOpen={isSendTestModalOpen} onClose={closeSendTestModal} />
 		</>
 	)
 }

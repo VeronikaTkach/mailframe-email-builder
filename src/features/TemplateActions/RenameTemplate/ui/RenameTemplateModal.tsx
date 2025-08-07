@@ -30,7 +30,7 @@ export const RenameTemplateModal: React.FC<RenameTemplateModalProps> = ({
 
 	const handleSave = async () => {
 		if (newName.trim()) {
-			await updateName(newName.trim())
+			updateName(newName.trim())
 			onClose()
 		}
 	}
