@@ -10,7 +10,8 @@ import { copyNode } from '@/features/NodeToolbar'
 
 import { cn, formatFileSize } from '@/shared/lib'
 
-import { CanvasSettingsPanel } from './CanvasSettingsPanel'
+import { CanvasSettingsPanel } from '../../Canvas'
+
 import { useEditorTemplateStore } from '@/entities/EditorTemplate'
 
 // Универсальная функция для получения имени компонента

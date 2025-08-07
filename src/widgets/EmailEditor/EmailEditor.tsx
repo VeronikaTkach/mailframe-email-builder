@@ -1,16 +1,15 @@
 import type { SerializedNodes } from '@craftjs/core'
 import { Editor } from '@craftjs/core'
-import { useState } from 'react'
+
+import { SaveModuleModal } from '@/features/ModulesLibrary'
+import { RenderNodeWithToolbar } from '@/features/NodeToolbar'
 
 import { generateHtmlFromNodes } from '@/shared/lib'
 
-import { SaveModuleModal } from '../features/ModulesLibrary'
-import { RenderNodeWithToolbar } from '../features/NodeToolbar'
-
 import { Canvas } from './Canvas'
 import { EditorTools } from './EditorTools'
-import { PreviewOverlay } from './PreviewOverlay'
-import { PropertiesPanel } from './PropertiesPanel/PropertiesPanel'
+import { PropertiesPanel } from './PropertiesPanel'
+import { Sidebar } from './Sidebar'
 import {
 	Container,
 	MjmlBlock,
@@ -26,17 +25,16 @@ import {
 	MjmlWrapper
 } from '@/entities/EditorBlocks'
 import { useEditorTemplateStore } from '@/entities/EditorTemplate'
-import { Sidebar } from '@/widgets/Sidebar'
 
 const EmailEditor = () => {
-	const [isPreviewMode, setIsPreviewMode] = useState(false)
 	const {
 		template,
 		updateEditorState,
 		updateBodyHtml,
 		isSaveModuleModalOpen,
 		nodeIdToSave,
-		closeSaveModuleModal
+		closeSaveModuleModal,
+		openPreview
 	} = useEditorTemplateStore()
 
 	const handleNodesChange = (query: { getSerializedNodes: () => SerializedNodes }) => {
@@ -45,10 +43,6 @@ const EmailEditor = () => {
 
 		const bodyHtml = generateHtmlFromNodes(serializedNodes)
 		updateBodyHtml(bodyHtml)
-	}
-
-	const togglePreviewMode = () => {
-		setIsPreviewMode(!isPreviewMode)
 	}
 
 	return (
@@ -70,25 +64,15 @@ const EmailEditor = () => {
 				MjmlBlock
 			}}
 		>
-			<div className='email-editor'>
-				{isPreviewMode && (
-					<PreviewOverlay
-						htmlContent={template?.bodyHtml || '<div>Нет контента для предпросмотра</div>'}
-						onClose={togglePreviewMode}
-					/>
-				)}
-				{!isPreviewMode && (
-					<div className='editor-content w-full'>
-						<div className='w-[20vw]'>
-							<Sidebar />
-						</div>
-						<div className='relative flex flex-1 flex-col'>
-							<Canvas editorState={template?.editorState} />
-							<EditorTools onPreviewClick={togglePreviewMode} />
-						</div>
-						<PropertiesPanel />
-					</div>
-				)}
+			<div className='editor-content w-full'>
+				<div className='w-[20vw]'>
+					<Sidebar />
+				</div>
+				<div className='relative flex flex-1 flex-col'>
+					<Canvas editorState={template?.editorState} />
+					<EditorTools onPreviewClick={openPreview} />
+				</div>
+				<PropertiesPanel />
 			</div>
 
 			<SaveModuleModal
