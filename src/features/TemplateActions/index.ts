@@ -1,4 +1,5 @@
 export { menuItems } from './constants/actions.constants'
+export { DeleteTemplateModal, useDeleteTemplateModal } from './DeleteTemplate'
 export { DuplicateTemplateModal, useDuplicateTemplateModal } from './DuplicateTemplate'
 export { ExportTemplateModal, useExportTemplateModal } from './ExportTemplate'
 export { EditableTitle, RenameTemplateModal, useRenameModal } from './RenameTemplate'

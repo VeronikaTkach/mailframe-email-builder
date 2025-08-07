@@ -5,11 +5,13 @@ import { ContextMenu } from '@consta/uikit/ContextMenu'
 import React, { useRef, useState } from 'react'
 
 import {
+	DeleteTemplateModal,
 	DuplicateTemplateModal,
 	ExportTemplateModal,
 	RenameTemplateModal,
 	SendTestEmailModal,
 	menuItems,
+	useDeleteTemplateModal,
 	useDuplicateTemplateModal,
 	useExportTemplateModal,
 	useRenameModal,
@@ -43,6 +45,12 @@ export const ActionsMenu = () => {
 		closeModal: closeDuplicateModal
 	} = useDuplicateTemplateModal()
 
+	const {
+		isModalOpen: isDeleteModalOpen,
+		openModal: openDeleteModal,
+		closeModal: closeDeleteModal
+	} = useDeleteTemplateModal()
+
 	const handleMenuClick = (e: React.MouseEvent) => {
 		e.stopPropagation()
 		setIsMenuOpen(!isMenuOpen)
@@ -63,7 +71,7 @@ export const ActionsMenu = () => {
 				openDuplicateModal()
 				break
 			case 'delete':
-				console.log('Action: delete')
+				openDeleteModal()
 				break
 			default:
 				console.log('Unknown action')
@@ -95,6 +103,7 @@ export const ActionsMenu = () => {
 			<SendTestEmailModal isOpen={isSendTestModalOpen} onClose={closeSendTestModal} />
 			<ExportTemplateModal isOpen={isExportModalOpen} onClose={closeExportModal} />
 			<DuplicateTemplateModal isOpen={isDuplicateModalOpen} onClose={closeDuplicateModal} />
+			<DeleteTemplateModal isOpen={isDeleteModalOpen} onClose={closeDeleteModal} />
 		</>
 	)
 }

@@ -38,8 +38,8 @@ export const DuplicateTemplateModal: React.FC<DuplicateTemplateModalProps> = ({
 					Создать копию данного шаблона?
 				</Text>
 				<Layout direction='row' className='justify-end gap-2'>
-					<Button label='Нет' view='ghost' onClick={onClose} disabled={isLoading} />
-					<Button label='Да' view='primary' onClick={onConfirm} loading={isLoading} />
+					<Button label='Отмена' view='ghost' onClick={onClose} disabled={isLoading} />
+					<Button label='Подтвердить' view='primary' onClick={onConfirm} loading={isLoading} />
 				</Layout>
 			</Layout>
 		</Modal>
