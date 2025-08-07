@@ -7,12 +7,11 @@ import { generateHtmlFromNodes } from '@/shared/lib'
 import { SaveModuleModal } from '../features/ModulesLibrary'
 import { RenderNodeWithToolbar } from '../features/NodeToolbar'
 
-import { Canvas } from './Canvas/Canvas'
+import { Canvas } from './Canvas'
 import { EditorTools } from './EditorTools'
 import { Header } from './Header/Header'
 import { PreviewOverlay } from './PreviewOverlay'
 import { PropertiesPanel } from './PropertiesPanel/PropertiesPanel'
-import { StorageModal } from './StorageWindow/ui/StorageModal'
 import {
 	Container,
 	MjmlBlock,
@@ -39,9 +38,7 @@ const EmailEditor = () => {
 		updateBodyHtml,
 		isSaveModuleModalOpen,
 		nodeIdToSave,
-		closeSaveModuleModal,
-		isStorageModalOpen,
-		closeStorageModal
+		closeSaveModuleModal
 	} = useEditorTemplateStore()
 
 	const handleNodesChange = (query: { getSerializedNodes: () => SerializedNodes }) => {
@@ -105,7 +102,6 @@ const EmailEditor = () => {
 				nodeId={nodeIdToSave}
 				onClose={closeSaveModuleModal}
 			/>
-			<StorageModal isOpen={isStorageModalOpen} onClose={closeStorageModal} />
 		</Editor>
 	)
 }

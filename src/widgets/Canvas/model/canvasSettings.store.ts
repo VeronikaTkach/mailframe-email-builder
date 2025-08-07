@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-import { createStoreContext } from '../store/createCanvasSettingsStore'
+import { createStoreContext } from '@/shared/lib'
 
 export type Padding = { top: number; right: number; bottom: number; left: number }
 
@@ -52,6 +52,5 @@ export const createCanvasSettingsStore = () =>
 		setLinkColor: linkColor => set({ linkColor })
 	}))
 
-// Теперь используем createStoreContext (твоя утилита)
 export const { Provider: CanvasSettingsProvider, useStore: useCanvasSettings } =
 	createStoreContext(createCanvasSettingsStore)
