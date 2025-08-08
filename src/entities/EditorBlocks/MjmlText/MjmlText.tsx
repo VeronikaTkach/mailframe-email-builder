@@ -83,7 +83,7 @@ MjmlText.craft = {
 		text: 'Введите текст...',
 		tag: 'p',
 		fontSize: '14px',
-		fontFamily: 'Inter',
+		fontFamily: 'Arial',
 		fontWeight: 'normal',
 		fontStyle: 'normal',
 		textDecoration: 'none',

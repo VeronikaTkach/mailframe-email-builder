@@ -180,7 +180,7 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 
 			const containerStyle = `
 				font-size: ${props.fontSize || '14px'};
-				font-family: ${props.fontFamily || 'Inter'};
+				font-family: ${props.fontFamily || 'Arial'};
 				font-weight: ${props.fontWeight || 'normal'};
 				font-style: ${props.fontStyle || 'normal'};
 				text-decoration: ${props.textDecoration || 'none'};

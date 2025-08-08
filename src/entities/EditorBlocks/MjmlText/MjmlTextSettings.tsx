@@ -56,10 +56,10 @@ export const MjmlTextSettings: React.FC = () => {
 
 	const fontOptions = [
 		{ label: 'Arial', value: 'Arial' },
-		{ label: 'Exo', value: 'Exo' },
-		{ label: 'Fira Sans Condensed', value: 'Fira Sans Condensed' },
-		{ label: 'Inter', value: 'Inter' },
-		{ label: 'Open Sans Hebrew Condensed', value: 'Open Sans Hebrew Condensed' }
+		{ label: 'Helvetica', value: 'Helvetica' },
+		{ label: 'Verdana', value: 'Verdana' },
+		{ label: 'Tahoma', value: 'Tahoma' },
+		{ label: 'Courier New', value: 'Courier New' }
 	]
 
 	const alignOptions = [

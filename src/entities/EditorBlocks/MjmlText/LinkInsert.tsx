@@ -83,7 +83,7 @@ export const LinkInsert: React.FC<LinkInsertProps> = ({ text = '', onTextUpdate 
 						placeholder='https://example.com'
 						className='w-full text-gray-500'
 					/>
-					<div>
+					{/* <div>
 						<CUIText size='s' weight='light' className='mb-1 text-gray-500'>
 							Параметры ссылки
 						</CUIText>
@@ -95,7 +95,7 @@ export const LinkInsert: React.FC<LinkInsertProps> = ({ text = '', onTextUpdate 
 								size='s'
 							/>
 						</div>
-					</div>
+					</div> */}
 				</div>
 			)}
 		</div>
