@@ -50,14 +50,19 @@ export const MjmlSpacer = ({
 			}}
 			style={{
 				...wrapperStyle,
-				textAlign: align as React.CSSProperties['textAlign']
+				textAlign: align as React.CSSProperties['textAlign'],
+				lineHeight: 0,
+				fontSize: 0
 			}}
 		>
 			<div
+				aria-hidden
 				style={{
 					display: 'inline-block',
 					width: width === 'auto' ? '100%' : width,
-					borderBottom: `${thickness} ${lineStyle?.value ?? 'solid'} ${color}`
+					height: 0,
+					borderTop: `${thickness} ${lineStyle?.value ?? 'solid'} ${color}`,
+					verticalAlign: 'top'
 				}}
 			/>
 		</div>

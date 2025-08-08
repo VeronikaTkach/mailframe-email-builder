@@ -1,23 +1,21 @@
 import { IconAlignCenter } from '@consta/icons/IconAlignCenter'
 import { IconAlignLeft } from '@consta/icons/IconAlignLeft'
 import { IconAlignRight } from '@consta/icons/IconAlignRight'
-import { IconDots } from '@consta/icons/IconDots'
-// import { IconDots } from '@consta/icons/IconGripVertical'
 import { IconMaxHeight } from '@consta/icons/IconMaxHeight'
 import { IconRemove } from '@consta/icons/IconRemove'
-import { IconUpload } from '@consta/icons/IconUpload'
 import { Button } from '@consta/uikit/Button'
 import { Text as CUIText } from '@consta/uikit/Text'
 import { useNode } from '@craftjs/core'
 import React from 'react'
 
+import { IconDash, IconDots, IconLine } from '@/shared/icons'
 import { AlignButtons, PaddingsControl, StepperField } from '@/shared/ui'
 
 import type { AlignOption, MjmlSpacerProps } from './MjmlSpacer.types'
 
 const lineStyleOptions = [
 	{ icon: IconRemove, value: 'solid' as const },
-	{ icon: IconDots, value: 'dashed' as const },
+	{ icon: IconDash, value: 'dashed' as const },
 	{ icon: IconDots, value: 'dotted' as const }
 ]
 
@@ -118,7 +116,7 @@ export const MjmlSpacerSettings: React.FC = () => {
 							}
 						/>
 						<Button
-							iconLeft={IconUpload}
+							iconLeft={IconLine}
 							view={mode === 'line' ? 'primary' : 'ghost'}
 							size='s'
 							onClick={() =>
