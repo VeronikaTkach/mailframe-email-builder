@@ -4,22 +4,20 @@ import { marked } from 'marked'
 // Функция для преобразования Markdown-ссылок с {color="#hex" underline} в HTML
 function replaceStyledLinks(md: string): string {
 	return md.replace(/\[([^\]]+)\]\(([^)\s]+)\)\{([^}]+)\}/g, (_m, text, url, attrs) => {
-		let color: string | undefined
 		let underline = false
 		const attrPattern = /(\w+)="([^"]+)"|underline/g
 		let match
+
 		while ((match = attrPattern.exec(attrs))) {
-			if (match[1] === 'color') color = match[2]
 			if (match[0] === 'underline') underline = true
 		}
-		const style = [
-			color ? `color: ${color}` : '',
-			underline ? 'text-decoration: underline' : 'text-decoration: none'
-		]
-			.filter(Boolean)
-			.join('; ')
 
-		return `<a href="${url}" style="${style}" target="_blank" rel="noopener noreferrer">${text}</a>`
+		const style = underline ? 'text-decoration: underline;' : ''
+
+		// Если underline есть — вставляем style только с text-decoration
+		const styleAttr = style ? ` style="${style}"` : ''
+
+		return `<a href="${url}"${styleAttr} target="_blank" rel="noopener noreferrer">${text}</a>`
 	})
 }
 
@@ -224,7 +222,10 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 						margin-right: 0;
 						font-style: italic;
 					}
-					.mjml-text-container a { color: #3b82f6; }
+					.mjml-text-container a {
+						color: inherit;
+						text-decoration: inherit;
+					}
 				</style>
 			`
 

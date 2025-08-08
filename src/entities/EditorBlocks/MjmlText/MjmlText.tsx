@@ -1,4 +1,4 @@
-import { useNode } from '@craftjs/core'
+import { useEditor, useNode } from '@craftjs/core'
 
 import type { MjmlTextProps } from './MjmlText.types'
 import { MjmlTextSettings } from './MjmlTextSettings'
@@ -6,7 +6,6 @@ import { markdownToHtml } from './utils'
 
 export const MjmlText = ({
 	text,
-
 	fontSize,
 	fontFamily,
 	fontWeight,
@@ -23,37 +22,58 @@ export const MjmlText = ({
 }: MjmlTextProps) => {
 	const {
 		connectors: { connect, drag },
-		setProp
+		setProp,
+		id
 	} = useNode()
+
+	const { active } = useEditor(state => ({
+		active: state.nodes[id]?.events.selected
+	}))
+
+	const sharedStyles: React.CSSProperties = {
+		fontSize,
+		fontFamily,
+		fontWeight,
+		fontStyle,
+		textDecoration,
+		textTransform,
+		textAlign,
+		lineHeight,
+		color,
+		paddingTop,
+		paddingRight,
+		paddingBottom,
+		paddingLeft
+	}
+
+	if (active) {
+		return (
+			<div
+				ref={node => {
+					if (node) connect(drag(node))
+				}}
+				style={sharedStyles}
+				contentEditable
+				suppressContentEditableWarning
+				onBlur={e => {
+					const newText = e.currentTarget.innerText
+					setProp(props => {
+						props.text = newText
+					})
+				}}
+			>
+				{text || 'Новый текст'}
+			</div>
+		)
+	}
 
 	return (
 		<div
 			ref={node => {
 				if (node) connect(drag(node))
 			}}
-			style={{
-				fontSize,
-				fontFamily,
-				fontWeight,
-				fontStyle,
-				textDecoration,
-				textTransform,
-				textAlign,
-				lineHeight,
-				color,
-				paddingTop,
-				paddingRight,
-				paddingBottom,
-				paddingLeft
-			}}
-			contentEditable
-			suppressContentEditableWarning
-			onInput={e => {
-				setProp(props => {
-					props.text = (e.target as HTMLElement).innerText
-				})
-			}}
-			dangerouslySetInnerHTML={{ __html: markdownToHtml(text || 'Новый текст') }}
+			style={sharedStyles}
+			dangerouslySetInnerHTML={{ __html: markdownToHtml(text || '') }}
 		/>
 	)
 }
