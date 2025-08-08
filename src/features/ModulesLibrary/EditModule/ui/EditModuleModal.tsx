@@ -1,4 +1,5 @@
 import { Button } from '@consta/uikit/Button'
+import { Layout } from '@consta/uikit/Layout'
 import { Modal } from '@consta/uikit/Modal'
 import { Tag } from '@consta/uikit/Tag'
 import { Text } from '@consta/uikit/Text'
@@ -6,7 +7,7 @@ import { TextField } from '@consta/uikit/TextField'
 import React from 'react'
 
 import type { Module } from '../../model/types'
-import { useEditModuleModal } from '../../model/useEditModuleModal'
+import { useEditModuleModal } from '../model/useEditModuleModal'
 
 import type { TagResponseDto } from '@/entities/Tags'
 
@@ -30,16 +31,11 @@ export const EditModuleModal: React.FC<EditModuleModalProps> = ({ isOpen, module
 		handleToggleTag,
 		handleAddNewTag
 	} = useEditModuleModal({ module, onClose })
+
 	return (
-		<Modal
-			isOpen={isOpen}
-			hasOverlay
-			onClickOutside={onClose}
-			onEsc={onClose}
-			className='!w-[400px]'
-		>
-			<div className='flex flex-col p-4'>
-				<Text as='p' size='l' view='primary' className='mb-4'>
+		<Modal isOpen={isOpen} hasOverlay onClickOutside={onClose} onEsc={onClose}>
+			<Layout direction='column' className='p-6' style={{ width: '400px' }}>
+				<Text size='xl' weight='bold' className='mb-4'>
 					Редактировать модуль
 				</Text>
 				<TextField
@@ -75,28 +71,38 @@ export const EditModuleModal: React.FC<EditModuleModalProps> = ({ isOpen, module
 						/>
 					))}
 					{isAddingTag ? (
-						<TextField
-							size='xs'
-							value={newTag}
-							onChange={value => setNewTag(value || '')}
-							onBlur={handleAddNewTag}
-							onKeyPress={e => {
-								if ((e as React.KeyboardEvent).key === 'Enter') {
-									handleAddNewTag()
-								}
-							}}
-							autoFocus
-							className='w-24'
-						/>
+						<div className='flex items-center gap-1'>
+							<TextField
+								size='xs'
+								value={newTag}
+								onChange={value => setNewTag(value || '')}
+								onKeyPress={e => {
+									if ((e as React.KeyboardEvent).key === 'Enter') {
+										handleAddNewTag()
+									}
+								}}
+								autoFocus
+								className='w-32'
+								placeholder='Новый тег'
+							/>
+							<Button
+								size='xs'
+								view='ghost'
+								label='Добавить'
+								onClick={handleAddNewTag}
+								disabled={!newTag.trim()}
+							/>
+							<Button size='xs' view='ghost' label='Отмена' onClick={() => setIsAddingTag(false)} />
+						</div>
 					) : (
 						<Tag mode='button' onClick={() => setIsAddingTag(true)} label='+' />
 					)}
 				</div>
-				<div className='flex justify-end gap-x-2'>
+				<Layout direction='row' className='justify-end gap-2'>
 					<Button label='Отмена' view='ghost' onClick={onClose} />
 					<Button label='Сохранить' view='primary' onClick={handleSave} />
-				</div>
-			</div>
+				</Layout>
+			</Layout>
 		</Modal>
 	)
 }

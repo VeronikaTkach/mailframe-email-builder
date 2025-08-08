@@ -6,10 +6,9 @@ import { useReusableBlocksStore } from '@/entities/ReusableBlocks'
 
 interface UseModuleCardProps {
 	module: Module
-	onSelect?: (module: Module) => void
 }
 
-export const useModuleCard = ({ module, onSelect }: UseModuleCardProps) => {
+export const useModuleCard = ({ module }: UseModuleCardProps) => {
 	const [isHovered, { on, off }] = useFlag(false)
 	const { toggleFavoriteBlock } = useReusableBlocksStore()
 
@@ -18,11 +17,6 @@ export const useModuleCard = ({ module, onSelect }: UseModuleCardProps) => {
 	const [isEditModalOpen, setIsEditModalOpen] = useState(false)
 
 	const menuAnchorRef = useRef<HTMLButtonElement>(null)
-
-	const handleAddClick = (e: React.MouseEvent) => {
-		e.stopPropagation()
-		onSelect?.(module)
-	}
 
 	const handleFavoriteClick = useCallback(
 		(e: React.MouseEvent) => {
@@ -56,7 +50,6 @@ export const useModuleCard = ({ module, onSelect }: UseModuleCardProps) => {
 		setIsMenuOpen,
 		setIsDeleteModalOpen,
 		setIsEditModalOpen,
-		handleAddClick,
 		handleFavoriteClick,
 		handleEditClick,
 		handleDeleteClick

@@ -1,6 +1,8 @@
 import type { SerializedNodes } from '@craftjs/core'
 import { Editor } from '@craftjs/core'
+import { useMemo } from 'react'
 
+import { AddModuleToCanvas } from '@/features/ModulesLibrary'
 import { useSaveNodeFeature } from '@/features/NodeActions'
 
 import { generateHtmlFromNodes } from '@/shared/lib'
@@ -31,8 +33,26 @@ const EmailEditor = () => {
 
 	const { SaveNodeModalProvider } = useSaveNodeFeature()
 
-	const handleNodesChange = (query: { getSerializedNodes: () => SerializedNodes }) => {
-		const serializedNodes = query.getSerializedNodes()
+	const resolver = useMemo(
+		() => ({
+			Container,
+			MjmlText,
+			MjmlButton,
+			MjmlWrapper,
+			MjmlSection,
+			MjmlColumn,
+			MjmlImage,
+			MjmlSpacer,
+			MjmlHtml,
+			MjmlSocialBlock,
+			MjmlSocialElement,
+			MjmlBlock
+		}),
+		[]
+	)
+
+	const handleNodesChange = (q: { getSerializedNodes: () => SerializedNodes }) => {
+		const serializedNodes = q.getSerializedNodes()
 		updateEditorState(serializedNodes)
 
 		const bodyHtml = generateHtmlFromNodes(serializedNodes)
@@ -40,24 +60,7 @@ const EmailEditor = () => {
 	}
 
 	return (
-		<Editor
-			onRender={RenderNodeWithToolbar}
-			onNodesChange={handleNodesChange}
-			resolver={{
-				Container,
-				MjmlText,
-				MjmlButton,
-				MjmlWrapper,
-				MjmlSection,
-				MjmlColumn,
-				MjmlImage,
-				MjmlSpacer,
-				MjmlHtml,
-				MjmlSocialBlock,
-				MjmlSocialElement,
-				MjmlBlock
-			}}
-		>
+		<Editor onRender={RenderNodeWithToolbar} onNodesChange={handleNodesChange} resolver={resolver}>
 			<div className='editor-content w-full'>
 				<div className='w-[20vw]'>
 					<Sidebar />
@@ -68,7 +71,7 @@ const EmailEditor = () => {
 				</div>
 				<PropertiesPanel />
 			</div>
-
+			<AddModuleToCanvas />
 			<SaveNodeModalProvider />
 		</Editor>
 	)

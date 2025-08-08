@@ -1,4 +1,5 @@
-import type { Module } from './types'
+import type { Module } from '../model/types'
+
 import type { BlockResponseDto } from '@/entities/ReusableBlocks'
 
 export const blockToModule = (block: BlockResponseDto): Module => {

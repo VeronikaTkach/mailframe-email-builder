@@ -8,7 +8,3 @@ export interface Module {
 	createdAt?: string
 	updatedAt?: string
 }
-
-export interface ModulesListProps {
-	onModuleSelect?: (module: Module) => void
-}

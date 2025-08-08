@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import type { Module } from './types'
+import type { Module } from '../../model/types'
+
 import { useReusableBlocksStore } from '@/entities/ReusableBlocks'
 import { useTagsStore } from '@/entities/Tags'
 
