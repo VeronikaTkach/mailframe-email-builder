@@ -1,6 +1,6 @@
 import { handleApiError } from '@/shared/api'
 
-import { filesApi, foldersApi } from '../../api'
+import { filesApi, foldersApi, trashApi } from '../../api'
 import type { StorageStateCreator } from '../types'
 
 /**
@@ -70,8 +70,8 @@ export const createSelectionSlice: StorageStateCreator = (set, get) => ({
 				await foldersApi.deleteFolder(folderId)
 			}
 
-			// Очищаем выбор и обновляем список
-			set({ selectedItems: { files: [], folders: [] } })
+			// Очищаем выбор, выключаем режим и обновляем список
+			set({ selectedItems: { files: [], folders: [] }, isBulkMode: false })
 			await get().fetchStorageItems()
 			await get().fetchFolderTree()
 			await get().fetchStorageStats()
@@ -94,18 +94,42 @@ export const createSelectionSlice: StorageStateCreator = (set, get) => ({
 		})
 
 		try {
-			// Перемещаем файлы
+			// Перемещаем файлы, игнорируя те, что уже в целевой папке и конфликты 409
 			for (const fileId of selectedItems.files) {
-				await filesApi.moveFile(fileId, { folderId: targetFolderId })
+				const file = get().items.files.find(f => f.id === fileId)
+				const currentFolderId = file?.folderId ?? null
+				if (currentFolderId === targetFolderId) continue
+				try {
+					await filesApi.moveFile(fileId, { folderId: targetFolderId })
+				} catch (e) {
+					const err = handleApiError(e)
+					if (err.statusCode === 409) {
+						// Конфликт имени — пропускаем этот файл
+						continue
+					}
+					throw e
+				}
 			}
 
-			// Перемещаем папки
+			// Перемещаем папки, игнорируя те, что уже под тем же родителем и конфликты 409
 			for (const folderId of selectedItems.folders) {
-				await foldersApi.moveFolder(folderId, { newParentId: targetFolderId })
+				const folder = get().items.folders.find(f => f.id === folderId)
+				const currentParentId = folder?.parentId ?? null
+				if (currentParentId === targetFolderId) continue
+				try {
+					await foldersApi.moveFolder(folderId, { newParentId: targetFolderId })
+				} catch (e) {
+					const err = handleApiError(e)
+					if (err.statusCode === 409) {
+						// Конфликт имени — пропускаем эту папку
+						continue
+					}
+					throw e
+				}
 			}
 
-			// Очищаем выбор и обновляем список
-			set({ selectedItems: { files: [], folders: [] } })
+			// Очищаем выбор, выключаем режим и обновляем список
+			set({ selectedItems: { files: [], folders: [] }, isBulkMode: false })
 			await get().fetchStorageItems()
 			await get().fetchFolderTree()
 			return { success: true }
@@ -132,9 +156,44 @@ export const createSelectionSlice: StorageStateCreator = (set, get) => ({
 				await filesApi.toggleFavorite(fileId, { isFavorite })
 			}
 
-			// Очищаем выбор и обновляем список
-			set({ selectedItems: { files: [], folders: [] } })
+			// Очищаем выбор, выключаем режим и обновляем список
+			set({ selectedItems: { files: [], folders: [] }, isBulkMode: false })
 			await get().fetchStorageItems()
+			return { success: true }
+		} catch (error) {
+			const errorResponse = handleApiError(error)
+			return {
+				success: false,
+				error: errorResponse.message
+			}
+		} finally {
+			set({ loading: { ...get().loading, operation: false } })
+		}
+	},
+
+	restoreSelectedFiles: async (targetFolderId: string | null) => {
+		const { selectedItems } = get()
+		set({
+			loading: { ...get().loading, operation: true }
+		})
+		try {
+			// В корзине восстанавливаем только файлы; игнорируем конфликты 409
+			for (const fileId of selectedItems.files) {
+				try {
+					await trashApi.restoreFile(fileId, { folderId: targetFolderId ?? null })
+				} catch (e) {
+					const err = handleApiError(e)
+					if (err.statusCode === 409) {
+						// Конфликт имени — пропускаем этот файл
+						continue
+					}
+					throw e
+				}
+			}
+			// Сброс выделения, выключаем режим и единичное обновление данных
+			set({ selectedItems: { files: [], folders: [] }, isBulkMode: false })
+			await get().fetchTrashedFiles()
+			await get().fetchStorageStats()
 			return { success: true }
 		} catch (error) {
 			const errorResponse = handleApiError(error)

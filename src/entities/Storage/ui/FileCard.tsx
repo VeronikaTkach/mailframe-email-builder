@@ -24,12 +24,11 @@ export const FileCard = React.forwardRef<HTMLButtonElement, FileCardProps>(
 		const [isHovered, setIsHovered] = useState(false)
 
 		const handleClick = () => {
+			if (isBulkMode) {
+				if (onSelect) onSelect(file)
+				return
+			}
 			if (onClick) onClick(file)
-		}
-
-		const handleSelect = (e: React.MouseEvent) => {
-			e.stopPropagation()
-			if (onSelect) onSelect(file)
 		}
 
 		const fileExtension = getExtensionFromMimeType(file.mimeType)
@@ -55,30 +54,21 @@ export const FileCard = React.forwardRef<HTMLButtonElement, FileCardProps>(
 						<FileTypeIcon mimeType={file.mimeType} size={48} />
 					)}
 
-					{/* Элементы управления (чекбокс или меню) */}
-					{(isHovered || isSelected) && (
+					{/* Элементы управления (только меню вне bulk-режима) */}
+					{(isHovered || isSelected) && !isBulkMode && (
 						<div className='absolute top-2 right-2'>
-							{isBulkMode ? (
-								<div
-									className='flex h-5 w-5 cursor-pointer items-center justify-center rounded border border-gray-400 bg-white'
-									onClick={handleSelect}
-								>
-									{isSelected && <div className='h-3 w-3 rounded-sm bg-blue-500'></div>}
-								</div>
-							) : (
-								<Button
-									ref={ref}
-									onlyIcon
-									iconLeft={IconKebab}
-									view='clear'
-									size='s'
-									onClick={onMenuClick}
-									className='text-gray-600 hover:text-gray-900'
-									style={{
-										boxShadow: '0px 2px 8px 0px rgba(0,32,51,0.16)'
-									}}
-								/>
-							)}
+							<Button
+								ref={ref}
+								onlyIcon
+								iconLeft={IconKebab}
+								view='clear'
+								size='s'
+								onClick={onMenuClick}
+								className='text-gray-600 hover:text-gray-900'
+								style={{
+									boxShadow: '0px 2px 8px 0px rgba(0,32,51,0.16)'
+								}}
+							/>
 						</div>
 					)}
 

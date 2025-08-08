@@ -1,10 +1,11 @@
 import { IconClose } from '@consta/icons/IconClose'
+import { IconEdit } from '@consta/icons/IconEdit'
 import { IconTrash } from '@consta/icons/IconTrash'
 import { Button } from '@consta/uikit/Button'
 import { Text } from '@consta/uikit/Text'
 import { useState } from 'react'
 
-import { EmptyTrashModal, StorageSearch } from '@/features/Storage'
+import { BulkInlineActions, EmptyTrashModal, StorageSearch } from '@/features/Storage'
 
 import { StorageBreadcrumbs } from './StorageBreadcrumbs'
 import { useStorageStore } from '@/entities/Storage'
@@ -14,7 +15,7 @@ interface StorageModalHeaderProps {
 }
 
 export const StorageModalHeader = ({ onClose }: StorageModalHeaderProps) => {
-	const { activeView, trashedFiles } = useStorageStore()
+	const { activeView, trashedFiles, isBulkMode, toggleBulkMode } = useStorageStore()
 	const [isEmptyTrashModalOpen, setIsEmptyTrashModalOpen] = useState(false)
 
 	const filesCount = trashedFiles.items.length
@@ -50,13 +51,26 @@ export const StorageModalHeader = ({ onClose }: StorageModalHeaderProps) => {
 							view='primary'
 							iconLeft={IconTrash}
 							label='Очистить'
+							onlyIcon
+							title='Очистить корзину'
 							size='s'
 							onClick={() => setIsEmptyTrashModalOpen(true)}
-							style={{
-								background: 'var(--color-bg-alert)'
-							}}
+							style={{ background: 'var(--color-bg-alert)' }}
 						/>
 					)}
+					{/* Inline bulk actions (feature) */}
+					<BulkInlineActions />
+
+					{/* Edit / Close bulk mode */}
+					<Button
+						view='ghost'
+						size='s'
+						onlyIcon
+						iconLeft={isBulkMode ? IconClose : IconEdit}
+						onClick={toggleBulkMode}
+						title='Режим редактирования'
+					/>
+
 					<div className='flex items-center'>
 						<StorageSearch />
 					</div>

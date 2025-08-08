@@ -1,3 +1,4 @@
+export * from './BulkOperations'
 export * from './CreateFolder'
 export * from './FileActions'
 export * from './FolderActions'

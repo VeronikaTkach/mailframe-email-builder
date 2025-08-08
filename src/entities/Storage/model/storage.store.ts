@@ -147,6 +147,9 @@ export interface StorageState {
 	toggleFavoriteForSelectedFiles: (
 		isFavorite: boolean
 	) => Promise<{ success: boolean; error?: string }>
+	restoreSelectedFiles: (
+		targetFolderId: string | null
+	) => Promise<{ success: boolean; error?: string }>
 }
 
 export const createStorageStore = (initialState: Partial<StorageState>) =>

@@ -25,12 +25,11 @@ export const FolderCard = React.forwardRef<HTMLButtonElement, FolderCardProps>(
 		const [isHovered, setIsHovered] = useState(false)
 
 		const handleClick = () => {
+			if (isBulkMode) {
+				if (onSelect) onSelect(folder)
+				return
+			}
 			if (onClick) onClick(folder)
-		}
-
-		const handleSelect = (e: React.MouseEvent) => {
-			e.stopPropagation()
-			if (onSelect) onSelect(folder)
 		}
 
 		return (
@@ -46,27 +45,18 @@ export const FolderCard = React.forwardRef<HTMLButtonElement, FolderCardProps>(
 				<div className='relative mb-2 flex h-[120px] items-center justify-center overflow-hidden rounded bg-gray-50'>
 					<img src={folderIcon} alt='Folder' width={64} height={64} />
 
-					{/* Элементы управления (чекбокс или меню) */}
-					{(isHovered || isSelected) && (
+					{/* Элементы управления (только меню вне bulk-режима) */}
+					{(isHovered || isSelected) && !isBulkMode && (
 						<div className='absolute top-2 right-2'>
-							{isBulkMode ? (
-								<div
-									className='flex h-5 w-5 cursor-pointer items-center justify-center rounded border border-gray-400 bg-white'
-									onClick={handleSelect}
-								>
-									{isSelected && <div className='h-3 w-3 rounded-sm bg-blue-500'></div>}
-								</div>
-							) : (
-								<Button
-									ref={ref}
-									onlyIcon
-									iconLeft={IconKebab}
-									view='clear'
-									size='s'
-									onClick={onMenuClick}
-									className='text-gray-600 hover:text-gray-900'
-								/>
-							)}
+							<Button
+								ref={ref}
+								onlyIcon
+								iconLeft={IconKebab}
+								view='clear'
+								size='s'
+								onClick={onMenuClick}
+								className='text-gray-600 hover:text-gray-900'
+							/>
 						</div>
 					)}
 				</div>
