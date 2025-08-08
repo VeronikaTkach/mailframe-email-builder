@@ -1,12 +1,12 @@
 import type { IconComponent } from '@consta/icons/Icon'
 import { IconAlignBlocksLeft } from '@consta/icons/IconAlignBlocksLeft'
 import { IconAlignBlocksRight } from '@consta/icons/IconAlignBlocksRight'
-import { IconCardsCompact } from '@consta/icons/IconCardsCompact'
 import { Text as CUIText } from '@consta/uikit/Text'
 import { TextField } from '@consta/uikit/TextField'
 import { useNode } from '@craftjs/core'
 import React from 'react'
 
+import { IconAlignBlocksMid } from '@/shared/icons'
 import { AlignButtons } from '@/shared/ui/AlignButtons/AlignButtons'
 import type { AlignOption } from '@/shared/ui/AlignButtons/alignOptions.types'
 import { PaddingsControl } from '@/shared/ui/PaddingControl'
@@ -31,7 +31,7 @@ export const MjmlButtonSettings: React.FC = () => {
 
 	const alignOptions: AlignOption[] = [
 		{ Icon: IconAlignBlocksLeft as IconComponent, value: 'left' },
-		{ Icon: IconCardsCompact as IconComponent, value: 'center' },
+		{ Icon: IconAlignBlocksMid as IconComponent, value: 'center' },
 		{ Icon: IconAlignBlocksRight as IconComponent, value: 'right' }
 	]
 

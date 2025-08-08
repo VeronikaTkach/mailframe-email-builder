@@ -144,7 +144,7 @@ export const CanvasSettingsPanel: React.FC<CanvasSettingsPanelProps> = ({ startF
 			{/* Цвет фона */}
 			<div>
 				<div className='flex items-center justify-between'>
-					<Text size='s' view='primary' weight='light'>
+					<Text size='s' weight='light' className='text-gray-500'>
 						Цвет фона
 					</Text>
 					<div className='flex items-center gap-2 rounded-lg bg-[#F3F5F7] px-3 py-2'>

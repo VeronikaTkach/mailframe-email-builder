@@ -103,10 +103,28 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			</div>`
 		}
 
-		case 'MjmlSpacer':
-			return `<div style="width: 100%; border-top: ${props.thickness || '2px'} ${
-				props.lineStyle || 'dashed'
-			} ${props.color || '#dddddd'}; padding: 10px 0;"></div>`
+		case 'MjmlSpacer': {
+			const mode = props.mode || 'space'
+			const thickness = props.thickness || '2px'
+			const width = (props.width ?? 'auto') === 'auto' ? '100%' : props.width
+			const color = props.color || '#dddddd'
+			const lineStyleVal = (props.lineStyle && props.lineStyle.value) || props.lineStyle || 'solid'
+			const align = props.align || 'left'
+			const background = props.background ?? '#FFFFFF'
+
+			const paddingStyles = `padding-top:${props.paddingTop || '0px'};padding-right:${props.paddingRight || '0px'};padding-bottom:${props.paddingBottom || '0px'};padding-left:${props.paddingLeft || '0px'};`
+
+			const wrapperOpen = `<div style="background:${background};${paddingStyles}text-align:${align};">`
+			const wrapperClose = `</div>`
+
+			if (mode === 'space') {
+				const h = thickness && thickness !== 'auto' ? thickness : '0px'
+				return `${wrapperOpen}<div style="height:${h};"></div>${wrapperClose}`
+			}
+
+			const line = `<div style="display:inline-block;width:${width};border-bottom:${thickness} ${lineStyleVal} ${color};"></div>`
+			return `${wrapperOpen}${line}${wrapperClose}`
+		}
 
 		case 'MjmlSocialBlock': {
 			const blockAlign =
