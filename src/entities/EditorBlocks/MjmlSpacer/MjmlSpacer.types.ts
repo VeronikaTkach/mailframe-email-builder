@@ -6,18 +6,23 @@ export type AlignOption = {
 	title: string
 }
 
-export type LineStyleOption = { label: string; value: 'solid' | 'dashed' | 'dotted' }
+export type LineStyleOption = {
+	label: string
+	value: 'solid' | 'dashed' | 'dotted'
+}
 
 export type Align = 'left' | 'center' | 'right'
 
+export type SpacerMode = 'space' | 'line'
+
 export interface MjmlSpacerProps {
+	mode?: SpacerMode
 	thickness: string
+	width?: string
 	lineStyle: LineStyleOption
 	color: string
-
 	align?: Align
 	background?: string
-
 	paddingTop?: string
 	paddingRight?: string
 	paddingBottom?: string
