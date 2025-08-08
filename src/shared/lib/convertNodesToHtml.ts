@@ -1,6 +1,13 @@
 import type { NodeId, SerializedNode } from '@craftjs/core'
 import { marked } from 'marked'
 
+type SocialItemLike = {
+	id: string
+	name?: string
+	href?: string
+	src: string
+}
+
 // Функция для преобразования Markdown-ссылок с {color="#hex" underline} в HTML
 function replaceStyledLinks(md: string): string {
 	return md.replace(/\[([^\]]+)\]\(([^)\s]+)\)\{([^}]+)\}/g, (_m, text, url, attrs) => {
@@ -127,9 +134,29 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 		}
 
 		case 'MjmlSocialBlock': {
-			const blockAlign =
-				props.align === 'left' ? 'flex-start' : props.align === 'right' ? 'flex-end' : 'center'
-			return `<div style="display: flex; justify-content: ${blockAlign}; gap: 10px; padding: 10px 0;">${childrenHtml}</div>`
+			const items = (props.items || []) as SocialItemLike[]
+			const size = props.size || 32
+			const gap = props.gap ?? 10
+			const align =
+				props.align === 'center' ? 'center' : props.align === 'right' ? 'flex-end' : 'flex-start'
+			const pt = props.paddingTop || '0px'
+			const pr = props.paddingRight || '0px'
+			const pb = props.paddingBottom || '0px'
+			const pl = props.paddingLeft || '0px'
+			const background = props.background || 'transparent'
+
+			const links = items
+				.map(
+					(it: SocialItemLike) =>
+						`<a href="${it.href || '#'}" target="_blank" rel="noopener noreferrer" style="display:inline-block;">
+          <img src="${it.src}" alt="${it.name || 'social'}" style="width:${size}px;height:${size}px;" />
+        </a>`
+				)
+				.join(`<span style="display:inline-block;width:${gap}px;height:1px;"></span>`)
+
+			return `<div style="display:flex;justify-content:${align};gap:${gap}px;padding:${pt} ${pr} ${pb} ${pl};background:${background};">
+								${links}
+							</div>`
 		}
 
 		case 'MjmlSocialElement':

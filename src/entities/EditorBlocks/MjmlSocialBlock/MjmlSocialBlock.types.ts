@@ -1,4 +1,21 @@
+export type Align = 'left' | 'center' | 'right'
+
+export type SocialItem = {
+	id: string
+	name: string
+	href: string
+	src: string
+}
+
 export interface MjmlSocialBlockProps {
-	align: 'left' | 'center' | 'right'
-	children?: React.ReactNode
+	items: SocialItem[]
+	selectedIndex?: number
+	size?: number
+	gap?: number
+	align?: Align
+	paddingTop?: string
+	paddingRight?: string
+	paddingBottom?: string
+	paddingLeft?: string
+	background?: string
 }
