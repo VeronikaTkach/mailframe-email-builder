@@ -17,7 +17,7 @@ export const createBaseSlice: StorageStateCreator = () => {
 				path: [],
 				parentId: null,
 				page: 1,
-				limit: 100,
+				limit: 20,
 				totalPages: 1
 			}
 		} as StorageItems,
@@ -42,7 +42,7 @@ export const createBaseSlice: StorageStateCreator = () => {
 			sortBy: 'createdAt' as const,
 			sortOrder: 'desc' as const,
 			page: 1,
-			limit: 100
+			limit: 20
 		},
 
 		// Per-view фильтры
@@ -52,21 +52,21 @@ export const createBaseSlice: StorageStateCreator = () => {
 				sortBy: 'name' as const,
 				sortOrder: 'asc' as const,
 				page: 1,
-				limit: 100
+				limit: 20
 			},
 			recent: {
 				search: '',
 				sortBy: 'createdAt' as const,
 				sortOrder: 'desc' as const,
 				page: 1,
-				limit: 100
+				limit: 20
 			},
 			favorites: {
 				search: '',
 				sortBy: 'createdAt' as const,
 				sortOrder: 'desc' as const,
 				page: 1,
-				limit: 100
+				limit: 20
 			},
 			trash: {
 				search: '',

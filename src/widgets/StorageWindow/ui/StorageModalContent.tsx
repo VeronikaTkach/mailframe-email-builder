@@ -1,4 +1,5 @@
 import { Layout } from '@consta/uikit/Layout'
+import { Pagination } from '@consta/uikit/Pagination'
 import { Text } from '@consta/uikit/Text'
 
 import {
@@ -19,8 +20,16 @@ import {
 } from '@/entities/Storage'
 
 export const StorageModalContent = () => {
-	const { items, loading, activeView, trashedFiles, selectFile, selectFolder, selectedItems } =
-		useStorageStore()
+	const {
+		items,
+		loading,
+		activeView,
+		trashedFiles,
+		selectFile,
+		selectFolder,
+		selectedItems,
+		setPage
+	} = useStorageStore()
 	const { navigateToFolder } = useStorageNavigation()
 	const { onFileSelectCallback, closeModal } = useStorageModalProvider()
 
@@ -28,6 +37,10 @@ export const StorageModalContent = () => {
 	const currentItems =
 		activeView === 'trash' ? trashedFiles.items : [...items.folders, ...items.files]
 	const isEmpty = !currentItems.length
+
+	const paginationMeta = activeView === 'trash' ? trashedFiles.meta : items.meta
+	const currentPage = paginationMeta.page ?? 1
+	const totalPages = paginationMeta.totalPages ?? 1
 
 	// Обработчики для выбора файлов и папок
 	const handleSelectFile = (file: StorageFile) => {
@@ -80,53 +93,68 @@ export const StorageModalContent = () => {
 						</div>
 					</div>
 				) : (
-					<div className='p-8'>
-						<div className='flex flex-wrap'>
-							{/* Отображаем сначала папки */}
-							{activeView === 'files' &&
-								items.folders.map((folder: StorageFolder) => (
-									<div
-										key={folder.id}
-										className='mb-6 px-3'
-										style={{ width: '16.666%', minWidth: '180px' }}
-									>
-										<FolderCardWithActions
-											folder={folder}
-											onClick={() => navigateToFolder(folder.id)}
-											onSelect={handleSelectFolder}
-											isSelected={selectedItems.folders.includes(folder.id)}
-										/>
-									</div>
-								))}
+					<>
+						<div className='p-8'>
+							<div className='flex flex-wrap'>
+								{/* Отображаем сначала папки */}
+								{activeView === 'files' &&
+									items.folders.map((folder: StorageFolder) => (
+										<div
+											key={folder.id}
+											className='mb-6 px-3'
+											style={{ width: '16.666%', minWidth: '180px' }}
+										>
+											<FolderCardWithActions
+												folder={folder}
+												onClick={() => navigateToFolder(folder.id)}
+												onSelect={handleSelectFolder}
+												isSelected={selectedItems.folders.includes(folder.id)}
+											/>
+										</div>
+									))}
 
-							{/* Затем отображаем файлы */}
-							{(activeView === 'trash' ? trashedFiles.items : items.files).map(
-								(file: StorageFile) => (
-									<div
-										key={file.id}
-										className='mb-6 px-3'
-										style={{ width: '16.666%', minWidth: '180px' }}
-									>
-										{activeView === 'trash' ? (
-											<TrashFileCardWithActions
-												file={file}
-												onClick={handleFileCardClick}
-												onSelect={handleSelectFile}
-												isSelected={selectedItems.files.includes(file.id)}
-											/>
-										) : (
-											<FileCardWithActions
-												file={file}
-												onClick={handleFileCardClick}
-												onSelect={handleSelectFile}
-												isSelected={selectedItems.files.includes(file.id)}
-											/>
-										)}
-									</div>
-								)
-							)}
+								{/* Затем отображаем файлы */}
+								{(activeView === 'trash' ? trashedFiles.items : items.files).map(
+									(file: StorageFile) => (
+										<div
+											key={file.id}
+											className='mb-6 px-3'
+											style={{ width: '16.666%', minWidth: '180px' }}
+										>
+											{activeView === 'trash' ? (
+												<TrashFileCardWithActions
+													file={file}
+													onClick={handleFileCardClick}
+													onSelect={handleSelectFile}
+													isSelected={selectedItems.files.includes(file.id)}
+												/>
+											) : (
+												<FileCardWithActions
+													file={file}
+													onClick={handleFileCardClick}
+													onSelect={handleSelectFile}
+													isSelected={selectedItems.files.includes(file.id)}
+												/>
+											)}
+										</div>
+									)
+								)}
+							</div>
 						</div>
-					</div>
+
+						{!isLoading && totalPages > 1 && (
+							<div className='flex justify-end px-8 pb-8'>
+								<Pagination
+									items={totalPages}
+									value={currentPage}
+									onChange={setPage}
+									showFirstPage
+									showLastPage
+									arrows={[true, true]}
+								/>
+							</div>
+						)}
+					</>
 				)}
 			</Layout>
 		</Layout>
