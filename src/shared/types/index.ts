@@ -1,2 +1,2 @@
 export * from './mjml.types'
-export * from './storage.types'
+export * from './upload.types'

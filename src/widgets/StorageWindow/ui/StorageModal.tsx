@@ -1,6 +1,6 @@
 import { Layout } from '@consta/uikit/Layout'
 import { Modal } from '@consta/uikit/Modal'
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 
 import { StorageModalContent } from './StorageModalContent'
 import { StorageModalHeader } from './StorageModalHeader'
@@ -9,15 +9,16 @@ import { StorageProvider, useStorageStore } from '@/entities/Storage'
 
 // Компонент-обертка для инициализации данных
 const StorageInitializer = ({ isOpen }: { isOpen: boolean }) => {
-	const { setActiveView, fetchStorageStats } = useStorageStore()
+	const { activeView, fetchStorageItems, fetchTrashedFiles, fetchStorageStats, fetchFolderTree } =
+		useStorageStore()
 
 	// При открытии модалки загружаем данные
-	useEffect(() => {
-		if (isOpen) {
-			// setActiveView('files')
-			fetchStorageStats()
-		}
-	}, [isOpen, setActiveView])
+	useLayoutEffect(() => {
+		if (!isOpen) return
+
+		const loadItems = activeView === 'trash' ? fetchTrashedFiles() : fetchStorageItems()
+		void Promise.all([loadItems, fetchStorageStats(), fetchFolderTree()])
+	}, [isOpen])
 
 	return null
 }

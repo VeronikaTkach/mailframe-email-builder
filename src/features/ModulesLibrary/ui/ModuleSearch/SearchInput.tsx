@@ -20,6 +20,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({ value, onChange }) => 
 			className='flex-grow'
 			size='s'
 			leftSide={IconSearchStroked}
+			withClearButton
 		/>
 	)
 }

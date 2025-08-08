@@ -1,7 +1,6 @@
 import { create } from 'zustand'
 
 import { createStoreContext } from '@/shared/lib'
-import type { SelectedFileData } from '@/shared/types'
 
 import type { TemplateDetailDto } from '../api'
 import { getTemplate, updateTemplate } from '../api'
@@ -28,13 +27,8 @@ interface EditorTemplateStore {
 	}
 	autosaveStatus: 'idle' | 'pending' | 'success' | 'error'
 
-	// Состояние модального окна сохранения модуля
-	isSaveModuleModalOpen: boolean
-	nodeIdToSave: string | null
-
-	// Состояние модального окна хранилища
-	isStorageModalOpen: boolean
-	onFileSelectCallback: ((file: SelectedFileData) => void) | null
+	// Состояние режима предпросмотра
+	isPreviewMode: boolean
 
 	fetchTemplate: (id: string) => Promise<void>
 	setTemplate: (template: TemplateDetailDto) => void
@@ -46,14 +40,9 @@ interface EditorTemplateStore {
 	toggleAutoSave: (enabled: boolean) => void
 	cleanup: () => void
 
-	// Функции для управления модальным окном
-	openSaveModuleModal: (nodeId: string) => void
-	closeSaveModuleModal: () => void
-
-	// Функции для управления модальным окном
-	openStorageModal: () => void
-	closeStorageModal: () => void
-	startFileSelection: (callback: (file: SelectedFileData) => void) => void
+	// Методы для управления предпросмотром
+	openPreview: () => void
+	closePreview: () => void
 }
 
 const defaultAutosaveConfig = {
@@ -97,13 +86,8 @@ const createEditorTemplateStore = (initialTemplate: TemplateDetailDto | null = n
 			},
 			autosaveStatus: 'idle',
 
-			// Начальные значения для состояния модального окна
-			isSaveModuleModalOpen: false,
-			nodeIdToSave: null,
-
-			// Начальные значения для состояния модального окна хранилища
-			isStorageModalOpen: false,
-			onFileSelectCallback: null,
+			// Начальное состояние для режима предпросмотра
+			isPreviewMode: false,
 
 			fetchTemplate: async (id: string) => {
 				set({
@@ -224,23 +208,12 @@ const createEditorTemplateStore = (initialTemplate: TemplateDetailDto | null = n
 				}
 			},
 
-			// Реализация функций для модального окна
-			openSaveModuleModal: nodeId => {
-				set({ isSaveModuleModalOpen: true, nodeIdToSave: nodeId })
+			// Реализация методов для предпросмотра
+			openPreview: () => {
+				set({ isPreviewMode: true })
 			},
-			closeSaveModuleModal: () => {
-				set({ isSaveModuleModalOpen: false, nodeIdToSave: null })
-			},
-
-			// Реализация функций для модального окна хранилища
-			openStorageModal: () => {
-				set({ isStorageModalOpen: true, onFileSelectCallback: null })
-			},
-			closeStorageModal: () => {
-				set({ isStorageModalOpen: false, onFileSelectCallback: null })
-			},
-			startFileSelection: callback => {
-				set({ isStorageModalOpen: true, onFileSelectCallback: callback })
+			closePreview: () => {
+				set({ isPreviewMode: false })
 			}
 		}
 	})

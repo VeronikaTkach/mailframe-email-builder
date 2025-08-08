@@ -12,11 +12,13 @@ interface UsePreviewContentResult {
 interface UsePreviewContentProps {
 	htmlContent: string
 	isMobileView: boolean
+	desktopWidth: number
 }
 
 export const usePreviewContent = ({
 	htmlContent,
-	isMobileView
+	isMobileView,
+	desktopWidth
 }: UsePreviewContentProps): UsePreviewContentResult => {
 	const iframeRef = useRef<HTMLIFrameElement>(null)
 	const scrollContainerRef = useRef<HTMLDivElement>(null)
@@ -51,14 +53,14 @@ export const usePreviewContent = ({
 				// Применяем размеры в зависимости от режима просмотра
 				const container = iframeDoc.querySelector('.email-container') as HTMLElement
 				if (container) {
-					const width = isMobileView ? VIEWPORT_SIZES.MOBILE.width : VIEWPORT_SIZES.DESKTOP.width
+					const width = isMobileView ? VIEWPORT_SIZES.MOBILE.width : desktopWidth
 					container.style.width = `${width}px`
 				}
 
 				updateIframeHeight()
 			}
 		}
-	}, [htmlContent, isMobileView])
+	}, [htmlContent, isMobileView, desktopWidth])
 
 	// useEffect для обновления высоты iframe при изменении режима просмотра
 	useEffect(() => {

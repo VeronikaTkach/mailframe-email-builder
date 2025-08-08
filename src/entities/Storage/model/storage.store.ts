@@ -46,6 +46,18 @@ export interface StorageState {
 	// Параметры запроса
 	queryParams: GetStorageItemsParams
 
+	// Per-view фильтры
+	viewQuery: Record<
+		ActiveView,
+		{
+			search: string
+			sortBy: 'name' | 'createdAt' | 'size'
+			sortOrder: 'asc' | 'desc'
+			page: number
+			limit: number
+		}
+	>
+
 	// Состояния загрузки и ошибки
 	loading: {
 		items: boolean
@@ -54,6 +66,14 @@ export interface StorageState {
 		trashedFiles: boolean
 		upload: boolean
 		operation: boolean
+	}
+
+	// Версионирование запросов для предотвращения гонок
+	requestVersion: {
+		items: number
+		folderTree: number
+		stats: number
+		trashedFiles: number
 	}
 
 	// Выбранные элементы
@@ -127,6 +147,9 @@ export interface StorageState {
 	toggleFavoriteForSelectedFiles: (
 		isFavorite: boolean
 	) => Promise<{ success: boolean; error?: string }>
+	restoreSelectedFiles: (
+		targetFolderId: string | null
+	) => Promise<{ success: boolean; error?: string }>
 }
 
 export const createStorageStore = (initialState: Partial<StorageState>) =>
@@ -142,41 +165,32 @@ export const createStorageStore = (initialState: Partial<StorageState>) =>
 		setActiveView: (view: ActiveView) => {
 			set({ activeView: view })
 
-			// Обновляем параметры запроса в зависимости от вкладки
-			if (view === 'trash') {
-				get().fetchTrashedFiles()
-				return
+			// Обновляем параметры запроса из per-view
+			const vq = get().viewQuery[view]
+			const newParams: GetStorageItemsParams = {
+				search: vq.search,
+				sortBy: vq.sortBy,
+				sortOrder: vq.sortOrder,
+				page: vq.page,
+				limit: vq.limit,
+				parentId: view === 'files' ? (get().queryParams.parentId ?? null) : null,
+				onlyFavorites: view === 'favorites' ? true : false
 			}
 
-			// Обновляем параметры запроса
-			const currentParams = get().queryParams
-			let newParams = { ...currentParams }
-
-			if (view === 'favorites') {
-				newParams = { ...newParams, onlyFavorites: true }
-			} else if (view === 'recent') {
-				newParams = { ...newParams, sortBy: 'createdAt', sortOrder: 'desc', onlyFavorites: false }
-			} else if (view === 'files') {
-				newParams = {
-					...newParams,
-					onlyFavorites: false,
-					sortBy: 'name',
-					sortOrder: 'asc'
-				}
-			}
-
-			// Обновляем параметры запроса
 			set({ queryParams: newParams })
 
 			// Выбираем API в зависимости от вкладки
 			if (view === 'favorites' || view === 'recent') {
+				const currentVersion = get().requestVersion.items + 1
 				set({
-					loading: { ...get().loading, items: true }
+					loading: { ...get().loading, items: true },
+					requestVersion: { ...get().requestVersion, items: currentVersion }
 				})
 
 				filesApi
 					.getFiles(newParams)
 					.then(response => {
+						if (get().requestVersion.items !== currentVersion) return
 						const itemsData: StorageItems = {
 							files: response.data,
 							folders: [],
@@ -196,12 +210,15 @@ export const createStorageStore = (initialState: Partial<StorageState>) =>
 						})
 					})
 					.catch(() => {
+						if (get().requestVersion.items !== currentVersion) return
 						set({
 							loading: { ...get().loading, items: false }
 						})
 					})
 			} else if (view === 'files') {
 				get().fetchStorageItems()
+			} else if (view === 'trash') {
+				get().fetchTrashedFiles()
 			}
 		}
 	}))

@@ -8,14 +8,12 @@ export type FilterItem = {
 export const SORT_BY_ITEMS: FilterItem[] = [
 	{ id: 'createdAt', label: 'По дате' },
 	{ id: 'name', label: 'По названию' },
-	{ id: 'size', label: 'По размеру (только файлы)' }
+	{ id: 'size', label: 'По размеру' }
 ]
 
 export const useStorageFilter = () => {
-	const {
-		queryParams: { sortBy, sortOrder },
-		setSortParams
-	} = useStorageStore()
+	const { activeView, viewQuery, setSortParams } = useStorageStore()
+	const { sortBy, sortOrder } = viewQuery[activeView]
 
 	const handleSortChange = (value: FilterItem | null) => {
 		if (value) {

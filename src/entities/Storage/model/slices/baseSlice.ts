@@ -17,7 +17,7 @@ export const createBaseSlice: StorageStateCreator = () => {
 				path: [],
 				parentId: null,
 				page: 1,
-				limit: 100,
+				limit: 20,
 				totalPages: 1
 			}
 		} as StorageItems,
@@ -42,7 +42,39 @@ export const createBaseSlice: StorageStateCreator = () => {
 			sortBy: 'createdAt' as const,
 			sortOrder: 'desc' as const,
 			page: 1,
-			limit: 100
+			limit: 20
+		},
+
+		// Per-view фильтры
+		viewQuery: {
+			files: {
+				search: '',
+				sortBy: 'name' as const,
+				sortOrder: 'asc' as const,
+				page: 1,
+				limit: 20
+			},
+			recent: {
+				search: '',
+				sortBy: 'createdAt' as const,
+				sortOrder: 'desc' as const,
+				page: 1,
+				limit: 20
+			},
+			favorites: {
+				search: '',
+				sortBy: 'createdAt' as const,
+				sortOrder: 'desc' as const,
+				page: 1,
+				limit: 20
+			},
+			trash: {
+				search: '',
+				sortBy: 'createdAt' as const,
+				sortOrder: 'desc' as const,
+				page: 1,
+				limit: 20
+			}
 		},
 
 		// Состояния загрузки и ошибки
@@ -54,6 +86,14 @@ export const createBaseSlice: StorageStateCreator = () => {
 			upload: false,
 			operation: false
 		},
+
+		// Версионирование запросов для предотвращения гонок
+		requestVersion: {
+			items: 0,
+			folderTree: 0,
+			stats: 0,
+			trashedFiles: 0
+		} as { items: number; folderTree: number; stats: number; trashedFiles: number },
 
 		// Выбранные элементы
 		selectedItems: {

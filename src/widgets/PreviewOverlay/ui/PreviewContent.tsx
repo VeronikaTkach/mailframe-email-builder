@@ -1,5 +1,6 @@
 import React from 'react'
 
+import { VIEWPORT_SIZES } from '../model/constants'
 import type { PreviewContentProps } from '../model/types'
 import { usePreviewContent } from '../model/usePreviewContent'
 
@@ -8,15 +9,22 @@ import './scrollbar.css'
 /**
  * Компонент для отображения контента письма в предпросмотре
  */
-export const PreviewContent: React.FC<PreviewContentProps> = ({ htmlContent, isMobileView }) => {
-	const { iframeRef, scrollContainerRef } = usePreviewContent({ htmlContent, isMobileView })
+export const PreviewContent: React.FC<PreviewContentProps> = ({
+	htmlContent,
+	isMobileView,
+	desktopWidth
+}) => {
+	const { iframeRef, scrollContainerRef } = usePreviewContent({
+		htmlContent,
+		isMobileView,
+		desktopWidth
+	})
 
 	return (
 		<div className='flex justify-center'>
 			<div
-				className={`relative h-[80vh] transition-all duration-300 ease-in-out ${
-					isMobileView ? 'w-[375px]' : 'w-[600px]'
-				}`}
+				className='relative h-[80vh] transition-all duration-300 ease-in-out'
+				style={{ width: isMobileView ? VIEWPORT_SIZES.MOBILE.width : desktopWidth }}
 			>
 				{/* Контейнер с прокруткой */}
 				<div

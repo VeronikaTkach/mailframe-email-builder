@@ -32,7 +32,7 @@ export function createStoreContext<S, P = void>(
 	// Хук для использования store из context
 	function useStore<R = S>(selector?: (store: S) => R): R {
 		const zustandStore = useStrictContext(context)
-		return zustandStore(selector ?? (s => s as unknown as R))
+		return zustandStore(selector ?? ((s: S) => s as unknown as R))
 	}
 
 	return {

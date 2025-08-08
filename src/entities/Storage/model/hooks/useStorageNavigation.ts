@@ -15,7 +15,6 @@ export const useStorageNavigation = () => {
 		navigateUp,
 		setSearchQuery,
 		setSortParams,
-		toggleFavoritesOnly,
 		setPage
 	} = useStorageStore()
 
@@ -43,7 +42,6 @@ export const useStorageNavigation = () => {
 		navigateUp,
 		setSearchQuery,
 		setSortParams,
-		toggleFavoritesOnly,
 		setPage
 	}
 }

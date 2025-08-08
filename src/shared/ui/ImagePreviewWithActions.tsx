@@ -1,7 +1,7 @@
 import { IconEdit } from '@consta/icons/IconEdit'
 import { Button } from '@consta/uikit/Button'
 import { Text } from '@consta/uikit/Text'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
 interface FileDetails {
 	name?: string
@@ -21,6 +21,7 @@ interface ImagePreviewWithActionsProps {
 	replaceButtonText?: string
 	deleteButtonText?: string
 	disableActions?: boolean
+	isLoading?: boolean
 }
 
 export const ImagePreviewWithActions: React.FC<ImagePreviewWithActionsProps> = ({
@@ -37,68 +38,89 @@ export const ImagePreviewWithActions: React.FC<ImagePreviewWithActionsProps> = (
 	},
 	replaceButtonText = 'Заменить',
 	deleteButtonText = 'Удалить',
-	disableActions = false
+	disableActions = false,
+	isLoading = false
 }) => {
 	const [showModal, setShowModal] = useState(false)
+	const [imageLoaded, setImageLoaded] = useState(false)
+
+	useEffect(() => {
+		if (src) {
+			setImageLoaded(false)
+		}
+	}, [src])
+
+	const showSkeleton = isLoading || !imageLoaded
 
 	return (
 		<>
 			<div className='relative mb-4 flex justify-center'>
-				<div className='relative'>
+				<div className='relative h-[200px] w-[272px]'>
+					{/* Скелетон */}
+					{showSkeleton && (
+						<div className='absolute inset-0 animate-pulse'>
+							<div className='h-full w-full rounded border border-dashed border-blue-300 bg-gray-200 p-[20px]'>
+								<div className='h-full w-full rounded bg-gray-300' />
+							</div>
+						</div>
+					)}
+					{/* Изображение */}
 					<img
 						src={src}
 						alt={alt}
-						className={`max-h-[200px] max-w-[272px] rounded border border-dashed border-blue-300 bg-[#ECF1F4] p-[20px] ${previewClassName}`}
+						className={`absolute top-0 left-0 h-full w-full rounded border border-dashed border-blue-300 bg-[#ECF1F4] p-[20px] transition-opacity duration-300 ${previewClassName} ${showSkeleton ? 'opacity-0' : 'opacity-100'}`}
 						style={{ objectFit: 'contain' }}
+						onLoad={() => setImageLoaded(true)}
+						onError={() => setImageLoaded(true)}
 					/>
-					{/* Карандаш */}
-					{!disableActions && (
-						<Button
-							view='ghost'
-							size='s'
-							iconLeft={IconEdit}
-							className='!absolute !top-2 !right-2'
-							onClick={() => setShowModal(true)}
-							title='Заменить изображение'
-							onlyIcon
-						/>
-					)}
-					{/* Blur-оверлей */}
-					{showModal && (
-						<div className='absolute inset-0 z-10 rounded bg-black/20 backdrop-blur-[6px] transition' />
-					)}
-					{/* Модалка действий */}
-					{showModal && (
-						<div className='absolute inset-0 z-20 flex flex-col items-center justify-center'>
-							<div className='flex flex-col items-center gap-3 rounded-lg bg-transparent px-6 py-4'>
-								<Button
-									label={replaceButtonText}
-									view='primary'
-									size='s'
-									className='mb-2 w-[92px]'
-									onClick={() => {
-										setShowModal(false)
-										onReplace()
-									}}
-								/>
-								<Button
-									label={deleteButtonText}
-									view='secondary'
-									size='s'
-									className='w-[92px]'
-									onClick={() => {
-										setShowModal(false)
-										onDelete()
-									}}
-								/>
-							</div>
-						</div>
+					{/* Карандаш и модальные окна, появляются после загрузки */}
+					{!disableActions && !showSkeleton && (
+						<>
+							<Button
+								view='ghost'
+								size='s'
+								iconLeft={IconEdit}
+								className='!absolute !top-2 !right-2'
+								onClick={() => setShowModal(true)}
+								title='Заменить изображение'
+								onlyIcon
+							/>
+							{showModal && (
+								<>
+									<div className='absolute inset-0 z-10 rounded bg-black/20 backdrop-blur-[6px] transition' />
+									<div className='absolute inset-0 z-20 flex flex-col items-center justify-center'>
+										<div className='flex flex-col items-center gap-3 rounded-lg bg-transparent px-6 py-4'>
+											<Button
+												label={replaceButtonText}
+												view='primary'
+												size='s'
+												className='mb-2 w-[92px]'
+												onClick={() => {
+													setShowModal(false)
+													onReplace()
+												}}
+											/>
+											<Button
+												label={deleteButtonText}
+												view='secondary'
+												size='s'
+												className='w-[92px]'
+												onClick={() => {
+													setShowModal(false)
+													onDelete()
+												}}
+											/>
+										</div>
+									</div>
+								</>
+							)}
+						</>
 					)}
 				</div>
 			</div>
 
 			{/* Отображение метаданных файла */}
-			{fileDetails && (
+			{!showSkeleton && fileDetails && (
 				<div className='mb-2'>
 					<Text view='primary' size='s' weight='light' className='text-xs text-gray-500'>
 						Параметры изображения

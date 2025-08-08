@@ -20,7 +20,10 @@ export const getTags = async (): Promise<GetTagsResponseDto> => {
 // POST /api/v1/tags - Создание нового тега
 export const createTag = async (tagData: CreateTagDto): Promise<TagResponseDto> => {
 	try {
-		const { data } = await apiInstance.post<TagResponseDto>('/v1/tags', tagData)
+		const { data } = await apiInstance.post<TagResponseDto>('/v1/tags', {
+			name: tagData.name,
+			type: 'block'
+		})
 		return data
 	} catch (e: unknown) {
 		throw handleApiError(e)

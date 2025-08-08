@@ -5,6 +5,7 @@ import { useFileActions } from '../model/useFileActions'
 
 import { DeleteConfirmationModal } from './DeleteConfirmationModal'
 import { MoveItemModal } from './MoveItemModal'
+import { PreviewFileModal } from './PreviewFileModal'
 import { RenameFileModal } from './RenameFileModal'
 import { FileCard, type StorageFile, useStorageStore } from '@/entities/Storage'
 
@@ -29,11 +30,13 @@ export const FileCardWithActions = ({
 		isRenameModalOpen,
 		isMoveModalOpen,
 		isDeleteModalOpen,
+		isPreviewModalOpen,
 		onMenuClick,
 		setIsMenuOpen,
 		setIsRenameModalOpen,
 		setIsMoveModalOpen,
-		setIsDeleteModalOpen
+		setIsDeleteModalOpen,
+		setIsPreviewModalOpen
 	} = useFileActions(file)
 
 	const handleMove = async (targetFolderId: string | null) => {
@@ -87,6 +90,15 @@ export const FileCardWithActions = ({
 				onConfirm={handleDelete}
 				onClose={() => setIsDeleteModalOpen(false)}
 			/>
+
+			{isPreviewModalOpen && (
+				<PreviewFileModal
+					isOpen={isPreviewModalOpen}
+					file={file}
+					onClose={() => setIsPreviewModalOpen(false)}
+					onAdd={() => onClick?.(file)}
+				/>
+			)}
 		</>
 	)
 }

@@ -80,10 +80,14 @@ export const filesApi = {
 	},
 
 	// GET /api/v1/storage/files - Получить список файлов
-	getFiles: async (params: GetStorageItemsParams): Promise<PaginatedResponse<StorageFile>> => {
+	getFiles: async (
+		params: GetStorageItemsParams,
+		signal?: AbortSignal
+	): Promise<PaginatedResponse<StorageFile>> => {
 		try {
 			const { data } = await apiInstance.get<PaginatedResponse<StorageFile>>('v1/storage/files', {
-				params
+				params,
+				signal
 			})
 			return data
 		} catch (error) {
@@ -92,9 +96,9 @@ export const filesApi = {
 	},
 
 	// GET /api/v1/storage/files/stats - Получить статистику хранилища
-	getStorageStats: async (): Promise<StorageStats> => {
+	getStorageStats: async (signal?: AbortSignal): Promise<StorageStats> => {
 		try {
-			const { data } = await apiInstance.get<StorageStats>('v1/storage/files/stats')
+			const { data } = await apiInstance.get<StorageStats>('v1/storage/files/stats', { signal })
 			return data
 		} catch (error) {
 			throw handleApiError(error)

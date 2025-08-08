@@ -14,7 +14,6 @@ export const wrapContentInTemplate = (bodyContent: string): string => {
     }
     .email-container {
       display: flex;
-      width: 600px;
       margin: 0 auto;
       font-family: Arial, sans-serif;
       transition: transform 0.3s ease, width 0.3s ease-in-out;

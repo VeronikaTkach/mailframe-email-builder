@@ -32,7 +32,7 @@ export const UploadFilesModal = ({
 	}
 
 	return (
-		<Modal isOpen={isOpen} onEsc={onClose} hasOverlay>
+		<Modal isOpen={isOpen} onEsc={onClose} hasOverlay onClickOutside={onClose}>
 			<Layout direction='column' className='p-6' style={{ width: '600px' }}>
 				<Text size='xl' weight='bold' className='mb-4'>
 					Загрузить файлы

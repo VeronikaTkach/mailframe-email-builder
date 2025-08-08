@@ -8,6 +8,7 @@ export interface PreviewOverlayProps {
 export interface PreviewContentProps {
 	htmlContent: string
 	isMobileView: boolean
+	desktopWidth: number
 }
 
 // Пропсы для компонента с контролами

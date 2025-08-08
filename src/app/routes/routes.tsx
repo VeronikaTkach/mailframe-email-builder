@@ -3,21 +3,19 @@ import { createBrowserRouter, redirect } from 'react-router-dom'
 import { ROUTES } from '@/shared/constants'
 
 import { AppLayout } from '../layouts'
-import { CanvasSettingsProvider, ThemeProvider } from '../providers'
+import { ThemeProvider } from '../providers'
 
 import { getTemplate } from '@/entities/EditorTemplate'
 import { getBlocks } from '@/entities/ReusableBlocks'
 import { getTags } from '@/entities/Tags'
-import { EditorPage } from '@/pages/editor.page'
+import { EditorPage } from '@/pages/editor-page/editor.page'
 import { TemplatesPage } from '@/pages/templates.page'
 
 export const router = createBrowserRouter([
 	{
 		element: (
 			<ThemeProvider>
-				<CanvasSettingsProvider>
-					<AppLayout />
-				</CanvasSettingsProvider>
+				<AppLayout />
 			</ThemeProvider>
 		),
 		children: [

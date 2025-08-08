@@ -5,9 +5,11 @@ import React from 'react'
 interface SearchInputProps {
 	value: string
 	onChange: (value: string | null) => void
+	className?: string
+	withClearButton?: boolean
 }
 
-export const SearchInput: React.FC<SearchInputProps> = ({ value, onChange }) => {
+export const SearchInput: React.FC<SearchInputProps> = ({ value, onChange, className }) => {
 	const handleChange: TextFieldPropOnChange = value => {
 		onChange(value)
 	}
@@ -17,7 +19,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({ value, onChange }) => 
 			placeholder='Поиск'
 			value={value}
 			onChange={handleChange}
-			className='flex-grow'
+			className={className ?? 'w-full'}
 			size='s'
 			leftSide={IconSearchStroked}
 			withClearButton
