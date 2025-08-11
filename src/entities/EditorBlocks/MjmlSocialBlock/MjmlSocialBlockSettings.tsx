@@ -36,11 +36,14 @@ interface MjmlSocialBlockSettingsProps {
 	startFileSelection?: (callback: (file: SelectedFileData) => void) => void
 }
 
+const DEFAULT_SOCIAL_ICON =
+	'https://steamuserimages-a.akamaihd.net/ugc/2079019457927111911/45068F1A462AF6EB757ADABDD621AB5FDE49E38E/?imw=512&imh=512&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=true'
+
 const makeItem = (): SocialItem => ({
 	id: Math.random().toString(36).slice(2),
 	name: 'Social',
 	href: '',
-	src: '',
+	src: DEFAULT_SOCIAL_ICON,
 	alt: ''
 })
 
