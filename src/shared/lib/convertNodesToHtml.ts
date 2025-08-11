@@ -167,7 +167,18 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 		case 'MjmlHtml': {
 			const htmlContent = props.html || '<div>Текстовый редактор</div>'
 
-			const marginStyles = `margin-top:${props.marginTop || '0px'};margin-right:${props.marginRight || '0px'};margin-bottom:${props.marginBottom || '0px'};margin-left:${props.marginLeft || '0px'};`
+			const containerStyles = `
+				margin-top:${props.marginTop || '0px'};
+				margin-right:${props.marginRight || '0px'};
+				margin-bottom:${props.marginBottom || '0px'};
+				margin-left:${props.marginLeft || '0px'};
+				padding:10px;
+				box-sizing:border-box;
+				overflow:visible;
+				word-break:break-word;
+				overflow-wrap:anywhere;
+				white-space:normal;
+			`.replace(/\s+/g, ' ')
 
 			const tiptapStyles = `
 				<style>
@@ -213,7 +224,7 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 				</style>
 			`
 
-			return `${tiptapStyles}<div class="tiptap-display" style="${marginStyles}">
+			return `${tiptapStyles}<div class="tiptap-display" style="${containerStyles}">
 				${htmlContent}
 			</div>`
 		}

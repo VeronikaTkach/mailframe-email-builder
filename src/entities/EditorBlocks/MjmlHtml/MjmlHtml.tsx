@@ -7,10 +7,10 @@ import './styles/display-styles.scss'
 
 export const MjmlHtml = ({
 	html,
-	marginTop,
-	marginRight,
-	marginBottom,
-	marginLeft,
+	paddingTop,
+	paddingRight,
+	paddingBottom,
+	paddingLeft,
 	...props
 }: MjmlHtmlProps) => {
 	const {
@@ -21,10 +21,10 @@ export const MjmlHtml = ({
 	return (
 		<div
 			style={{
-				marginTop,
-				marginRight,
-				marginBottom,
-				marginLeft
+				paddingTop,
+				paddingRight,
+				paddingBottom,
+				paddingLeft
 			}}
 			{...props}
 		>
@@ -38,6 +38,14 @@ export const MjmlHtml = ({
 			>
 				<div
 					className='tiptap-display tiptap-custom-editor'
+					style={{
+						padding: '10px',
+						boxSizing: 'border-box',
+						overflow: 'visible',
+						wordBreak: 'break-word',
+						overflowWrap: 'anywhere',
+						whiteSpace: 'normal'
+					}}
 					dangerouslySetInnerHTML={{ __html: html || '<div>Текстовый редактор</div>' }}
 				/>
 			</div>
@@ -48,10 +56,10 @@ export const MjmlHtml = ({
 MjmlHtml.craft = {
 	props: {
 		html: '<div>Текстовый редактор</div>',
-		marginTop: '0px',
-		marginRight: '0px',
-		marginBottom: '0px',
-		marginLeft: '0px'
+		paddingTop: '0px',
+		paddingRight: '0px',
+		paddingBottom: '0px',
+		paddingLeft: '0px'
 	},
 	name: 'Текстовый редактор',
 	related: {

@@ -128,10 +128,10 @@ MjmlText.craft = {
 		textAlign: 'left',
 		lineHeight: '1.5',
 		color: '#33363C',
-		marginTop: '0px',
-		marginRight: '0px',
-		marginBottom: '0px',
-		marginLeft: '0px'
+		paddingTop: '0px',
+		paddingRight: '0px',
+		paddingBottom: '0px',
+		paddingLeft: '0px'
 	},
 	name: 'Текст',
 	related: {

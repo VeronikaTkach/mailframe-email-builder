@@ -6,17 +6,26 @@ export const wrapContentInTemplate = (bodyContent: string): string => {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Email Template</title>
   <style>
+    html, body {
+      height: auto;
+      min-height: 100%;
+    }
     body {
       margin: 0;
       padding: 0;
       overflow-x: hidden;
-      overflow-y: hidden;
+      /* overflow-y: hidden;  <-- убрать */
+      /* overflow-y: auto;   <-- можно так, если нужно явно */
+      -webkit-overflow-scrolling: touch;
     }
     .email-container {
-      display: flex;
+      /* display: flex;  <-- не обязательно, лучше убрать */
+      display: block;
       margin: 0 auto;
       font-family: Arial, sans-serif;
-      transition: transform 0.3s ease, width 0.3s ease-in-out;
+      box-sizing: border-box;
+      /* transition: transform 0.3s ease, width 0.3s ease-in-out; <-- тоже не нужно */
+      width: 100%;
     }
     @media only screen and (max-width: 600px) {
       .email-container {
