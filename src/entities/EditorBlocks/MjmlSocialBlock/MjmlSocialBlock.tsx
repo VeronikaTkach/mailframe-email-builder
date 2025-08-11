@@ -1,4 +1,3 @@
-// MjmlSocialBlock.tsx
 import type { UserComponent } from '@craftjs/core'
 import { useNode } from '@craftjs/core'
 

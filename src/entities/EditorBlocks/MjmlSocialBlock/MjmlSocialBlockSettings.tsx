@@ -17,11 +17,11 @@ import {
 import { SortableContext, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import * as React from 'react'
 
-import { IconAlignBlocksMid } from '@/shared/icons'
 import { AlignButtons, type AlignOption, PaddingsControl, StepperField } from '@/shared/ui'
 
 import type { MjmlSocialBlockProps, SocialItem } from './MjmlSocialBlock.types'
 import { SortableSocialItem } from './SortableSocialItem'
+import { IconAlignBlocksMid } from '@/shared'
 
 const makeItem = (): SocialItem => ({
 	id: Math.random().toString(36).slice(2),

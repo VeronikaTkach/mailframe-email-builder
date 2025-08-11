@@ -1,3 +1,5 @@
+export * from '.'
+
 export { IconDash } from './IconDash/IconDash'
 
 export { IconDots } from './IconDots/IconDots'

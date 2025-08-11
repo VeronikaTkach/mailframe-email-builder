@@ -8,10 +8,10 @@ import { Text as CUIText } from '@consta/uikit/Text'
 import { useNode } from '@craftjs/core'
 import React from 'react'
 
-import { IconDash, IconDots, IconLine } from '@/shared/icons'
 import { AlignButtons, PaddingsControl, StepperField } from '@/shared/ui'
 
 import type { AlignOption, MjmlSpacerProps } from './MjmlSpacer.types'
+import { IconDash, IconDots, IconLine } from '@/shared'
 
 const lineStyleOptions = [
 	{ icon: IconRemove, value: 'solid' as const },
