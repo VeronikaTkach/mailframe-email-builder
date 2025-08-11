@@ -6,7 +6,6 @@ import { TextField } from '@consta/uikit/TextField'
 import { useNode } from '@craftjs/core'
 import React from 'react'
 
-import { IconAlignBlocksMid } from '@/shared/icons'
 import { useFileUpload } from '@/shared/lib/UploadFile'
 import type { SelectedFileData } from '@/shared/types'
 import { AlignButtons } from '@/shared/ui/AlignButtons/AlignButtons'
@@ -17,6 +16,7 @@ import { PaddingsControl } from '@/shared/ui/PaddingControl'
 import { StepperField } from '@/shared/ui/StepperField'
 
 import type { MjmlImageProps } from './MjmlImage.types'
+import { IconAlignBlocksMid } from '@/shared'
 
 interface MjmlImageSettingsProps {
 	startFileSelection?: (callback: (file: SelectedFileData) => void) => void

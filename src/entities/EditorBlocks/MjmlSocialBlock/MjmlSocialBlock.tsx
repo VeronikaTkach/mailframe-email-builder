@@ -38,7 +38,7 @@ export const MjmlSocialBlock: UserComponent<MjmlSocialBlockProps> = ({
 				background
 			}}
 		>
-			{items.map(({ id, href, src, name }) => (
+			{items.map(({ id, href, src, name, alt }) => (
 				<a
 					key={id}
 					href={href || '#'}
@@ -47,7 +47,7 @@ export const MjmlSocialBlock: UserComponent<MjmlSocialBlockProps> = ({
 					title={name || ''}
 					style={{ display: 'inline-block' }}
 				>
-					<img src={src} alt={name || 'social'} style={{ width: size, height: size }} />
+					<img src={src} alt={alt || name || 'social'} style={{ width: size, height: size }} />
 				</a>
 			))}
 		</div>

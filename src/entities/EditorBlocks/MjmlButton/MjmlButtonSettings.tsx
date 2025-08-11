@@ -6,13 +6,13 @@ import { TextField } from '@consta/uikit/TextField'
 import { useNode } from '@craftjs/core'
 import React from 'react'
 
-import { IconAlignBlocksMid } from '@/shared/icons'
 import { AlignButtons } from '@/shared/ui/AlignButtons/AlignButtons'
 import type { AlignOption } from '@/shared/ui/AlignButtons/alignOptions.types'
 import { PaddingsControl } from '@/shared/ui/PaddingControl'
 import { StepperField } from '@/shared/ui/StepperField'
 
 import type { MjmlButtonProps } from './MjmlButton.types'
+import { IconAlignBlocksMid } from '@/shared'
 
 export const MjmlButtonSettings: React.FC = () => {
 	const {

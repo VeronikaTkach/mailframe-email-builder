@@ -4,7 +4,7 @@ import { TextField } from '@consta/uikit/TextField'
 import React, { useEffect, useState } from 'react'
 
 interface LinkInsertProps {
-	text?: string // текущий текст блока (markdown)
+	text?: string
 	onTextUpdate?: (text: string) => void
 }
 
@@ -75,27 +75,19 @@ export const LinkInsert: React.FC<LinkInsertProps> = ({ text = '', onTextUpdate 
 			</div>
 			{open && (
 				<div className='space-y-2 pt-2'>
-					<TextField
-						label='URL'
-						value={url}
-						size='s'
-						onChange={v => setUrl(v ?? '')}
-						placeholder='https://example.com'
-						className='w-full text-gray-500'
-					/>
-					{/* <div>
-						<CUIText size='s' weight='light' className='mb-1 text-gray-500'>
-							Параметры ссылки
+					<div className='flex items-center justify-between'>
+						<CUIText size='s' view='primary' weight='light' className='w-[80px] truncate'>
+							URL <span className='text-red-500'>*</span>
 						</CUIText>
-						<div className='flex items-center gap-2 rounded-lg bg-[#F3F5F7] px-3 py-2'>
-							<Checkbox
-								checked={underline}
-								onChange={e => setUnderline(e.target.checked)}
-								label='Подчеркнуть'
-								size='s'
-							/>
-						</div>
-					</div> */}
+						<TextField
+							value={url}
+							onChange={value => setUrl(value ?? '')}
+							size='s'
+							view='clear'
+							className='rounded-lg bg-[#F3F5F7] pl-[15px]'
+							placeholder='Введите ссылку'
+						/>
+					</div>
 				</div>
 			)}
 		</div>

@@ -5,6 +5,7 @@ export type SocialItem = {
 	name: string
 	href: string
 	src: string
+	alt?: string
 }
 
 export interface MjmlSocialBlockProps {
