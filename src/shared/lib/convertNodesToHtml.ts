@@ -152,11 +152,11 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
           <img src="${it.src}" alt="${it.name || 'social'}" style="width:${size}px;height:${size}px;" />
         </a>`
 				)
-				.join(`<span style="display:inline-block;width:${gap}px;height:1px;"></span>`)
+				.join('')
 
 			return `<div style="display:flex;justify-content:${align};gap:${gap}px;padding:${pt} ${pr} ${pb} ${pl};background:${background};">
-								${links}
-							</div>`
+            ${links}
+          </div>`
 		}
 
 		case 'MjmlSocialElement':

@@ -53,6 +53,9 @@ const alignOptions: AlignOption[] = [
 	{ Icon: IconAlignBlocksRight as IconComponent, value: 'right' }
 ]
 
+const MIN_ICON_SIZE = 8
+const MAX_ICON_SIZE = 64
+
 export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = ({
 	startFileSelection
 }) => {
@@ -231,6 +234,35 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 		)
 	}
 
+	const [sizeInput, setSizeInput] = React.useState(String(size))
+	React.useEffect(() => setSizeInput(String(size)), [size])
+
+	const handleSizeInput = (n: number) => {
+		const value = Math.max(MIN_ICON_SIZE, Math.min(MAX_ICON_SIZE, n))
+		setProp((p: MjmlSocialBlockProps) => {
+			p.size = value
+		})
+	}
+
+	const handleSizeInputRaw = (v: string | number) => {
+		setSizeInput(String(v ?? ''))
+	}
+
+	const handleSizeBlur = () => {
+		const n = parseInt(sizeInput, 10)
+		if (!isNaN(n) && n >= MIN_ICON_SIZE && n <= MAX_ICON_SIZE) {
+			setProp((p: MjmlSocialBlockProps) => {
+				p.size = n
+			})
+		} else {
+			setSizeInput(String(size))
+		}
+	}
+
+	const handleSizeKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+		if (e.key === 'Enter') handleSizeBlur()
+	}
+
 	return (
 		<div className='space-y-4'>
 			{/* Добавить соцсеть */}
@@ -313,21 +345,28 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 
 			{/* Размер иконки */}
 			<div className='flex items-center justify-between'>
-				<CUIText size='s' weight='light' className='text-gray-500'>
-					Размер иконки
-				</CUIText>
-				<StepperField
-					label=''
-					value={String(size)}
-					onChange={n =>
-						setProp((p: MjmlSocialBlockProps) => {
-							p.size = Number(n || 0) || 0
-						})
-					}
-					min={8}
-					max={128}
-					step={1}
-				/>
+				<div className='flex>'>
+					<CUIText size='s' weight='light' className='text-gray-500'>
+						Размер иконки
+					</CUIText>
+					<CUIText size='xs' view='secondary' className='whitespace-nowrap'>
+						от {MIN_ICON_SIZE} до {MAX_ICON_SIZE}
+					</CUIText>
+				</div>
+
+				<div className='flex items-center gap-2'>
+					<StepperField
+						label=''
+						value={sizeInput}
+						min={MIN_ICON_SIZE}
+						max={MAX_ICON_SIZE}
+						step={1}
+						onChange={handleSizeInput}
+						onChangeRaw={handleSizeInputRaw}
+						onBlur={handleSizeBlur}
+						onKeyDown={handleSizeKeyDown}
+					/>
+				</div>
 			</div>
 
 			{/* Отступы между иконками */}
