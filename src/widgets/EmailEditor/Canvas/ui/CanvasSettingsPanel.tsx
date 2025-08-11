@@ -4,6 +4,7 @@ import { type Node, type NodeId, useEditor } from '@craftjs/core'
 import React, { useEffect, useState } from 'react'
 
 import { useFileUpload } from '@/shared/lib'
+import { startFileSelectionHelper } from '@/shared/lib/startFileSelectionHelper'
 import type { SelectedFileData } from '@/shared/types'
 import { ImagePreviewWithActions, ImageUpload, PaddingsControl, StepperField } from '@/shared/ui'
 
@@ -114,16 +115,14 @@ export const CanvasSettingsPanel: React.FC<CanvasSettingsPanelProps> = ({ startF
 	}
 
 	const handleSelectFromLibrary = () => {
-		if (startFileSelection) {
-			startFileSelection(file => {
-				updateProps({
-					bgImageUrl: file.url,
-					hasBgImage: true,
-					bgImage: null
-				})
-				setShowImageUpload(false)
+		startFileSelectionHelper(startFileSelection, file => {
+			updateProps({
+				bgImageUrl: file.url,
+				hasBgImage: true,
+				bgImage: null
 			})
-		}
+			setShowImageUpload(false)
+		})
 	}
 
 	const handleResetBgImage = () => {

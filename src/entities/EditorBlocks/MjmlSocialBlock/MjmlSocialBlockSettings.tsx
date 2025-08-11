@@ -3,7 +3,6 @@ import { IconAdd } from '@consta/icons/IconAdd'
 import { IconAlignBlocksLeft } from '@consta/icons/IconAlignBlocksLeft'
 import { IconAlignBlocksRight } from '@consta/icons/IconAlignBlocksRight'
 import { Button } from '@consta/uikit/Button'
-import { Checkbox } from '@consta/uikit/Checkbox'
 import { Text as CUIText } from '@consta/uikit/Text'
 import { TextField } from '@consta/uikit/TextField'
 import { useNode } from '@craftjs/core'
@@ -19,7 +18,7 @@ import { SortableContext, arrayMove, verticalListSortingStrategy } from '@dnd-ki
 import * as React from 'react'
 
 import { useFileUpload } from '@/shared/lib/UploadFile'
-// опционально (если используете загрузку на сервер)
+import { startFileSelectionHelper } from '@/shared/lib/startFileSelectionHelper'
 import type { SelectedFileData } from '@/shared/types'
 import {
 	AlignButtons,
@@ -29,13 +28,10 @@ import {
 	StepperField
 } from '@/shared/ui'
 
-// для галереи
-
 import type { MjmlSocialBlockProps, SocialItem } from './MjmlSocialBlock.types'
 import { SortableSocialItem } from './SortableSocialItem'
 import { IconAlignBlocksMid } from '@/shared'
 
-/** Если хотите принимать колбэк открытия галереи — добавьте тип пропсов настроек */
 interface MjmlSocialBlockSettingsProps {
 	startFileSelection?: (callback: (file: SelectedFileData) => void) => void
 }
@@ -85,30 +81,26 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 
 	const safeIndex = Math.min(Math.max(selectedIndex ?? 0, 0), Math.max(items.length - 1, 0))
 	const selected = items[safeIndex]
-
-	// загрузка на сервер (если есть бек)
 	const { upload, isLoading: isUploadingToServer } = useFileUpload()
 
 	// UI для секции «Иконка»
 	const [uploading, setUploading] = React.useState(false)
-	const [editIcon, setEditIcon] = React.useState(false)
+	const [openUploader, setOpenUploader] = React.useState(false)
 	const uploadRef = React.useRef<HTMLDivElement>(null)
 
-	// Закрыть выбор по клику вне
 	React.useEffect(() => {
-		if (!editIcon) return
+		if (!openUploader) return
 		const onDown = (e: MouseEvent) => {
 			if (uploadRef.current && !uploadRef.current.contains(e.target as Node)) {
-				setEditIcon(false)
+				setOpenUploader(false)
 			}
 		}
 		document.addEventListener('mousedown', onDown)
 		return () => document.removeEventListener('mousedown', onDown)
-	}, [editIcon])
+	}, [openUploader])
 
-	// Смена выбранного элемента — закрыть выбор
 	React.useEffect(() => {
-		setEditIcon(false)
+		setOpenUploader(false)
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [safeIndex, items[safeIndex]?.id])
 
@@ -155,38 +147,28 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 		})
 	}
 
-	// File -> dataURL (если не грузим на сервер)
-	const fileToDataUrl = (file: File) =>
-		new Promise<string>((resolve, reject) => {
-			const reader = new FileReader()
-			reader.onload = () => resolve(String(reader.result))
-			reader.onerror = reject
-			reader.readAsDataURL(file)
-		})
-
-	// Загрузка файла с компа: либо через upload (сервер), либо в dataURL
 	const handleLocalFile = async (file: File) => {
 		setUploading(true)
 		try {
-			const up = await upload?.(file) // если upload есть — грузим, иначе вернётся undefined
-			const src = up?.url ?? (await fileToDataUrl(file))
-			const alt = up?.name ?? file.name
+			if (!upload) throw new Error('Загрузка на сервер недоступна')
+
+			const up = await upload(file)
+			if (!up) throw new Error('Файл не прошёл проверку или загрузку на сервер')
 
 			setProp((p: MjmlSocialBlockProps) => {
 				if (!p.items?.[safeIndex]) return
-				p.items[safeIndex] = { ...p.items[safeIndex], src, alt }
+				p.items[safeIndex] = { ...p.items[safeIndex], src: up.url, alt: up.name ?? file.name }
 			})
-			setEditIcon(false)
+			setOpenUploader(false)
+		} catch (e) {
+			console.error(e)
 		} finally {
 			setUploading(false)
 		}
 	}
 
-	// Выбор из галереи
 	const handleSelectFromLibrary = () => {
-		if (!startFileSelection) return
-		// открываем вашу галерею; колбэк вернёт SelectedFileData
-		startFileSelection(file => {
+		startFileSelectionHelper(startFileSelection, file => {
 			setProp((p: MjmlSocialBlockProps) => {
 				if (!p.items?.[safeIndex]) return
 				p.items[safeIndex] = {
@@ -195,8 +177,55 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 					alt: file.name || p.items[safeIndex].alt || ''
 				}
 			})
-			setEditIcon(false)
+			setOpenUploader(false)
 		})
+	}
+
+	const renderIconSection = () => {
+		if (!selected?.src) {
+			return (
+				<div ref={uploadRef}>
+					<ImageUpload
+						isLoading={uploading || isUploadingToServer}
+						onLibrarySelect={handleSelectFromLibrary}
+						onFileSelect={handleLocalFile}
+					/>
+				</div>
+			)
+		}
+
+		return (
+			<div className='space-y-2'>
+				<div className='flex items-center justify-between'>
+					<CUIText size='s' view='success'>
+						Добавлено!
+					</CUIText>
+					<img
+						src={selected.src}
+						alt={selected.alt || selected.name || 'icon'}
+						style={{ width: 32, height: 32, borderRadius: 4, display: 'block' }}
+						draggable={false}
+					/>
+					<Button
+						view='secondary'
+						size='s'
+						label='Заменить'
+						onClick={() => setOpenUploader(v => !v)}
+						disabled={uploading || isUploadingToServer}
+					/>
+				</div>
+
+				{openUploader && (
+					<div ref={uploadRef}>
+						<ImageUpload
+							isLoading={uploading || isUploadingToServer}
+							onLibrarySelect={handleSelectFromLibrary}
+							onFileSelect={handleLocalFile}
+						/>
+					</div>
+				)}
+			</div>
+		)
 	}
 
 	return (
@@ -231,9 +260,9 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 				</SortableContext>
 			</DndContext>
 
-			{/* URL (в стиле твоего образца) */}
+			{/* URL */}
 			<div className='flex items-center justify-between'>
-				<CUIText size='s' view='primary' weight='light' className='w-[80px] truncate'>
+				<CUIText size='s' weight='light' className='w-[80px] truncate text-gray-500'>
 					URL <span className='text-red-500'>*</span>
 				</CUIText>
 				<TextField
@@ -251,9 +280,9 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 				/>
 			</div>
 
-			{/* ALT под URL */}
+			{/* ALT */}
 			<div className='flex items-center justify-between'>
-				<CUIText size='s' view='primary' weight='light' className='w-[80px] truncate'>
+				<CUIText size='s' weight='light' className='w-[80px] truncate text-gray-500'>
 					Alt текст
 				</CUIText>
 				<TextField
@@ -271,51 +300,12 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 				/>
 			</div>
 
-			{/* Иконка: «Добавлено!» / чекбокс / загрузчик / замена */}
+			{/* Иконка */}
 			<div className='space-y-2'>
 				<CUIText size='s' weight='light' className='text-gray-500'>
 					Иконка
 				</CUIText>
-
-				{selected?.src && !editIcon ? (
-					<div className='flex items-center gap-3'>
-						<CUIText size='s' view='success'>
-							Добавлено!
-						</CUIText>
-						<img
-							src={selected.src}
-							alt={selected.alt || selected.name || 'icon'}
-							style={{ width: 32, height: 32, borderRadius: 4, display: 'block' }}
-							draggable={false}
-						/>
-						<Button
-							view='secondary'
-							size='s'
-							label='Заменить'
-							onClick={() => setEditIcon(true)}
-							disabled={uploading || isUploadingToServer}
-						/>
-					</div>
-				) : !editIcon ? (
-					<Checkbox
-						label='Добавить'
-						checked={false}
-						onChange={e => setEditIcon(e.target.checked)}
-						size='s'
-					/>
-				) : null}
-
-				{editIcon && (
-					<div ref={uploadRef}>
-						<ImageUpload
-							isLoading={uploading || isUploadingToServer}
-							accept='image/png,image/jpeg,image/jpg,image/tiff,image/svg+xml'
-							maxSizeMb={5}
-							onLibrarySelect={handleSelectFromLibrary}
-							onFileSelect={handleLocalFile}
-						/>
-					</div>
-				)}
+				{renderIconSection()}
 			</div>
 
 			{/* Размер иконки */}

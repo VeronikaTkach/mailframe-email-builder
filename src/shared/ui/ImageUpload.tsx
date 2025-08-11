@@ -4,9 +4,12 @@ import { Loader } from '@consta/uikit/Loader'
 import { Text } from '@consta/uikit/Text'
 import React, { useRef, useState } from 'react'
 
+import { startFileSelectionHelper } from '@/shared/lib/startFileSelectionHelper'
+import type { SelectedFileData } from '@/shared/types'
+
 interface ImageUploadProps {
 	onFileSelect: (file: File) => void
-	onLibrarySelect?: () => void
+	onLibrarySelect?: (callback: (file: SelectedFileData) => void) => void
 	accept?: string
 	maxSizeMb?: number
 	isLoading?: boolean
@@ -47,15 +50,11 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 		}
 	}
 
-	const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
-		event.preventDefault()
-	}
-
+	const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => event.preventDefault()
 	const handleDragEnter = (event: React.DragEvent<HTMLDivElement>) => {
 		event.preventDefault()
 		setIsDragging(true)
 	}
-
 	const handleDragLeave = (event: React.DragEvent<HTMLDivElement>) => {
 		event.preventDefault()
 		setIsDragging(false)
@@ -93,7 +92,13 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 					view='primary'
 					label='Из библиотеки'
 					size='m'
-					onClick={onLibrarySelect || (() => alert('Выбор из библиотеки будет реализован позже'))}
+					onClick={() =>
+						startFileSelectionHelper(onLibrarySelect, file => {
+							// Здесь можно сделать установку src, alt, fileDetails
+							// но для ImageUpload достаточно только передать в родитель
+							console.log('Выбрано из библиотеки:', file)
+						})
+					}
 					disabled={isLoading}
 				/>
 				<Button

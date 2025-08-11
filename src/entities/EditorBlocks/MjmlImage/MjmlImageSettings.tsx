@@ -7,6 +7,7 @@ import { useNode } from '@craftjs/core'
 import React from 'react'
 
 import { useFileUpload } from '@/shared/lib/UploadFile'
+import { startFileSelectionHelper } from '@/shared/lib/startFileSelectionHelper'
 import type { SelectedFileData } from '@/shared/types'
 import { AlignButtons } from '@/shared/ui/AlignButtons/AlignButtons'
 import type { AlignOption } from '@/shared/ui/AlignButtons/alignOptions.types'
@@ -93,22 +94,20 @@ export const MjmlImageSettings: React.FC<MjmlImageSettingsProps> = ({
 
 	// Выбор из библиотеки
 	const handleSelectFromLibrary = () => {
-		if (startFileSelection) {
-			startFileSelection(file => {
-				setProp((props: MjmlImageProps) => {
-					props.src = file.url
-					props.alt = file.name
-					props.width = '200px'
-					props.height = 'auto'
-					props.fileDetails = {
-						name: file.name,
-						size: file.size,
-						width: file.width || 0,
-						height: file.height || 0
-					}
-				})
+		startFileSelectionHelper(startFileSelection, file => {
+			setProp((props: MjmlImageProps) => {
+				props.src = file.url
+				props.alt = file.name
+				props.width = '200px'
+				props.height = 'auto'
+				props.fileDetails = {
+					name: file.name,
+					size: file.size,
+					width: file.width || 0,
+					height: file.height || 0
+				}
 			})
-		}
+		})
 	}
 
 	const handleRemoveImage = () => {

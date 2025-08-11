@@ -53,7 +53,11 @@ export const PropertiesPanel: React.FC = () => {
 
 	// Передаем selectFile только в настройки для MjmlImage
 	const propsToPass =
-		selected?.name === 'Картинка' ? { startFileSelection: selectFile, formatFileSize } : {}
+		selected?.name === 'Картинка'
+			? { startFileSelection: selectFile, formatFileSize }
+			: selected?.name === 'Соцсети'
+				? { startFileSelection: selectFile }
+				: {}
 
 	return (
 		<div className={cn('editor-properties', selected?.isWide ? 'w-[720px]' : 'w-[320px]')}>
