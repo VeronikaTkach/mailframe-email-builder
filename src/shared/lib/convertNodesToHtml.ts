@@ -12,18 +12,19 @@ type SocialItemLike = {
 function replaceStyledLinks(md: string): string {
 	return md.replace(/\[([^\]]+)\]\(([^)\s]+)\)\{([^}]+)\}/g, (_m, text, url, attrs) => {
 		let underline = false
+		let color: string | undefined
 		const attrPattern = /(\w+)="([^"]+)"|underline/g
 		let match
 
 		while ((match = attrPattern.exec(attrs))) {
 			if (match[0] === 'underline') underline = true
+			if (match[1] === 'color') color = match[2]
 		}
 
-		const style = underline ? 'text-decoration: underline;' : ''
-
-		// Если underline есть — вставляем style только с text-decoration
-		const styleAttr = style ? ` style="${style}"` : ''
-
+		const styleParts: string[] = []
+		if (underline) styleParts.push('text-decoration: underline')
+		if (color) styleParts.push(`color: ${color}`)
+		const styleAttr = styleParts.length ? ` style="${styleParts.join('; ')}"` : ''
 		return `<a href="${url}"${styleAttr} target="_blank" rel="noopener noreferrer">${text}</a>`
 	})
 }
@@ -90,24 +91,37 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
         </div>`
 
 		case 'MjmlImage': {
-			const imageAlign =
-				props.align === 'left' ? 'flex-start' : props.align === 'right' ? 'flex-end' : 'center'
+			const tdAlign =
+				props.align === 'right' ? 'right' : props.align === 'center' ? 'center' : 'left'
 
-			const paddingStyles = `padding-top:${props.paddingTop || '0px'};padding-right:${props.paddingRight || '0px'};padding-bottom:${props.paddingBottom || '0px'};padding-left:${props.paddingLeft || '0px'};`
+			const paddingTop = props.paddingTop || '0px'
+			const paddingRight = props.paddingRight || '0px'
+			const paddingBottom = props.paddingBottom || '0px'
+			const paddingLeft = props.paddingLeft || '0px'
 
-			const imageStyles = `width:${props.width || 'auto'};max-width:100%;${props.height ? `height:${props.height};` : ''}${props.borderRadius ? `border-radius:${props.borderRadius};` : ''}`
+			// размеры картинки
+			const width = props.width || 'auto'
+			const heightStyle = props.height ? `height:${props.height};` : ''
+			const radiusStyle = props.borderRadius ? `border-radius:${props.borderRadius};` : ''
 
-			if (props.href) {
-				return `<div style="display: flex; justify-content: ${imageAlign}; width: 100%; ${paddingStyles}">
-					<a href="${props.href}" target="_blank" rel="noopener noreferrer">
-						<img src="${props.src}" alt="${props.alt || ''}" style="${imageStyles}" />
-					</a>
-				</div>`
-			}
+			const imgStyles =
+				`display:block; border:0; outline:none; text-decoration:none;` +
+				`max-width:100%; ${heightStyle} ${radiusStyle}`
 
-			return `<div style="display: flex; justify-content: ${imageAlign}; width: 100%; ${paddingStyles}">
-				<img src="${props.src}" alt="${props.alt || ''}" style="${imageStyles}" />
-			</div>`
+			const imgTag = `<img src="${props.src}" alt="${props.alt || ''}" style="${imgStyles}" ${width !== 'auto' ? `width="${String(width).replace(/px$/, '')}"` : ''} />`
+			const content = props.href
+				? `<a href="${props.href}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${imgTag}</a>`
+				: imgTag
+
+			return `
+							<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
+								<tr>
+									<td align="${tdAlign}" style="padding:${paddingTop} ${paddingRight} ${paddingBottom} ${paddingLeft};">
+										${content}
+									</td>
+								</tr>
+							</table>
+						`
 		}
 
 		case 'MjmlSpacer': {
@@ -136,27 +150,49 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 		case 'MjmlSocialBlock': {
 			const items = (props.items || []) as SocialItemLike[]
 			const size = props.size || 32
-			const gap = props.gap ?? 10
-			const align =
-				props.align === 'center' ? 'center' : props.align === 'right' ? 'flex-end' : 'flex-start'
+			const gap = Math.max(0, props.gap ?? 10)
+
+			const tdAlign =
+				props.align === 'right' ? 'right' : props.align === 'center' ? 'center' : 'left'
+
 			const pt = props.paddingTop || '0px'
 			const pr = props.paddingRight || '0px'
 			const pb = props.paddingBottom || '0px'
 			const pl = props.paddingLeft || '0px'
 			const background = props.background || 'transparent'
 
-			const links = items
-				.map(
-					(it: SocialItemLike) =>
-						`<a href="${it.href || '#'}" target="_blank" rel="noopener noreferrer" style="display:inline-block;">
-          <img src="${it.src}" alt="${it.name || 'social'}" style="width:${size}px;height:${size}px;" />
-        </a>`
-				)
+			const iconCell = (it: SocialItemLike) => `
+    <td style="padding:0; line-height:0;">
+      <a href="${it.href || '#'}" target="_blank" rel="noopener noreferrer" style="display:inline-block; text-decoration:none;">
+        <img src="${it.src}"
+             alt="${it.name || 'social'}"
+             width="${size}" height="${size}"
+             style="display:block; border:0; outline:none; text-decoration:none; width:${size}px; height:${size}px;" />
+      </a>
+    </td>
+  `
+			const spacerCell =
+				gap > 0
+					? `<td width="${gap}" style="padding:0; font-size:0; line-height:0;">&nbsp;</td>`
+					: ''
+
+			const rowCells = items
+				.map((it, idx) => iconCell(it) + (idx < items.length - 1 ? spacerCell : ''))
 				.join('')
 
-			return `<div style="display:flex;justify-content:${align};gap:${gap}px;padding:${pt} ${pr} ${pb} ${pl};background:${background};">
-            ${links}
-          </div>`
+			return `
+							<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background:${background};">
+								<tr>
+									<td align="${tdAlign}" style="padding:${pt} ${pr} ${pb} ${pl};">
+										<table role="presentation" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+											<tr>
+												${rowCells}
+											</tr>
+										</table>
+									</td>
+								</tr>
+							</table>
+						`
 		}
 
 		case 'MjmlSocialElement':
