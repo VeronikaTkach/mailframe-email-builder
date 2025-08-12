@@ -162,15 +162,15 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			const background = props.background || 'transparent'
 
 			const iconCell = (it: SocialItemLike) => `
-    <td style="padding:0; line-height:0;">
-      <a href="${it.href || '#'}" target="_blank" rel="noopener noreferrer" style="display:inline-block; text-decoration:none;">
-        <img src="${it.src}"
-             alt="${it.name || 'social'}"
-             width="${size}" height="${size}"
-             style="display:block; border:0; outline:none; text-decoration:none; width:${size}px; height:${size}px;" />
-      </a>
-    </td>
-  `
+					<td style="padding:0; line-height:0;">
+						<a href="${it.href || '#'}" target="_blank" rel="noopener noreferrer" style="display:inline-block; text-decoration:none;">
+							<img src="${it.src}"
+									alt="${it.name || 'social'}"
+									width="${size}" height="${size}"
+									style="display:block; border:0; outline:none; text-decoration:none; width:${size}px; height:${size}px;" />
+						</a>
+					</td>
+				`
 			const spacerCell =
 				gap > 0
 					? `<td width="${gap}" style="padding:0; font-size:0; line-height:0;">&nbsp;</td>`
@@ -345,10 +345,40 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			</div>`
 		}
 
-		case 'MjmlBlock':
-			return `<div style="min-height: 50px; padding: 10px;">
-          ${childrenHtml}
-        </div>`
+		case 'MjmlBlock': {
+			const bg = props.background ?? 'transparent'
+			const rawWp = props.widthPercent
+			const wp =
+				typeof rawWp === 'number' ? rawWp : rawWp != null ? Number.parseFloat(String(rawWp)) : 100
+			const widthPercent = Number.isFinite(wp) ? Math.max(0, Math.min(100, wp)) : 100
+
+			const height = props.height || 'auto'
+			const align = props.align === 'center' ? 'center' : props.align === 'right' ? 'right' : 'left'
+
+			const pt = props.paddingTop || '0px'
+			const pr = props.paddingRight || '0px'
+			const pb = props.paddingBottom || '0px'
+			const pl = props.paddingLeft || '0px'
+
+			const styleParts = [
+				`background:${bg}`,
+				`width:${widthPercent}%`,
+				`text-align:${align}`,
+				`padding-top:${pt}`,
+				`padding-right:${pr}`,
+				`padding-bottom:${pb}`,
+				`padding-left:${pl}`,
+				`box-sizing:border-box`,
+				`min-height:40px`
+			]
+			if (height && height !== 'auto') styleParts.push(`height:${height}`)
+
+			const style = styleParts.join(';')
+
+			return `<div style="${style}">
+    ${childrenHtml}
+  </div>`
+		}
 
 		default:
 			return childrenHtml
