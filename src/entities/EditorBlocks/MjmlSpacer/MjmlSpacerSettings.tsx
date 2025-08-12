@@ -57,7 +57,7 @@ export const MjmlSpacerSettings: React.FC = () => {
 		<div className='space-y-4'>
 			{/* Цвет фона */}
 			<div className='flex items-center justify-between'>
-				<CUIText size='s' weight='light' className='mb-2 text-gray-800'>
+				<CUIText size='s' weight='light' className='mb-2 text-gray-500'>
 					Фон блока
 				</CUIText>
 
@@ -85,7 +85,7 @@ export const MjmlSpacerSettings: React.FC = () => {
 			</div>
 
 			{/* Чекбокс "Прозрачный фон" */}
-			<label className='flex cursor-pointer items-center justify-end gap-2 text-sm text-gray-800'>
+			<label className='flex cursor-pointer items-center justify-end gap-2 text-sm text-gray-500'>
 				<input
 					type='checkbox'
 					checked={background === 'transparent'}
@@ -101,7 +101,7 @@ export const MjmlSpacerSettings: React.FC = () => {
 			{/* Переключатель режима */}
 			<div className='flex flex-col gap-1'>
 				<div className='flex items-center justify-between'>
-					<CUIText size='s' weight='light' className='mb-4 text-gray-800'>
+					<CUIText size='s' weight='light' className='mb-4 text-gray-500'>
 						Режим разделения:
 					</CUIText>
 					<div className='flex gap-3.5'>
@@ -129,7 +129,7 @@ export const MjmlSpacerSettings: React.FC = () => {
 				</div>
 
 				{/* Название активного режима */}
-				<CUIText size='s' weight='light' className='-mt-4 text-gray-800'>
+				<CUIText size='s' weight='light' className='-mt-4 text-gray-500'>
 					{mode === 'space' ? 'отступ' : 'линия'}
 				</CUIText>
 			</div>
@@ -137,7 +137,7 @@ export const MjmlSpacerSettings: React.FC = () => {
 			{/* Режим: Отступ */}
 			{mode === 'space' && (
 				<div className='flex items-center justify-between'>
-					<CUIText size='s' weight='light' className='text-gray-800'>
+					<CUIText size='s' weight='light' className='text-gray-500'>
 						Высота
 					</CUIText>
 					<StepperField
@@ -161,7 +161,7 @@ export const MjmlSpacerSettings: React.FC = () => {
 				<>
 					{/* Ширина линии (используем thickness как width) */}
 					<div className='flex items-center justify-between'>
-						<CUIText size='s' weight='light' className='text-gray-800'>
+						<CUIText size='s' weight='light' className='text-gray-500'>
 							Толщина
 						</CUIText>
 						<StepperField
@@ -180,7 +180,7 @@ export const MjmlSpacerSettings: React.FC = () => {
 					</div>
 					{/* Ширина линии */}
 					<div className='flex items-center justify-between'>
-						<CUIText size='s' weight='light' className='text-gray-800'>
+						<CUIText size='s' weight='light' className='text-gray-500'>
 							Ширина
 						</CUIText>
 						<StepperField
@@ -200,7 +200,7 @@ export const MjmlSpacerSettings: React.FC = () => {
 
 					{/* Тип линии */}
 					<div className='flex items-center justify-between'>
-						<CUIText size='s' weight='light' className='text-gray-800'>
+						<CUIText size='s' weight='light' className='text-gray-500'>
 							Тип линии
 						</CUIText>
 						<div className='flex gap-3.5'>
@@ -225,7 +225,7 @@ export const MjmlSpacerSettings: React.FC = () => {
 
 					{/* Цвет линии */}
 					<div className='flex items-center justify-between'>
-						<CUIText size='s' weight='light' className='text-gray-800'>
+						<CUIText size='s' weight='light' className='text-gray-500'>
 							Цвет линии
 						</CUIText>
 						<div className='flex items-center gap-2 rounded-lg bg-[#F3F5F7] px-3 py-2'>
@@ -251,7 +251,7 @@ export const MjmlSpacerSettings: React.FC = () => {
 
 					{/* Выравнивание */}
 					<div className='flex items-center justify-between'>
-						<CUIText size='s' weight='light' className='text-gray-800'>
+						<CUIText size='s' weight='light' className='text-gray-500'>
 							Выравнивание
 						</CUIText>
 						<AlignButtons

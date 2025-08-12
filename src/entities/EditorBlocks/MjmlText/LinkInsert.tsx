@@ -76,7 +76,7 @@ export const LinkInsert: React.FC<LinkInsertProps> = ({ text = '', onTextUpdate 
 			{open && (
 				<div className='space-y-2 pt-2'>
 					<div className='flex items-center justify-between'>
-						<CUIText size='s' view='primary' weight='light' className='w-[80px] truncate'>
+						<CUIText size='s' weight='light' className='w-[80px] truncate text-gray-500'>
 							URL <span className='text-red-500'>*</span>
 						</CUIText>
 						<TextField

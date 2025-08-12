@@ -14,17 +14,17 @@ export const wrapContentInTemplate = (bodyContent: string): string => {
       margin: 0;
       padding: 0;
       overflow-x: hidden;
-      /* overflow-y: hidden;  <-- убрать */
-      /* overflow-y: auto;   <-- можно так, если нужно явно */
+      /* overflow-y: hidden;
+      /* overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
     .email-container {
-      /* display: flex;  <-- не обязательно, лучше убрать */
+      /* display: flex;
       display: block;
       margin: 0 auto;
       font-family: Arial, sans-serif;
       box-sizing: border-box;
-      /* transition: transform 0.3s ease, width 0.3s ease-in-out; <-- тоже не нужно */
+      /* transition: transform 0.3s ease, width 0.3s ease-in-out;
       width: 100%;
     }
     @media only screen and (max-width: 600px) {
