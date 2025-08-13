@@ -5,7 +5,15 @@ import { MjmlBlock } from '../MjmlBlock'
 import type { MjmlSectionProps } from './MjmlSection.types'
 import { MjmlSectionSettings } from './MjmlSectionSettings'
 
-export const MjmlSection = ({ children, ...props }: MjmlSectionProps) => {
+export const MjmlSection = ({
+	children,
+	gap = 20,
+	paddingTop = '20px',
+	paddingRight = '20px',
+	paddingBottom = '20px',
+	paddingLeft = '20px',
+	...props
+}: MjmlSectionProps) => {
 	const {
 		connectors: { connect }
 	} = useNode()
@@ -17,13 +25,16 @@ export const MjmlSection = ({ children, ...props }: MjmlSectionProps) => {
 				if (ref) connect(ref)
 			}}
 			style={{
-				padding: '10px',
 				margin: '10px 0',
-				// border: '1px dashed #999',
 				background: 'rgba(0,0,0,0.03)',
 				display: 'flex',
-				gap: '10px',
-				minHeight: '100px'
+				gap: `${gap}px`,
+				minHeight: '100px',
+				paddingTop,
+				paddingRight,
+				paddingBottom,
+				paddingLeft,
+				boxSizing: 'border-box'
 			}}
 		>
 			{children}
@@ -32,7 +43,15 @@ export const MjmlSection = ({ children, ...props }: MjmlSectionProps) => {
 }
 
 MjmlSection.craft = {
-	props: {},
+	props: {
+		gap: 20,
+		paddingTop: '20px',
+		paddingRight: '20px',
+		paddingBottom: '20px',
+		paddingLeft: '20px',
+		hasBgImage: false,
+		containersBackground: '#FFFFFF'
+	},
 	name: 'Section',
 	related: {
 		settings: MjmlSectionSettings
