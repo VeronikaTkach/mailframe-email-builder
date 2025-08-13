@@ -347,37 +347,36 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 
 		case 'MjmlBlock': {
 			const bg = props.background ?? 'transparent'
+
 			const rawWp = props.widthPercent
 			const wp =
 				typeof rawWp === 'number' ? rawWp : rawWp != null ? Number.parseFloat(String(rawWp)) : 100
 			const widthPercent = Number.isFinite(wp) ? Math.max(0, Math.min(100, wp)) : 100
 
-			const height = props.height || 'auto'
-			const align = props.align === 'center' ? 'center' : props.align === 'right' ? 'right' : 'left'
+			const heightCss = props.height && props.height !== 'auto' ? String(props.height) : null
+			const tdAlign =
+				props.align === 'center' ? 'center' : props.align === 'right' ? 'right' : 'left'
 
 			const pt = props.paddingTop || '0px'
 			const pr = props.paddingRight || '0px'
 			const pb = props.paddingBottom || '0px'
 			const pl = props.paddingLeft || '0px'
 
-			const styleParts = [
-				`background:${bg}`,
-				`width:${widthPercent}%`,
-				`text-align:${align}`,
-				`padding-top:${pt}`,
-				`padding-right:${pr}`,
-				`padding-bottom:${pb}`,
-				`padding-left:${pl}`,
-				`box-sizing:border-box`,
-				`min-height:40px`
-			]
-			if (height && height !== 'auto') styleParts.push(`height:${height}`)
-
-			const style = styleParts.join(';')
-
-			return `<div style="${style}">
-    ${childrenHtml}
-  </div>`
+			return `
+						<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
+							<tr>
+								<td align="${tdAlign}" valign="top" style="vertical-align:top;">
+									<table role="presentation" width="${widthPercent}%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse; background:${bg};">
+										<tr>
+											<td valign="top" style="vertical-align:top; padding:${pt} ${pr} ${pb} ${pl}; box-sizing:border-box; ${heightCss ? `height:${heightCss};` : ''} min-height:40px;">
+												${childrenHtml}
+											</td>
+										</tr>
+									</table>
+								</td>
+							</tr>
+						</table>
+					`
 		}
 
 		default:

@@ -4,6 +4,8 @@ import type React from 'react'
 import type { MjmlBlockProps } from './MjmlBlock.types'
 import { MjmlBlockSettings } from './MjmlBlockSettings'
 
+const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
+
 export const MjmlBlock = ({
 	children,
 	style = {},
@@ -21,21 +23,34 @@ export const MjmlBlock = ({
 		connectors: { connect, drag }
 	} = useNode()
 
+	const widthPct = clamp(widthPercent ?? 100, 0, 100)
+
+	const alignMargins: Pick<React.CSSProperties, 'marginLeft' | 'marginRight'> = (() => {
+		switch (align) {
+			case 'center':
+				return { marginLeft: 'auto', marginRight: 'auto' }
+			case 'right':
+				return { marginLeft: 'auto', marginRight: '0px' }
+			case 'left':
+			default:
+				return { marginLeft: '0px', marginRight: 'auto' }
+		}
+	})()
+
 	const resolvedStyle: React.CSSProperties = {
+		...style,
+
 		background: background ?? (style.background as string) ?? 'rgba(99, 102, 241, 0.05)',
-		width: `${widthPercent ?? 100}%`,
+		width: `${widthPct}%`,
 		height: height ?? (style.height as string),
-		textAlign: align,
+		...alignMargins,
 		paddingTop: paddingTop ?? (style.paddingTop as string) ?? '0px',
 		paddingRight: paddingRight ?? (style.paddingRight as string) ?? '0px',
 		paddingBottom: paddingBottom ?? (style.paddingBottom as string) ?? '0px',
 		paddingLeft: paddingLeft ?? (style.paddingLeft as string) ?? '0px',
 		minHeight: (style.minHeight as string) ?? '40px',
-		boxSizing: 'border-box',
-		...style
+		boxSizing: 'border-box'
 	}
-
-	resolvedStyle.width = `${widthPercent ?? 100}%`
 
 	return (
 		<div
@@ -61,7 +76,7 @@ MjmlBlock.craft = {
 		paddingBottom: '0px',
 		paddingLeft: '0px',
 		style: {
-			flex: 1
+			// flex: 1
 		}
 	},
 	name: 'Блок',
