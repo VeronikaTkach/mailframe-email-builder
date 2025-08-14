@@ -1,7 +1,9 @@
+import { IconAdd } from '@consta/icons/IconAdd'
+import { IconTrash } from '@consta/icons/IconTrash'
 import { Button } from '@consta/uikit/Button'
 import { Switch } from '@consta/uikit/Switch'
 import { Text } from '@consta/uikit/Text'
-import { Element, useEditor, useNode } from '@craftjs/core'
+import { Element, type Node, useEditor, useNode } from '@craftjs/core'
 import React from 'react'
 
 import { PaddingsControl, StepperField } from '@/shared/ui'
@@ -10,16 +12,26 @@ import { MjmlBlock } from '../MjmlBlock'
 
 import type { MjmlSectionProps } from './MjmlSection.types'
 
-/** Поиск корневого Container, чтобы знать ширину письма (emailWidth) */
-function useEmailWidth() {
+// Пропсы дочернего блока
+interface MjmlBlockProps {
+	widthPercent?: number
+}
+
+interface ContainerNodeProps {
+	emailWidth?: number
+}
+
+/** Ширина письма из корневого Container */
+function useEmailWidth(): number {
 	const { rootNode } = useEditor(state => {
-		const entry = Object.entries(state.nodes).find(
-			([, node]) => (node as any).data?.name === 'Container' && !(node as any).data?.parent
-		)
-		return { rootNode: entry ? (entry[1] as any) : undefined }
+		const entry = Object.entries(state.nodes).find(([, node]) => {
+			const n = node as Node
+			return n.data?.name === 'Container' && !n.data?.parent
+		})
+		return { rootNode: entry ? (entry[1] as Node) : undefined }
 	})
-	const emailWidth: number = rootNode?.data?.props?.emailWidth || 600
-	return emailWidth
+	const containerProps = (rootNode?.data?.props as Partial<ContainerNodeProps>) ?? {}
+	return containerProps.emailWidth ?? 600
 }
 
 export const MjmlSectionSettings: React.FC = () => {
@@ -37,29 +49,34 @@ export const MjmlSectionSettings: React.FC = () => {
 	const canAdd = childNodes.length < maxCols
 	const canRemove = childNodes.length > minCols
 
-	/** Берём widthPercent каждого MjmlBlock и конвертируем в px для UI */
+	/** Текущая ширина колонки в px */
 	const getChildWidthPx = (childId: string): number => {
-		const n = query.node(childId).get()
-		const wp = (n.data.props as any)?.widthPercent
-		const pct = typeof wp === 'number' && isFinite(wp) ? wp : 100 / Math.max(1, childNodes.length)
+		const n = query.node(childId).get() as Node
+		const { widthPercent } = (n.data.props as Partial<MjmlBlockProps>) ?? {}
+		const pct =
+			typeof widthPercent === 'number' && isFinite(widthPercent)
+				? widthPercent
+				: 100 / Math.max(1, childNodes.length)
 		return Math.round((pct / 100) * emailWidth)
 	}
 
-	/** Устанавливаем ширину блока в px -> пересчитываем в % от emailWidth */
+	/** Установить ширину колонки в px (пересчёт в %) */
 	const setChildWidthPx = (childId: string, px: number) => {
 		const pct = Math.max(0, Math.min(100, (px / emailWidth) * 100))
-		actions.setProp(childId, (p: any) => {
-			p.widthPercent = Math.round(pct)
+		actions.setProp(childId, (p: unknown) => {
+			const props = p as MjmlBlockProps
+			props.widthPercent = Math.round(pct)
 		})
 	}
 
-	/** Равномерно распределить ширину между всеми колонками */
+	/** Равномерно распределить ширины */
 	const redistributeEven = (ids: string[]) => {
 		const each = Math.floor(100 / Math.max(1, ids.length))
 		const lastRemainder = 100 - each * (ids.length - 1)
 		ids.forEach((cid, i) =>
-			actions.setProp(cid, (p: any) => {
-				p.widthPercent = i === ids.length - 1 ? lastRemainder : each
+			actions.setProp(cid, (p: unknown) => {
+				const props = p as MjmlBlockProps
+				props.widthPercent = i === ids.length - 1 ? lastRemainder : each
 			})
 		)
 	}
@@ -70,7 +87,6 @@ export const MjmlSectionSettings: React.FC = () => {
 		const newNode = query.createNode(<Element is={MjmlBlock} canvas />)
 		actions.add(newNode, id)
 		const afterIds = [...childNodes.map(String), newNode.id as string]
-		// равномерно распределяем
 		redistributeEven(afterIds)
 	}
 
@@ -80,49 +96,6 @@ export const MjmlSectionSettings: React.FC = () => {
 		actions.delete(cid)
 		const afterIds = childNodes.filter(id0 => id0 !== cid).map(String)
 		if (afterIds.length) redistributeEven(afterIds)
-	}
-
-	/** Применить цвет фона ко всем контейнерам */
-	const applyBackgroundToAll = (color: string) => {
-		childNodes.forEach(cid => {
-			actions.setProp(cid, (p: any) => {
-				p.background = color
-			})
-		})
-	}
-
-	/** Рендер строки управления для одного контейнера */
-	const renderRow = (cid: string, index: number) => {
-		const widthPx = getChildWidthPx(cid)
-		return (
-			<div key={cid} className='flex items-center justify-between gap-3'>
-				<div className='flex items-center gap-3'>
-					{/* условная иконка «перетаскивания» для вида */}
-					<span className='text-gray-400'>⋮⋮</span>
-					<Text size='s'>Контейнер {index + 1}</Text>
-					<Button
-						view='ghost'
-						size='xs'
-						iconLeft={({ className }) => <span className={className}>🗑️</span>}
-						disabled={!canRemove}
-						onClick={() => handleRemoveColumn(cid)}
-						title='Удалить контейнер'
-					/>
-				</div>
-
-				<div className='flex items-center gap-2'>
-					<StepperField
-						value={String(widthPx)}
-						min={0}
-						max={emailWidth}
-						step={10}
-						onChange={(n: number) => setChildWidthPx(cid, n)}
-						className='w-28'
-					/>
-					<span className='text-xs text-gray-500'>px</span>
-				</div>
-			</div>
-		)
 	}
 
 	const gap = props.gap ?? 20
@@ -135,33 +108,54 @@ export const MjmlSectionSettings: React.FC = () => {
 
 	return (
 		<div className='space-y-5'>
-			{/* Заголовок и счетчик колонок */}
-			<div className='flex items-center justify-between'>
-				<Text view='secondary' size='s'>
-					Сетки
-				</Text>
-				<div className='flex items-center gap-2'>
-					{[...Array(childNodes.length)].map((_, i) => (
-						<div
-							key={i}
-							className='rounded-md border border-dashed px-3 py-1 text-sm text-gray-600'
-						>
-							{i + 1}
-						</div>
-					))}
-					<Button
-						size='xs'
-						view='secondary'
-						label='+'
-						onClick={handleAddColumn}
-						disabled={!canAdd}
-						title='Добавить контейнер'
-					/>
-				</div>
+			{/* Заголовок и счётчик колонок */}
+			<div className='flex items-center justify-between gap-4'>
+				{[...Array(childNodes.length)].map((_, i) => (
+					<div
+						key={i}
+						className='text-m w-full rounded-md bg-gray-100 py-1 text-center text-gray-600'
+					>
+						{i + 1}
+					</div>
+				))}
+				<Button
+					size='s'
+					view='ghost'
+					iconLeft={IconAdd}
+					onClick={handleAddColumn}
+					disabled={!canAdd}
+					title='Добавить контейнер'
+				/>
 			</div>
 
 			{/* Список контейнеров */}
-			<div className='space-y-3'>{childNodes.map((cid, idx) => renderRow(String(cid), idx))}</div>
+			<div className='space-y-3'>
+				{childNodes.map((cid, idx) => (
+					<div key={cid} className='flex items-center justify-between gap-3'>
+						<div className='flex items-center gap-3'>
+							<span className='text-gray-400'>⋮⋮</span>
+							<Text size='s'>Контейнер {idx + 1}</Text>
+							<Button
+								view='ghost'
+								size='xs'
+								iconLeft={IconTrash}
+								onClick={() => handleRemoveColumn(String(cid))}
+								disabled={!canRemove}
+								title='Удалить контейнер'
+							/>
+						</div>
+						<div className='flex items-center gap-2'>
+							<StepperField
+								value={String(getChildWidthPx(String(cid)))}
+								min={0}
+								max={emailWidth}
+								step={10}
+								onChange={(n: number) => setChildWidthPx(String(cid), n)}
+							/>
+						</div>
+					</div>
+				))}
+			</div>
 
 			{/* Отступы между контейнерами */}
 			<div className='flex items-center justify-between'>
@@ -179,13 +173,11 @@ export const MjmlSectionSettings: React.FC = () => {
 								p.gap = n
 							})
 						}
-						className='w-28'
 					/>
-					<span className='text-xs text-gray-500'>px</span>
 				</div>
 			</div>
 
-			{/* Цвет фона контейнера (применяется ко всем) */}
+			{/* Цвет фона СЕКЦИИ */}
 			<div>
 				<Text size='s' className='mb-1 text-gray-700'>
 					Цвет фона контейнера
@@ -196,9 +188,8 @@ export const MjmlSectionSettings: React.FC = () => {
 						value={containersBackground || '#ffffff'}
 						onChange={e => {
 							actions.setProp(id, (p: MjmlSectionProps) => {
-								p.containersBackground = e.target.value
+								p.containersBackground = e.target.value // только секция
 							})
-							applyBackgroundToAll(e.target.value)
 						}}
 						className='h-6 w-6 rounded border-none bg-transparent p-0'
 					/>
@@ -211,7 +202,7 @@ export const MjmlSectionSettings: React.FC = () => {
 				</div>
 			</div>
 
-			{/* Фоновое изображение — переключатель (резерв, без аплоада по ТЗ скрина) */}
+			{/* Фоновое изображение*/}
 			<div className='flex items-center justify-between'>
 				<Text size='s' className='text-gray-700'>
 					Фоновое изображение
@@ -221,6 +212,7 @@ export const MjmlSectionSettings: React.FC = () => {
 					onChange={e =>
 						actions.setProp(id, (p: MjmlSectionProps) => {
 							p.hasBgImage = e.target.checked
+							if (!e.target.checked) p.bgImageUrl = null
 						})
 					}
 					size='m'
@@ -234,12 +226,7 @@ export const MjmlSectionSettings: React.FC = () => {
 					Внешние отступы
 				</Text>
 				<PaddingsControl
-					value={{
-						paddingTop,
-						paddingRight,
-						paddingBottom,
-						paddingLeft
-					}}
+					value={{ paddingTop, paddingRight, paddingBottom, paddingLeft }}
 					onChange={pad =>
 						actions.setProp(id, (p: MjmlSectionProps) => {
 							p.paddingTop = pad.paddingTop

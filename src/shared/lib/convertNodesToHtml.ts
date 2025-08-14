@@ -1,6 +1,8 @@
 import type { NodeId, SerializedNode } from '@craftjs/core'
 import { marked } from 'marked'
 
+import type { MjmlSectionProps } from '@/entities/EditorBlocks/MjmlSection/MjmlSection.types'
+
 type SocialItemLike = {
 	id: string
 	name?: string
@@ -51,6 +53,15 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			.join('')
 	}
 
+	// const camelToKebab = (s: string) => s.replace(/[A-Z]/g, m => `-${m.toLowerCase()}`)
+	// const styleObjToString = (style: Record<string, string | number | undefined | null>) =>
+	// 	Object.entries(style)
+	// 		.filter(([, v]) => v !== undefined && v !== null && v !== '')
+	// 		.map(([k, v]) => `${camelToKebab(k)}:${v}`)
+	// 		.join('; ')
+
+	const escapeAttr = (v: string) => String(v).replace(/"/g, '&quot;')
+
 	switch (componentName) {
 		case 'MjmlWrapper':
 		case 'Container': {
@@ -61,29 +72,91 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			const bgImage = props.bgImageUrl
 			const hasBgImage = props.hasBgImage
 
-			const style = [
-				`background:${background}`,
-				`border-radius:${borderRadius}px`,
-				`width:${emailWidth}px`,
-				`margin:0 auto`,
-				`padding:${padding.top ?? 0}px ${padding.right ?? 0}px ${padding.bottom ?? 0}px ${
-					padding.left ?? 0
-				}px`,
-				hasBgImage && bgImage ? `background-image:url('${bgImage}');background-size:cover;` : '',
-				`box-sizing:border-box`
-			]
-				.filter(Boolean)
-				.join(';')
+			const bgCss =
+				hasBgImage && bgImage
+					? `background-image:url('${escapeAttr(bgImage)}');background-repeat:no-repeat;background-size:cover;background-position:center;`
+					: ''
 
-			return `<div style="${style}">
-    ${childrenHtml}
-  </div>`
+			return `
+				<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+					<tr>
+						<td align="center" style="padding:0;">
+							<table role="presentation" width="${emailWidth}" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse; background:${background}; border-radius:${borderRadius}px; ${bgCss}">
+								<tr>
+									<td style="padding:${padding.top ?? 0}px ${padding.right ?? 0}px ${padding.bottom ?? 0}px ${padding.left ?? 0}px; border-radius:${borderRadius}px;">
+										${childrenHtml}
+									</td>
+								</tr>
+							</table>
+						</td>
+					</tr>
+				</table>
+			`
 		}
 
-		case 'MjmlSection':
-			return `<div style="display: flex; gap: 10px; padding: 10px 0;">
-          ${childrenHtml}
-        </div>`
+		case 'MjmlSection': {
+			type SectionHtmlProps = MjmlSectionProps & {
+				backgroundImageUrl?: string
+				bgImageUrl?: string
+			}
+			const {
+				gap = 20,
+				paddingTop = '20px',
+				paddingRight = '20px',
+				paddingBottom = '20px',
+				paddingLeft = '20px',
+				containersBackground = '#FFFFFF',
+				hasBgImage = false,
+				backgroundImageUrl,
+				bgImageUrl
+			} = props as SectionHtmlProps
+
+			const cols = childNodes || []
+			const defaultPct = cols.length ? Math.floor(100 / cols.length) : 100
+			const getColPct = (cid: NodeId) => {
+				const raw = (nodes[cid]?.props as any)?.widthPercent
+				const n = raw == null ? defaultPct : Number(raw)
+				const pct = Number.isFinite(n) ? n : defaultPct
+				return Math.max(0, Math.min(100, Math.round(pct)))
+			}
+
+			const bgUrl = bgImageUrl || backgroundImageUrl
+			const bgCss =
+				hasBgImage && bgUrl
+					? `background-image:url("${escapeAttr(bgUrl)}");background-repeat:no-repeat;background-size:cover;background-position:center;`
+					: ''
+
+			const cells = cols
+				.map((cid: NodeId, idx: number) => {
+					const colPct = getColPct(cid)
+					const inner = convertNodeToHtml(cid, nodes)
+					const isFirst = idx === 0
+					const isLast = idx === cols.length - 1
+					const half = Math.floor(Number(gap) / 2)
+					const pl = isFirst ? 0 : half
+					const pr = isLast ? 0 : half
+					return `
+      <td width="${colPct}%" style="width:${colPct}%; padding-left:${pl}px; padding-right:${pr}px; vertical-align:top;">
+        ${inner}
+      </td>
+    `
+				})
+				.join('')
+
+			return `
+				<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse; background:${containersBackground}; ${bgCss}">
+					<tr>
+						<td style="padding:${paddingTop} ${paddingRight} ${paddingBottom} ${paddingLeft}; box-sizing:border-box;">
+							<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+								<tr>
+									${cells}
+								</tr>
+							</table>
+						</td>
+					</tr>
+				</table>
+			`
+		}
 
 		case 'MjmlColumn':
 			return `<div style="flex-basis: ${props.width || '100%'}; padding: 10px; min-height: 50px;">
@@ -98,8 +171,6 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			const paddingRight = props.paddingRight || '0px'
 			const paddingBottom = props.paddingBottom || '0px'
 			const paddingLeft = props.paddingLeft || '0px'
-
-			// размеры картинки
 			const width = props.width || 'auto'
 			const heightStyle = props.height ? `height:${props.height};` : ''
 			const radiusStyle = props.borderRadius ? `border-radius:${props.borderRadius};` : ''
@@ -289,7 +360,7 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			const additionalStyles = `
 				<style>
 					.mjml-text-container p {
-						margin: 10px 0;
+						margin: 0 0;
 					}
 					.mjml-text-container h1, .mjml-text-container h2, .mjml-text-container h3, .mjml-text-container h4 {
 						margin-top: 15px;
@@ -325,35 +396,49 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 		}
 
 		case 'MjmlButton': {
-			const buttonAlign =
-				props.align === 'left' ? 'flex-start' : props.align === 'right' ? 'flex-end' : 'center'
+			const align = props.align === 'left' ? 'left' : props.align === 'right' ? 'right' : 'center'
+			const pt = props.paddingTop || '0px'
+			const pr = props.paddingRight || '0px'
+			const pb = props.paddingBottom || '0px'
+			const pl = props.paddingLeft || '0px'
+			const bg = props.backgroundColor || '#007bff'
+			const color = props.color || '#ffffff'
+			const radius = props.borderRadius || '3px'
+			const text = props.text || 'Click me'
+			const url = props.url || '#'
+			const minW = props.width && props.width !== 'auto' ? `width:${props.width};` : ''
+			const h = props.height ? `height:${props.height}; line-height:${props.height};` : ''
 
-			const paddingStyles = `padding-top:${props.paddingTop || '0px'};padding-right:${props.paddingRight || '0px'};padding-bottom:${props.paddingBottom || '0px'};padding-left:${props.paddingLeft || '0px'};`
-
-			const buttonHtml = `<button style="color: ${props.color || '#ffffff'}; background-color: ${
-				props.backgroundColor || '#007bff'
-			}; padding: 10px 15px; border-radius: ${props.borderRadius || '3px'}; border: none; width: ${
-				props.width || 'auto'
-			}; ${props.height ? `height: ${props.height};` : ''}">${props.text || 'Click me'}</button>`
-
-			const buttonWithLink = props.url
-				? `<a href="${props.url}" target="_blank" rel="noopener noreferrer">${buttonHtml}</a>`
-				: buttonHtml
-
-			return `<div style="display: flex; justify-content: ${buttonAlign}; ${paddingStyles}">
-				${buttonWithLink}
-			</div>`
+			return `
+				<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
+					<tr>
+						<td align="${align}" style="padding:${pt} ${pr} ${pb} ${pl};">
+							<table role="presentation" border="0" cellspacing="0" cellpadding="0">
+								<tr>
+									<td bgcolor="${bg}" style="border-radius:${radius};">
+										<a href="${url}" target="_blank" rel="noopener noreferrer"
+											style="display:inline-block; ${minW} ${h} padding:10px 16px; background:${bg}; color:${color}; text-decoration:none; border-radius:${radius}; font-family:Arial, sans-serif; font-size:14px;">
+											${text}
+										</a>
+									</td>
+								</tr>
+							</table>
+						</td>
+					</tr>
+				</table>
+			`
 		}
 
 		case 'MjmlBlock': {
 			const bg = props.background ?? 'transparent'
 
-			const rawWp = props.widthPercent
-			const wp =
-				typeof rawWp === 'number' ? rawWp : rawWp != null ? Number.parseFloat(String(rawWp)) : 100
-			const widthPercent = Number.isFinite(wp) ? Math.max(0, Math.min(100, wp)) : 100
+			const rawHeight = props.height
+			const hasMinH = rawHeight && rawHeight !== 'auto'
+			const hNum = hasMinH ? parseInt(String(rawHeight), 10) : null
+			const tdHeightAttr = hNum && Number.isFinite(hNum) ? ` height="${hNum}"` : ''
 
-			const heightCss = props.height && props.height !== 'auto' ? String(props.height) : null
+			const tdHeightCss = hNum && Number.isFinite(hNum) ? `height:${hNum}px;` : ''
+
 			const tdAlign =
 				props.align === 'center' ? 'center' : props.align === 'right' ? 'right' : 'left'
 
@@ -363,20 +448,20 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			const pl = props.paddingLeft || '0px'
 
 			return `
-						<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
-							<tr>
-								<td align="${tdAlign}" valign="top" style="vertical-align:top;">
-									<table role="presentation" width="${widthPercent}%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse; background:${bg};">
-										<tr>
-											<td valign="top" style="vertical-align:top; padding:${pt} ${pr} ${pb} ${pl}; box-sizing:border-box; ${heightCss ? `height:${heightCss};` : ''} min-height:40px;">
-												${childrenHtml}
-											</td>
-										</tr>
-									</table>
-								</td>
-							</tr>
-						</table>
-					`
+				<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
+					<tr>
+						<td align="${tdAlign}" valign="top" style="vertical-align:top;">
+							<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse; background:${bg};">
+								<tr>
+									<td${tdHeightAttr} valign="top" style="vertical-align:top; ${tdHeightCss} padding:${pt} ${pr} ${pb} ${pl}; box-sizing:border-box; min-height:40px;">
+										${childrenHtml}
+									</td>
+								</tr>
+							</table>
+						</td>
+					</tr>
+				</table>
+			`
 		}
 
 		default:

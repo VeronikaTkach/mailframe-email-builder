@@ -12,7 +12,12 @@ export const MjmlSection = ({
 	paddingRight = '20px',
 	paddingBottom = '20px',
 	paddingLeft = '20px',
-	...props
+	containersBackground = '#FFFFFF',
+	hasBgImage = false,
+	bgImageUrl = null,
+	bgSize = 'cover',
+	bgRepeat = 'no-repeat',
+	bgPosition = 'center'
 }: MjmlSectionProps) => {
 	const {
 		connectors: { connect }
@@ -20,21 +25,25 @@ export const MjmlSection = ({
 
 	return (
 		<div
-			{...props}
 			ref={ref => {
 				if (ref) connect(ref)
 			}}
 			style={{
 				margin: '10px 0',
-				background: 'rgba(0,0,0,0.03)',
 				display: 'flex',
+				alignItems: 'flex-start',
 				gap: `${gap}px`,
-				minHeight: '100px',
+				minHeight: 0,
 				paddingTop,
 				paddingRight,
 				paddingBottom,
 				paddingLeft,
-				boxSizing: 'border-box'
+				boxSizing: 'border-box',
+				background: containersBackground,
+				backgroundImage: hasBgImage && bgImageUrl ? `url(${bgImageUrl})` : undefined,
+				backgroundSize: bgSize,
+				backgroundRepeat: bgRepeat,
+				backgroundPosition: bgPosition
 			}}
 		>
 			{children}
@@ -49,10 +58,14 @@ MjmlSection.craft = {
 		paddingRight: '20px',
 		paddingBottom: '20px',
 		paddingLeft: '20px',
+		containersBackground: '#FFFFFF',
 		hasBgImage: false,
-		containersBackground: '#FFFFFF'
+		bgImageUrl: null,
+		bgSize: 'cover',
+		bgRepeat: 'no-repeat',
+		bgPosition: 'center'
 	},
-	name: 'Section',
+	name: 'Сетки',
 	related: {
 		settings: MjmlSectionSettings
 	},

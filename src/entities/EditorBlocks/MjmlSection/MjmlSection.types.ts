@@ -7,6 +7,10 @@ export interface MjmlSectionProps {
 	paddingRight?: string
 	paddingBottom?: string
 	paddingLeft?: string
-	hasBgImage?: boolean
 	containersBackground?: string
+	hasBgImage?: boolean
+	bgImageUrl?: string | null
+	bgSize?: 'cover' | 'contain' | 'auto' | string
+	bgRepeat?: 'no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y' | string
+	bgPosition?: string
 }
