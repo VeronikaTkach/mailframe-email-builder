@@ -499,14 +499,12 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 
 		case 'MjmlBlock': {
 			const bg = props.background ?? 'transparent'
+			const rawPct = props.widthPercent
+			const pctNum =
+				typeof rawPct === 'number' ? rawPct : typeof rawPct === 'string' ? Number(rawPct) : 100
+			const pct = Math.max(0, Math.min(100, Number.isFinite(pctNum) ? Math.round(pctNum) : 100))
 
-			const rawHeight = props.height
-			const explicitNum = rawHeight && rawHeight !== 'auto' ? parseInt(String(rawHeight), 10) : NaN
-			const MIN_H = 40
-			const hasExplicit = Number.isFinite(explicitNum)
-			const effectiveMin = hasExplicit ? Math.max(explicitNum as number, MIN_H) : MIN_H
-
-			const tdAlign =
+			const alignExt: 'left' | 'center' | 'right' =
 				props.align === 'center' ? 'center' : props.align === 'right' ? 'right' : 'left'
 
 			const pt = props.paddingTop || '0px'
@@ -514,23 +512,52 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			const pb = props.paddingBottom || '0px'
 			const pl = props.paddingLeft || '0px'
 
-			const tdHeightAttr = ` height="${effectiveMin}"`
-			const tdHeightCss = `height:${effectiveMin}px;`
+			const rawHeight = props.height
+			const explicitNum = rawHeight && rawHeight !== 'auto' ? parseInt(String(rawHeight), 10) : NaN
+			const MIN_H = 40
+			const hasExplicit = Number.isFinite(explicitNum)
+			const minH = hasExplicit ? Math.max(explicitNum as number, MIN_H) : MIN_H
+
+			let leftSpacer = 0
+			let rightSpacer = 0
+			if (pct < 100) {
+				if (alignExt === 'left') {
+					leftSpacer = 0
+					rightSpacer = 100 - pct
+				} else if (alignExt === 'right') {
+					leftSpacer = 100 - pct
+					rightSpacer = 0
+				} else {
+					leftSpacer = Math.floor((100 - pct) / 2)
+					rightSpacer = Math.max(0, 100 - pct - leftSpacer)
+				}
+			}
+
+			const spacerTd = (w: number) =>
+				w > 0
+					? `<td width="${w}%" style="width:${w}%; font-size:0; line-height:0; mso-line-height-rule:exactly;">&nbsp;</td>`
+					: ''
+
+			const contentTd = `
+				<td width="${pct}%" valign="top" style="vertical-align:top; width:${pct}%;">
+					<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"
+								style="border-collapse:collapse; background:${bg};">
+						<tr>
+							<td valign="top"
+									style="vertical-align:top; padding:${pt} ${pr} ${pb} ${pl}; box-sizing:border-box;">
+								<div style="min-height:${minH}px;">${childrenHtml}</div>
+							</td>
+						</tr>
+					</table>
+				</td>
+			`
+
+			const row = `${spacerTd(leftSpacer)}${contentTd}${spacerTd(rightSpacer)}`
 
 			return `
-				<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
+				<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
 					<tr>
-						<td align="${tdAlign}" valign="top" style="vertical-align:top;">
-							<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"
-										style="border-collapse:collapse; background:${bg};">
-								<tr>
-									<td${tdHeightAttr} align="${tdAlign}" valign="top"
-											style="${tdHeightCss} text-align:${tdAlign}; padding:${pt} ${pr} ${pb} ${pl}; box-sizing:border-box;">
-										${childrenHtml}
-									</td>
-								</tr>
-							</table>
-						</td>
+						${row}
 					</tr>
 				</table>
 			`
