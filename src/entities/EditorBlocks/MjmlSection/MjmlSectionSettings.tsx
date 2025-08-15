@@ -222,9 +222,6 @@ export const MjmlSectionSettings: React.FC = () => {
 
 			{/* Внешние отступы */}
 			<div>
-				<Text size='s' className='mb-1 text-gray-700'>
-					Внешние отступы
-				</Text>
 				<PaddingsControl
 					value={{ paddingTop, paddingRight, paddingBottom, paddingLeft }}
 					onChange={pad =>

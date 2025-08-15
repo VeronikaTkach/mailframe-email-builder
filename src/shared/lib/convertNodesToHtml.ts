@@ -83,6 +83,30 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 		return undefined
 	}
 
+	const resolvedNameOf = (t: unknown): string | undefined => {
+		if (typeof t === 'string') return t
+		if (typeof t === 'object' && t !== null) {
+			const rn = (t as { resolvedName?: unknown }).resolvedName
+			return typeof rn === 'string' ? rn : undefined
+		}
+		return undefined
+	}
+
+	const findParentName = (
+		childId: NodeId,
+		ns: Record<NodeId, SerializedNode>
+	): string | undefined => {
+		for (const pid of Object.keys(ns) as NodeId[]) {
+			const n = ns[pid]
+			const kids = (n.nodes as NodeId[]) ?? []
+			const linked = n.linkedNodes ? (Object.values(n.linkedNodes) as NodeId[]) : []
+			if (kids.includes(childId) || linked.includes(childId)) {
+				return resolvedNameOf(n.type)
+			}
+		}
+		return undefined
+	}
+
 	switch (componentName) {
 		case 'MjmlWrapper':
 		case 'Container': {
@@ -499,6 +523,34 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 
 		case 'MjmlBlock': {
 			const bg = props.background ?? 'transparent'
+			const parentName = findParentName(nodeId, nodes)
+			const isInsideSection = parentName === 'MjmlSection'
+
+			const pt = props.paddingTop || '0px'
+			const pr = props.paddingRight || '0px'
+			const pb = props.paddingBottom || '0px'
+			const pl = props.paddingLeft || '0px'
+
+			const MIN_H = 40
+			const rawHeight = props.height
+			const explicitNum = rawHeight && rawHeight !== 'auto' ? parseInt(String(rawHeight), 10) : NaN
+			const hasExplicit = Number.isFinite(explicitNum)
+			const minH = hasExplicit ? Math.max(explicitNum as number, MIN_H) : MIN_H
+
+			if (isInsideSection) {
+				return `
+					<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"
+								style="border-collapse:collapse; background:${bg};">
+						<tr>
+							<td valign="top"
+									style="vertical-align:top; padding:${pt} ${pr} ${pb} ${pl}; box-sizing:border-box;">
+								<div style="min-height:${minH}px;">${childrenHtml}</div>
+							</td>
+						</tr>
+					</table>
+				`
+			}
+
 			const rawPct = props.widthPercent
 			const pctNum =
 				typeof rawPct === 'number' ? rawPct : typeof rawPct === 'string' ? Number(rawPct) : 100
@@ -506,17 +558,6 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 
 			const alignExt: 'left' | 'center' | 'right' =
 				props.align === 'center' ? 'center' : props.align === 'right' ? 'right' : 'left'
-
-			const pt = props.paddingTop || '0px'
-			const pr = props.paddingRight || '0px'
-			const pb = props.paddingBottom || '0px'
-			const pl = props.paddingLeft || '0px'
-
-			const rawHeight = props.height
-			const explicitNum = rawHeight && rawHeight !== 'auto' ? parseInt(String(rawHeight), 10) : NaN
-			const MIN_H = 40
-			const hasExplicit = Number.isFinite(explicitNum)
-			const minH = hasExplicit ? Math.max(explicitNum as number, MIN_H) : MIN_H
 
 			let leftSpacer = 0
 			let rightSpacer = 0
@@ -553,12 +594,9 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			`
 
 			const row = `${spacerTd(leftSpacer)}${contentTd}${spacerTd(rightSpacer)}`
-
 			return `
 				<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
-					<tr>
-						${row}
-					</tr>
+					<tr>${row}</tr>
 				</table>
 			`
 		}
