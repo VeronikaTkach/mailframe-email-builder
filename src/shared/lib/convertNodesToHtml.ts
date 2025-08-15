@@ -1,7 +1,8 @@
 import type { NodeId, SerializedNode } from '@craftjs/core'
 import { marked } from 'marked'
 
-import type { MjmlSectionProps } from '@/entities/EditorBlocks/MjmlSection/MjmlSection.types'
+// eslint-disable-next-line boundaries/element-types, boundaries/entry-point
+import type { MjmlSectionProps } from '@/entities/EditorBlocks/MjmlSection'
 
 type SocialItemLike = {
 	id: string
@@ -62,6 +63,26 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 
 	const escapeAttr = (v: string) => String(v).replace(/"/g, '&quot;')
 
+	const toNum = (v: unknown): number | null => {
+		if (typeof v === 'number' && Number.isFinite(v)) return v
+		if (typeof v === 'string') {
+			const n = Number(v)
+			return Number.isFinite(n) ? n : null
+		}
+		return null
+	}
+
+	const getNodeProp = <T = unknown>(
+		node: SerializedNode | undefined,
+		key: string
+	): T | undefined => {
+		const p = node?.props as unknown
+		if (p && typeof p === 'object') {
+			return (p as Record<string, unknown>)[key] as T | undefined
+		}
+		return undefined
+	}
+
 	switch (componentName) {
 		case 'MjmlWrapper':
 		case 'Container': {
@@ -99,6 +120,7 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 				backgroundImageUrl?: string
 				bgImageUrl?: string
 			}
+
 			const {
 				gap = 20,
 				paddingTop = '20px',
@@ -112,12 +134,48 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			} = props as SectionHtmlProps
 
 			const cols = childNodes || []
-			const defaultPct = cols.length ? Math.floor(100 / cols.length) : 100
-			const getColPct = (cid: NodeId) => {
-				const raw = (nodes[cid]?.props as any)?.widthPercent
-				const n = raw == null ? defaultPct : Number(raw)
-				const pct = Number.isFinite(n) ? n : defaultPct
-				return Math.max(0, Math.min(100, Math.round(pct)))
+			const N = cols.length
+			const raw: Array<number | null> = cols.map((cid: NodeId) => {
+				const val = getNodeProp<number | string>(nodes[cid], 'widthPercent')
+				const n = toNum(val)
+				return n !== null && n > 0 ? n : null
+			})
+
+			const definedIdx = raw.map((v, i) => (v != null ? i : -1)).filter(i => i >= 0)
+			const allAre100 = definedIdx.length === N && definedIdx.every(i => raw[i] === 100)
+
+			const pcts: number[] = new Array(N).fill(0)
+
+			if (definedIdx.length === 0 || allAre100) {
+				const each = Math.floor(100 / Math.max(1, N))
+				for (let i = 0; i < N - 1; i++) pcts[i] = each
+				pcts[N - 1] = 100 - each * (N - 1)
+			} else {
+				const sumDef = definedIdx.reduce((s, i) => s + (raw[i] as number), 0)
+				if (!Number.isFinite(sumDef) || sumDef <= 0) {
+					const each = Math.floor(100 / Math.max(1, N))
+					for (let i = 0; i < N - 1; i++) pcts[i] = each
+					pcts[N - 1] = 100 - each * (N - 1)
+				} else {
+					let used = 0
+					for (let k = 0; k < definedIdx.length - 1; k++) {
+						const i = definedIdx[k]
+						const v = Math.max(0, Math.round(((raw[i] as number) / sumDef) * 100))
+						pcts[i] = v
+						used += v
+					}
+					const lastDefined = definedIdx[definedIdx.length - 1]
+					pcts[lastDefined] = Math.max(0, 100 - used)
+
+					const undefinedIdx = cols.map((_, i) => i).filter(i => !definedIdx.includes(i))
+					const remain = Math.max(0, 100 - pcts.reduce((a, b) => a + b, 0))
+					if (undefinedIdx.length > 0) {
+						const eachU = Math.floor(remain / undefinedIdx.length)
+						undefinedIdx.forEach((i, k) => {
+							pcts[i] = k === undefinedIdx.length - 1 ? remain - eachU * k : eachU
+						})
+					}
+				}
 			}
 
 			const bgUrl = bgImageUrl || backgroundImageUrl
@@ -126,28 +184,38 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 					? `background-image:url("${escapeAttr(bgUrl)}");background-repeat:no-repeat;background-size:cover;background-position:center;`
 					: ''
 
+			const half = Math.floor(Number(gap) / 2)
+
 			const cells = cols
 				.map((cid: NodeId, idx: number) => {
-					const colPct = getColPct(cid)
 					const inner = convertNodeToHtml(cid, nodes)
 					const isFirst = idx === 0
-					const isLast = idx === cols.length - 1
-					const half = Math.floor(Number(gap) / 2)
+					const isLast = idx === N - 1
 					const pl = isFirst ? 0 : half
 					const pr = isLast ? 0 : half
+					const pct = pcts[idx]
+
 					return `
-      <td width="${colPct}%" style="width:${colPct}%; padding-left:${pl}px; padding-right:${pr}px; vertical-align:top;">
-        ${inner}
-      </td>
-    `
+        <td width="${pct}%" valign="top" style="vertical-align:top; width:${pct}%;">
+          <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+            <tr>
+              <td style="padding-left:${pl}px; padding-right:${pr}px; vertical-align:top;">
+                ${inner}
+              </td>
+            </tr>
+          </table>
+        </td>
+      `
 				})
 				.join('')
 
 			return `
-				<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse; background:${containersBackground}; ${bgCss}">
+				<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"
+							style="border-collapse:collapse; background:${containersBackground}; ${bgCss}">
 					<tr>
 						<td style="padding:${paddingTop} ${paddingRight} ${paddingBottom} ${paddingLeft}; box-sizing:border-box;">
-							<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+							<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"
+										style="border-collapse:collapse; table-layout:fixed;">
 								<tr>
 									${cells}
 								</tr>
@@ -436,7 +504,7 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			const explicitNum = rawHeight && rawHeight !== 'auto' ? parseInt(String(rawHeight), 10) : NaN
 			const MIN_H = 40
 			const hasExplicit = Number.isFinite(explicitNum)
-			const effectiveH = hasExplicit ? Math.max(explicitNum as number, MIN_H) : null
+			const effectiveMin = hasExplicit ? Math.max(explicitNum as number, MIN_H) : MIN_H
 
 			const tdAlign =
 				props.align === 'center' ? 'center' : props.align === 'right' ? 'right' : 'left'
@@ -446,20 +514,19 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			const pb = props.paddingBottom || '0px'
 			const pl = props.paddingLeft || '0px'
 
-			const tdHeightAttr = effectiveH ? ` height="${effectiveH}"` : ''
-			const tdHeightCss = effectiveH ? `height:${effectiveH}px;` : ''
-			const innerMinCss = `min-height:${MIN_H}px;`
+			const tdHeightAttr = ` height="${effectiveMin}"`
+			const tdHeightCss = `height:${effectiveMin}px;`
 
 			return `
 				<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
 					<tr>
 						<td align="${tdAlign}" valign="top" style="vertical-align:top;">
-							<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse; background:${bg};">
+							<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"
+										style="border-collapse:collapse; background:${bg};">
 								<tr>
-									<td${tdHeightAttr} valign="top" style="vertical-align:top; ${tdHeightCss} padding:${pt} ${pr} ${pb} ${pl}; box-sizing:border-box;">
-										<div style="${innerMinCss}">
-											${childrenHtml}
-										</div>
+									<td${tdHeightAttr} align="${tdAlign}" valign="top"
+											style="${tdHeightCss} text-align:${tdAlign}; padding:${pt} ${pr} ${pb} ${pl}; box-sizing:border-box;">
+										${childrenHtml}
 									</td>
 								</tr>
 							</table>

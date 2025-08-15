@@ -13,6 +13,8 @@ const toPx = (v?: string | number): number => {
 	return m ? Math.max(0, Math.round(parseFloat(m[1]))) : 0
 }
 
+type BlockInternalProps = MjmlBlockProps & { computedMinHeightPx?: number }
+
 export const MjmlBlock = ({
 	children,
 	style = {},
@@ -30,13 +32,14 @@ export const MjmlBlock = ({
 		connectors: { connect, drag },
 		id,
 		computedMinHeightPx = 40
-	} = useNode(node => ({
-		id: node.id,
-		computedMinHeightPx: node.data.props.computedMinHeightPx as number | undefined
-	}))
+	} = useNode(node => {
+		const p = node.data.props as BlockInternalProps
+		return { id: node.id, computedMinHeightPx: p.computedMinHeightPx }
+	})
 
 	const { actions } = useEditor()
-	const ref = useRef<HTMLDivElement | null>(null)
+	const outerRef = useRef<HTMLDivElement | null>(null)
+	const contentRef = useRef<HTMLDivElement | null>(null)
 
 	const widthPct = clamp(widthPercent ?? 100, 0, 100)
 
@@ -47,11 +50,16 @@ export const MjmlBlock = ({
 				? { marginLeft: 'auto', marginRight: '0px' }
 				: { marginLeft: '0px', marginRight: 'auto' }
 
+	const ptNum = toPx(paddingTop ?? (style.paddingTop as string | number | undefined))
+	const pbNum = toPx(paddingBottom ?? (style.paddingBottom as string | number | undefined))
+	const verticalPadding = ptNum + pbNum
+
 	const desiredMinH = Math.max(
 		toPx(height ?? (style.height as string | number | undefined)),
 		toPx(style.minHeight as string | number | undefined),
 		40
 	)
+
 	const minHeightPx = Math.max(desiredMinH, computedMinHeightPx ?? 40)
 
 	const resolvedStyle: React.CSSProperties = {
@@ -69,35 +77,48 @@ export const MjmlBlock = ({
 	}
 
 	useLayoutEffect(() => {
-		if (!ref.current || !id) return
-		const el = ref.current
+		const el = contentRef.current
+		if (!el || !id) return
 
-		const updateHeight = () => {
-			const h = Math.ceil(el.getBoundingClientRect().height)
-			actions.setProp(id, (p: any) => {
-				if (p.computedMinHeightPx !== h) {
-					p.computedMinHeightPx = h
+		const measure = () => {
+			const contentH = Math.ceil(el.getBoundingClientRect().height)
+			const totalH = Math.max(0, contentH + verticalPadding)
+
+			actions.setProp(id, (props: unknown) => {
+				const p = props as BlockInternalProps
+				if (p.computedMinHeightPx !== totalH) {
+					p.computedMinHeightPx = totalH
 				}
 			})
 		}
 
-		updateHeight()
+		measure()
 
-		const ro = new ResizeObserver(updateHeight)
+		const ro = new ResizeObserver(measure)
 		ro.observe(el)
 		return () => ro.disconnect()
-	}, [actions, id])
+	}, [actions, id, verticalPadding, children])
 
 	return (
 		<div
 			{...rest}
 			ref={node => {
-				ref.current = node
+				outerRef.current = node
 				if (node) connect(drag(node))
 			}}
 			style={resolvedStyle}
 		>
-			{children}
+			<div
+				ref={contentRef}
+				style={{
+					width: '100%',
+					minHeight: 0,
+					boxSizing: 'border-box',
+					display: 'flow-root'
+				}}
+			>
+				{children}
+			</div>
 		</div>
 	)
 }

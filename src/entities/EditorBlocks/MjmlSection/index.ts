@@ -1,2 +1,2 @@
-export * from './MjmlSection'
-export * from './MjmlSectionSettings'
+export { MjmlSection } from './MjmlSection'
+export type { MjmlSectionProps } from './MjmlSection.types'
