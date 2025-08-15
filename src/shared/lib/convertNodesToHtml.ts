@@ -433,11 +433,10 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			const bg = props.background ?? 'transparent'
 
 			const rawHeight = props.height
-			const hasMinH = rawHeight && rawHeight !== 'auto'
-			const hNum = hasMinH ? parseInt(String(rawHeight), 10) : null
-			const tdHeightAttr = hNum && Number.isFinite(hNum) ? ` height="${hNum}"` : ''
-
-			const tdHeightCss = hNum && Number.isFinite(hNum) ? `height:${hNum}px;` : ''
+			const explicitNum = rawHeight && rawHeight !== 'auto' ? parseInt(String(rawHeight), 10) : NaN
+			const MIN_H = 40
+			const hasExplicit = Number.isFinite(explicitNum)
+			const effectiveH = hasExplicit ? Math.max(explicitNum as number, MIN_H) : null
 
 			const tdAlign =
 				props.align === 'center' ? 'center' : props.align === 'right' ? 'right' : 'left'
@@ -447,14 +446,20 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			const pb = props.paddingBottom || '0px'
 			const pl = props.paddingLeft || '0px'
 
+			const tdHeightAttr = effectiveH ? ` height="${effectiveH}"` : ''
+			const tdHeightCss = effectiveH ? `height:${effectiveH}px;` : ''
+			const innerMinCss = `min-height:${MIN_H}px;`
+
 			return `
 				<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
 					<tr>
 						<td align="${tdAlign}" valign="top" style="vertical-align:top;">
 							<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse; background:${bg};">
 								<tr>
-									<td${tdHeightAttr} valign="top" style="vertical-align:top; ${tdHeightCss} padding:${pt} ${pr} ${pb} ${pl}; box-sizing:border-box; min-height:40px;">
-										${childrenHtml}
+									<td${tdHeightAttr} valign="top" style="vertical-align:top; ${tdHeightCss} padding:${pt} ${pr} ${pb} ${pl}; box-sizing:border-box;">
+										<div style="${innerMinCss}">
+											${childrenHtml}
+										</div>
 									</td>
 								</tr>
 							</table>
