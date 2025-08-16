@@ -87,8 +87,10 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 
 	const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
 
-	const safeIndex = Math.min(Math.max(selectedIndex ?? 0, 0), Math.max(items.length - 1, 0))
-	const selected = items[safeIndex]
+	const isValidIndex =
+		typeof selectedIndex === 'number' && selectedIndex >= 0 && selectedIndex < items.length
+	const safeIndex = isValidIndex ? selectedIndex : -1
+	const selected = safeIndex >= 0 ? items[safeIndex] : undefined
 	const { upload, isLoading: isUploadingToServer } = useFileUpload()
 
 	// UI для секции «Иконка»
@@ -115,7 +117,8 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 	const handleAdd = () => {
 		setProp((p: MjmlSocialBlockProps) => {
 			p.items = [...(p.items || []), makeItem()]
-			p.selectedIndex = p.items?.length || 0
+			const len = p.items?.length ?? 0
+			p.selectedIndex = len ? len - 1 : -1
 		})
 	}
 
@@ -124,7 +127,7 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 			const list = [...(p.items || [])]
 			list.splice(idx, 1)
 			p.items = list
-			p.selectedIndex = Math.min(idx, Math.max(list.length - 1, 0))
+			p.selectedIndex = list.length ? Math.min(idx, list.length - 1) : -1
 		})
 	}
 
@@ -145,12 +148,14 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 		setProp((p: MjmlSocialBlockProps) => {
 			p.items = arrayMove(p.items || [], oldIndex, newIndex)
 
-			if (p.selectedIndex === oldIndex) {
+			const si = typeof p.selectedIndex === 'number' ? p.selectedIndex : -1
+			if (si < 0) return
+			if (si === oldIndex) {
 				p.selectedIndex = newIndex
-			} else if (oldIndex < (p.selectedIndex ?? 0) && newIndex >= (p.selectedIndex ?? 0)) {
-				p.selectedIndex = (p.selectedIndex ?? 0) - 1
-			} else if (oldIndex > (p.selectedIndex ?? 0) && newIndex <= (p.selectedIndex ?? 0)) {
-				p.selectedIndex = (p.selectedIndex ?? 0) + 1
+			} else if (oldIndex < si && newIndex >= si) {
+				p.selectedIndex = si - 1
+			} else if (oldIndex > si && newIndex <= si) {
+				p.selectedIndex = si + 1
 			}
 		})
 	}
