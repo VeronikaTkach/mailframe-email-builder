@@ -63,7 +63,7 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 	const {
 		actions: { setProp },
 		items,
-		selectedIndex = 0,
+		selectedIndex,
 		background = '#FFFFFF',
 		size = 32,
 		gap = 10,
@@ -87,16 +87,21 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 
 	const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
 
-	const isValidIndex =
+	const isItemSelected =
 		typeof selectedIndex === 'number' && selectedIndex >= 0 && selectedIndex < items.length
-	const safeIndex = isValidIndex ? selectedIndex : -1
-	const selected = safeIndex >= 0 ? items[safeIndex] : undefined
+	const safeIndex = isItemSelected ? selectedIndex : -1
+	const selected = isItemSelected ? items[safeIndex] : undefined
+
 	const { upload, isLoading: isUploadingToServer } = useFileUpload()
 
 	// UI для секции «Иконка»
 	const [uploading, setUploading] = React.useState(false)
 	const [openUploader, setOpenUploader] = React.useState(false)
 	const uploadRef = React.useRef<HTMLDivElement>(null)
+
+	React.useEffect(() => {
+		if (!isItemSelected) setOpenUploader(false)
+	}, [isItemSelected])
 
 	React.useEffect(() => {
 		if (!openUploader) return
@@ -112,7 +117,7 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 	React.useEffect(() => {
 		setOpenUploader(false)
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [safeIndex, items[safeIndex]?.id])
+	}, [safeIndex, isItemSelected && items[safeIndex!]?.id])
 
 	const handleAdd = () => {
 		setProp((p: MjmlSocialBlockProps) => {
@@ -122,12 +127,11 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 		})
 	}
 
-	const handleRemoveAt = (idx: number) => {
+	const handleRemoveAt = () => {
 		setProp((p: MjmlSocialBlockProps) => {
-			const list = [...(p.items || [])]
-			list.splice(idx, 1)
-			p.items = list
-			p.selectedIndex = list.length ? Math.min(idx, list.length - 1) : -1
+			p.items = [...(p.items || []), makeItem()]
+			const len = p.items?.length ?? 0
+			p.selectedIndex = len ? len - 1 : -1
 		})
 	}
 
@@ -290,7 +294,7 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 								item={it}
 								active={idx === safeIndex}
 								onSelect={() => handleSelectAt(idx)}
-								onRemove={() => handleRemoveAt(idx)}
+								onRemove={() => handleRemoveAt()}
 							/>
 						))}
 						{items.length === 0 && (
@@ -302,47 +306,60 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 				</SortableContext>
 			</DndContext>
 
-			{/* URL */}
-			<div className='flex items-center justify-between'>
-				<CUIText size='s' weight='light' className='w-[80px] truncate text-gray-500'>
-					URL <span className='text-red-500'>*</span>
-				</CUIText>
-				<TextField
-					value={selected?.href ?? ''}
-					onChange={value =>
-						setProp((p: MjmlSocialBlockProps) => {
-							if (!p.items?.[safeIndex]) return
-							p.items[safeIndex] = { ...p.items[safeIndex], href: value || '' }
-						})
-					}
-					size='s'
-					view='clear'
-					className='rounded-lg bg-[#F3F5F7] pl-[15px]'
-					placeholder='Введите ссылку'
-				/>
-			</div>
+			{/* Поля конкретного элемента: показывать ТОЛЬКО если выбран элемент */}
+			{isItemSelected && (
+				<>
+					{/* URL */}
+					<div className='flex items-center justify-between'>
+						<CUIText size='s' weight='light' className='w-[80px] truncate text-gray-500'>
+							URL <span className='text-red-500'>*</span>
+						</CUIText>
+						<TextField
+							value={selected?.href ?? ''}
+							onChange={value =>
+								setProp((p: MjmlSocialBlockProps) => {
+									if (safeIndex < 0 || !p.items?.[safeIndex]) return
+									p.items[safeIndex] = { ...p.items[safeIndex], href: value || '' }
+								})
+							}
+							size='s'
+							view='clear'
+							className='rounded-lg bg-[#F3F5F7] pl-[15px]'
+							placeholder='Введите ссылку'
+						/>
+					</div>
 
-			{/* ALT */}
-			<div className='flex items-center justify-between'>
-				<CUIText size='s' weight='light' className='w-[80px] truncate text-gray-500'>
-					Alt текст
-				</CUIText>
-				<TextField
-					value={selected?.alt ?? ''}
-					onChange={value =>
-						setProp((p: MjmlSocialBlockProps) => {
-							if (!p.items?.[safeIndex]) return
-							p.items[safeIndex] = { ...p.items[safeIndex], alt: value || '' }
-						})
-					}
-					size='s'
-					view='clear'
-					className='rounded-lg bg-[#F3F5F7] pl-[15px]'
-					placeholder='Введите описание'
-				/>
-			</div>
+					{/* ALT */}
+					<div className='flex items-center justify-between'>
+						<CUIText size='s' weight='light' className='w-[80px] truncate text-gray-500'>
+							Alt текст
+						</CUIText>
+						<TextField
+							value={selected?.alt ?? ''}
+							onChange={value =>
+								setProp((p: MjmlSocialBlockProps) => {
+									if (safeIndex < 0 || !p.items?.[safeIndex]) return
+									p.items[safeIndex] = { ...p.items[safeIndex], alt: value || '' }
+								})
+							}
+							size='s'
+							view='clear'
+							className='rounded-lg bg-[#F3F5F7] pl-[15px]'
+							placeholder='Введите описание'
+						/>
+					</div>
 
-			{/* Фон блока */}
+					{/* Иконка */}
+					<div className='space-y-2'>
+						<CUIText size='s' weight='light' className='text-gray-500'>
+							Иконка
+						</CUIText>
+						{renderIconSection()}
+					</div>
+				</>
+			)}
+
+			{/* Фон блока — всегда */}
 			<BackgroundControl
 				value={background}
 				onChange={v =>
@@ -351,14 +368,6 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 					})
 				}
 			/>
-
-			{/* Иконка */}
-			<div className='space-y-2'>
-				<CUIText size='s' weight='light' className='text-gray-500'>
-					Иконка
-				</CUIText>
-				{renderIconSection()}
-			</div>
 
 			{/* Размер иконки */}
 			<div className='flex items-center justify-between'>
