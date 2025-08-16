@@ -39,7 +39,7 @@ export const createCanvasSettingsStore = () =>
 		bgImage: null,
 		setBgImage: bgImage => set({ bgImage }),
 
-		emailWidth: 730,
+		emailWidth: 600,
 		setEmailWidth: emailWidth => set({ emailWidth }),
 
 		padding: { top: 0, right: 0, bottom: 0, left: 0 },

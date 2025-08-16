@@ -5,29 +5,28 @@ import { Card } from '@consta/uikit/Card'
 import { Smartphone } from 'lucide-react'
 import React from 'react'
 
-import { VIEWPORT_SIZES } from '../model/constants'
 import type { PreviewControlsProps } from '../model/types'
 
 export const PreviewControls: React.FC<PreviewControlsProps> = ({
 	isMobileView,
 	onViewToggle,
-	onClose
+	onClose,
+	desktopWidth,
+	mobileWidth = 375,
+	desktopLabel = 'Десктопный вид',
+	mobileLabel = 'Мобильный вид'
 }) => {
-	const SmartphoneIcon = () => <Smartphone size={16} />
-
 	return (
 		<div className='-mt-4 mb-4'>
 			<div
 				className='flex items-center justify-between transition-all duration-300 ease-in-out'
-				style={{ width: isMobileView ? VIEWPORT_SIZES.MOBILE.width : VIEWPORT_SIZES.DESKTOP.width }}
+				style={{ width: isMobileView ? mobileWidth : desktopWidth }}
 			>
 				<Card
 					shadow={false}
 					border={false}
 					className='flex items-center gap-1 !rounded-lg p-1'
-					style={{
-						backgroundColor: 'var(--color-bg-default)'
-					}}
+					style={{ backgroundColor: 'var(--color-bg-default)' }}
 				>
 					<Button
 						view={isMobileView ? 'clear' : 'ghost'}
@@ -35,24 +34,23 @@ export const PreviewControls: React.FC<PreviewControlsProps> = ({
 						iconLeft={IconScreenStroked}
 						size='s'
 						onClick={() => onViewToggle(false)}
-						title={VIEWPORT_SIZES.DESKTOP.label}
+						title={desktopLabel}
 					/>
 					<Button
 						view={isMobileView ? 'ghost' : 'clear'}
 						onlyIcon
-						iconLeft={SmartphoneIcon}
+						iconLeft={() => <Smartphone size={16} />}
 						size='s'
 						onClick={() => onViewToggle(true)}
-						title={VIEWPORT_SIZES.MOBILE.label}
+						title={mobileLabel}
 					/>
 				</Card>
+
 				<Card
 					shadow={false}
 					border={false}
 					className='!rounded-lg p-1'
-					style={{
-						backgroundColor: 'var(--color-bg-default)'
-					}}
+					style={{ backgroundColor: 'var(--color-bg-default)' }}
 				>
 					<Button
 						view='clear'

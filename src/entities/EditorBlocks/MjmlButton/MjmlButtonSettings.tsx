@@ -39,7 +39,7 @@ export const MjmlButtonSettings: React.FC = () => {
 		<div className='space-y-4'>
 			{/* Текст кнопки */}
 			<div className='flex items-center justify-between'>
-				<CUIText size='s' view='primary' weight='light' className='w-[150px] truncate'>
+				<CUIText size='s' weight='light' className='w-[150px] truncate text-gray-500'>
 					Текст кнопки
 				</CUIText>
 				<TextField
@@ -47,13 +47,13 @@ export const MjmlButtonSettings: React.FC = () => {
 					onChange={value => setProp((p: MjmlButtonProps) => (p.text = value || ''))}
 					size='s'
 					view='clear'
-					className='rounded-lg bg-[#F3F5F7] pl-[15px]'
+					className='rounded-lg bg-[#F3F5F7] pl-[15px] text-gray-500'
 				/>
 			</div>
 
 			{/* URL */}
 			<div className='flex items-center justify-between'>
-				<CUIText size='s' view='primary' weight='light' className='w-[80px] truncate'>
+				<CUIText size='s' weight='light' className='w-[80px] truncate text-gray-500'>
 					URL <span className='text-red-500'>*</span>
 				</CUIText>
 				<TextField
@@ -68,7 +68,7 @@ export const MjmlButtonSettings: React.FC = () => {
 
 			{/* Цвет текста */}
 			<div className='flex items-center justify-between'>
-				<CUIText size='s' view='primary' weight='light' className='w-[100px] truncate'>
+				<CUIText size='s' weight='light' className='w-[100px] truncate text-gray-500'>
 					Цвет текста
 				</CUIText>
 				<div className='flex items-center gap-2 rounded-lg bg-[#F3F5F7] px-3 py-2'>
@@ -110,7 +110,7 @@ export const MjmlButtonSettings: React.FC = () => {
 
 			{/* Скругление углов */}
 			<div className='flex items-center justify-between'>
-				<CUIText size='s' view='primary' weight='light' className='w-[160px] truncate'>
+				<CUIText size='s' weight='light' className='w-[160px] truncate text-gray-500'>
 					Скругление углов
 				</CUIText>
 				<StepperField
@@ -121,12 +121,12 @@ export const MjmlButtonSettings: React.FC = () => {
 
 			{/* Размер кнопки */}
 			<div className='space-y-3'>
-				<CUIText size='s' view='primary' weight='light' className='w-[160px] truncate'>
+				<CUIText size='s' weight='light' className='w-[160px] truncate text-gray-500'>
 					Размер кнопки
 				</CUIText>
 				<div className='flex items-center justify-between'>
 					<div className='flex flex-col items-start gap-2'>
-						<CUIText size='xs' view='primary' weight='light' className='truncate'>
+						<CUIText size='xs' weight='light' className='truncate text-gray-500'>
 							Ширина
 						</CUIText>
 						<StepperField
@@ -139,7 +139,7 @@ export const MjmlButtonSettings: React.FC = () => {
 						/>
 					</div>
 					<div className='flex flex-col items-start gap-2'>
-						<CUIText size='xs' view='primary' weight='light' className='truncate'>
+						<CUIText size='xs' weight='light' className='truncate text-gray-500'>
 							Высота
 						</CUIText>
 						<StepperField
@@ -156,7 +156,7 @@ export const MjmlButtonSettings: React.FC = () => {
 
 			{/* Выравнивание */}
 			<div className='flex justify-between gap-2'>
-				<CUIText size='s' view='primary' weight='light' className='truncate'>
+				<CUIText size='s' weight='light' className='truncate text-gray-500'>
 					Выравнивание
 				</CUIText>
 				<AlignButtons

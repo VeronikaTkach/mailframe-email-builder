@@ -1,5 +1,5 @@
 import type { NodeId, SerializedNode } from '@craftjs/core'
-import { marked } from 'marked'
+import { Parser, type Tokens, marked } from 'marked'
 
 // eslint-disable-next-line boundaries/element-types, boundaries/entry-point
 import type { MjmlSectionProps } from '@/entities/EditorBlocks/MjmlSection'
@@ -11,13 +11,25 @@ type SocialItemLike = {
 	src: string
 }
 
-// Функция для преобразования Markdown-ссылок с {color="#hex" underline} в HTML
+/** Экранируем значения атрибутов HTML */
+const escapeAttr = (s: string): string =>
+	String(s)
+		.replace(/&/g, '&amp;')
+		.replace(/"/g, '&quot;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+
+/**
+ * Поддержка Markdown-ссылок с кастомными атрибутами:
+ * [текст](https://example.com){underline color="#ff0000"}
+ */
 function replaceStyledLinks(md: string): string {
 	return md.replace(/\[([^\]]+)\]\(([^)\s]+)\)\{([^}]+)\}/g, (_m, text, url, attrs) => {
 		let underline = false
 		let color: string | undefined
+
 		const attrPattern = /(\w+)="([^"]+)"|underline/g
-		let match
+		let match: RegExpExecArray | null
 
 		while ((match = attrPattern.exec(attrs))) {
 			if (match[0] === 'underline') underline = true
@@ -28,11 +40,52 @@ function replaceStyledLinks(md: string): string {
 		if (underline) styleParts.push('text-decoration: underline')
 		if (color) styleParts.push(`color: ${color}`)
 		const styleAttr = styleParts.length ? ` style="${styleParts.join('; ')}"` : ''
-		return `<a href="${url}"${styleAttr} target="_blank" rel="noopener noreferrer">${text}</a>`
+
+		return `<a href="${escapeAttr(url)}"${styleAttr} target="_blank" rel="noopener noreferrer">${text}</a>`
 	})
 }
 
-const markdownToHtml = (markdown: string): string => {
+export function ensureAnchorTargets(html: string): string {
+	return html.replace(/<a\b([^>]*?)>/gi, (_full, attrs: string) => {
+		let a = attrs as string
+
+		// target
+		if (/\btarget\s*=/.test(a)) {
+			a = a.replace(/\btarget\s*=\s*(['"])(.*?)\1/i, 'target="_blank"')
+		} else {
+			a += ' target="_blank"'
+		}
+
+		// rel
+		const relRe = /\brel\s*=\s*(['"])(.*?)\1/i
+		const relMatch = relRe.exec(a)
+		if (relMatch) {
+			const set = new Set(relMatch[2].split(/\s+/).filter(Boolean))
+			set.add('noopener')
+			set.add('noreferrer')
+			a = a.replace(relRe, (_m, q) => `rel=${q}${Array.from(set).join(' ')}${q}`)
+		} else {
+			a += ' rel="noopener noreferrer"'
+		}
+
+		return `<a${a}>`
+	})
+}
+
+const renderer = new marked.Renderer()
+const parser = new Parser()
+
+renderer.link = ({ href, title, tokens }: Tokens.Link): string => {
+	const innerHtml = tokens ? parser.parseInline(tokens) : ''
+	const titleAttr = title ? ` title="${escapeAttr(title)}"` : ''
+	const safeHref = href ?? ''
+	return `<a href="${escapeAttr(safeHref)}"${titleAttr} target="_blank" rel="noopener noreferrer">${innerHtml}</a>`
+}
+
+marked.use({ renderer })
+
+/** Конвертация Markdown -> HTML c учётом стилизованных ссылок */
+export const markdownToHtml = (markdown: string): string => {
 	const styledMd = replaceStyledLinks(markdown)
 	return marked.parse(styledMd) as string
 }
@@ -123,20 +176,24 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 					: ''
 
 			return `
-				<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
-					<tr>
-						<td align="center" style="padding:0;">
-							<table role="presentation" width="${emailWidth}" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse; background:${background}; border-radius:${borderRadius}px; ${bgCss}">
-								<tr>
-									<td style="padding:${padding.top ?? 0}px ${padding.right ?? 0}px ${padding.bottom ?? 0}px ${padding.left ?? 0}px; border-radius:${borderRadius}px;">
-										${childrenHtml}
-									</td>
-								</tr>
-							</table>
-						</td>
-					</tr>
-				</table>
-			`
+    <center>
+      <!--[if mso]>
+      <table role="presentation" align="center" border="0" cellspacing="0" cellpadding="0" width="${emailWidth}">
+        <tr><td style="background:${background}; border-radius:${borderRadius}px;">
+      <![endif]-->
+      <div data-email-width="${emailWidth}"
+           style="width:100%; max-width:${emailWidth}px; margin:0 auto; background:${background}; border-radius:${borderRadius}px; ${bgCss}">
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+          <tr>
+            <td style="padding:${padding.top ?? 0}px ${padding.right ?? 0}px ${padding.bottom ?? 0}px ${padding.left ?? 0}px; border-radius:${borderRadius}px;">
+              ${childrenHtml}
+            </td>
+          </tr>
+        </table>
+      </div>
+      <!--[if mso]></td></tr></table><![endif]-->
+    </center>
+  `
 		}
 
 		case 'MjmlSection': {
@@ -330,7 +387,7 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 							<img src="${it.src}"
 									alt="${it.name || 'social'}"
 									width="${size}" height="${size}"
-									style="display:block; border:0; outline:none; text-decoration:none; width:${size}px; height:${size}px;" />
+							/>
 						</a>
 					</td>
 				`
@@ -358,13 +415,14 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 						`
 		}
 
-		case 'MjmlSocialElement':
-			return `<a href="${props.href}" target="_blank" style="display: inline-block;">
-          <img src="${props.src}" alt="${props.alt}" style="width: 32px;" />
-        </a>`
+		// case 'MjmlSocialElement':
+		// 	return `<a href="${props.href}" target="_blank" style="display: inline-block;">
+		//       <img src="${props.src}" alt="${props.alt}" style="width: 32px;" />
+		//     </a>`
 
 		case 'MjmlHtml': {
-			const htmlContent = props.html || '<div>Текстовый редактор</div>'
+			const rawHtmlContent = props.html || '<div>Текстовый редактор</div>'
+			const htmlContent = ensureAnchorTargets(rawHtmlContent)
 
 			const containerStyles = `
 				margin-top:${props.marginTop || '0px'};

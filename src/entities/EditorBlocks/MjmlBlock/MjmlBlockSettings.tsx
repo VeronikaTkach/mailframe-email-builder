@@ -6,13 +6,10 @@ import { useNode } from '@craftjs/core'
 import React from 'react'
 
 import { AlignButtons, PaddingsControl, StepperField } from '@/shared/ui'
+import { BackgroundControl } from '@/shared/ui/BackgroundControl'
 
 import type { MjmlBlockProps } from './MjmlBlock.types'
 import { IconAlignBlocksMid } from '@/shared'
-
-function isValidHex(str: string) {
-	return /^#[0-9a-fA-F]{6}$/.test(str)
-}
 
 export const MjmlBlockSettings: React.FC = () => {
 	const {
@@ -35,14 +32,6 @@ export const MjmlBlockSettings: React.FC = () => {
 		paddingBottom: node.data.props.paddingBottom,
 		paddingLeft: node.data.props.paddingLeft
 	}))
-
-	const [bgInput, setBgInput] = React.useState(background || '#FFFFFF')
-	React.useEffect(() => setBgInput(background || '#FFFFFF'), [background])
-
-	const handleSetBackground = (value: string) =>
-		setProp((p: MjmlBlockProps) => {
-			p.background = value
-		})
 
 	const handleWidthPercentChange = (n: number) => {
 		const v = Math.max(0, Math.min(100, Number.isFinite(n) ? n : 0))
@@ -94,49 +83,14 @@ export const MjmlBlockSettings: React.FC = () => {
 	return (
 		<div className='flex flex-col gap-6'>
 			{/* Фон блока */}
-			<div className='flex items-center justify-between'>
-				<Text size='s' weight='light' className='text-gray-500'>
-					Фон блока
-				</Text>
-
-				{/* Выбор цвета */}
-				<div className='flex items-center gap-2 rounded-lg bg-[#F3F5F7] px-3 py-2'>
-					<input
-						type='color'
-						value={
-							background !== 'transparent' ? (isValidHex(bgInput) ? bgInput : '#ffffff') : '#ffffff'
-						}
-						onChange={e => {
-							handleSetBackground(e.target.value)
-							setBgInput(e.target.value)
-						}}
-						className='h-6 w-6 rounded border-none bg-transparent p-0'
-						disabled={background === 'transparent'}
-					/>
-					<input
-						type='text'
-						value={background}
-						readOnly
-						className='w-24 border-none bg-transparent text-sm font-medium text-[#23272F] focus:outline-none'
-						maxLength={15}
-					/>
-				</div>
-			</div>
-
-			{/* Чекбокс "Прозрачный фон" */}
-			<label className='flex cursor-pointer items-center justify-end gap-2 text-sm text-gray-500'>
-				<input
-					type='checkbox'
-					checked={background === 'transparent'}
-					onChange={e =>
-						setProp((p: MjmlBlockProps) => {
-							p.background = e.target.checked ? 'transparent' : '#FFFFFF'
-						})
-					}
-				/>
-				Прозрачный фон
-			</label>
-
+			<BackgroundControl
+				value={background}
+				onChange={v =>
+					setProp((p: MjmlBlockProps) => {
+						p.background = v
+					})
+				}
+			/>
 			{/* Ширина блока (в процентах) */}
 			<div className='flex items-center justify-between'>
 				<div>

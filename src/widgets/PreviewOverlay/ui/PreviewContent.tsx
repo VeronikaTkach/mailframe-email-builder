@@ -32,7 +32,7 @@ export const PreviewContent: React.FC<PreviewContentProps> = ({
 					className='custom-scrollbar absolute top-0 left-0 h-full w-[calc(100%+16px)] overflow-x-hidden overflow-y-auto pr-2'
 				>
 					{/* Белое письмо */}
-					<div className='rounded-lg bg-white p-2 shadow-md'>
+					<div className='rounded-lg bg-white py-2 shadow-md'>
 						<iframe
 							ref={iframeRef}
 							id='preview-iframe'
