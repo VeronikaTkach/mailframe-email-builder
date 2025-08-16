@@ -123,20 +123,24 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 					: ''
 
 			return `
-				<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
-					<tr>
-						<td align="center" style="padding:0;">
-							<table role="presentation" width="${emailWidth}" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse; background:${background}; border-radius:${borderRadius}px; ${bgCss}">
-								<tr>
-									<td style="padding:${padding.top ?? 0}px ${padding.right ?? 0}px ${padding.bottom ?? 0}px ${padding.left ?? 0}px; border-radius:${borderRadius}px;">
-										${childrenHtml}
-									</td>
-								</tr>
-							</table>
-						</td>
-					</tr>
-				</table>
-			`
+    <center>
+      <!--[if mso]>
+      <table role="presentation" align="center" border="0" cellspacing="0" cellpadding="0" width="${emailWidth}">
+        <tr><td style="background:${background}; border-radius:${borderRadius}px;">
+      <![endif]-->
+      <div data-email-width="${emailWidth}"
+           style="width:100%; max-width:${emailWidth}px; margin:0 auto; background:${background}; border-radius:${borderRadius}px; ${bgCss}">
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+          <tr>
+            <td style="padding:${padding.top ?? 0}px ${padding.right ?? 0}px ${padding.bottom ?? 0}px ${padding.left ?? 0}px; border-radius:${borderRadius}px;">
+              ${childrenHtml}
+            </td>
+          </tr>
+        </table>
+      </div>
+      <!--[if mso]></td></tr></table><![endif]-->
+    </center>
+  `
 		}
 
 		case 'MjmlSection': {

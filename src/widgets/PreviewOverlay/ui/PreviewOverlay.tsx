@@ -1,20 +1,32 @@
 import React from 'react'
 
+import { DEFAULT_DESKTOP_WIDTH, VIEWPORT_SIZES } from '../model/constants'
 import type { PreviewOverlayProps } from '../model/types'
 import { usePreviewMode } from '../model/usePreviewMode'
 
 import { PreviewContent } from './PreviewContent'
 import { PreviewControls } from './PreviewControls'
-import './preview-overlay.css'
+
+const extractDesktopWidth = (html: string): number => {
+	// 1) пробуем data-email-width
+	const byData = html.match(/data-email-width=["']?(\d{2,4})["']?/i)?.[1]
+	if (byData) return Number(byData)
+
+	// 2) пробуем max-width:<n>px
+	const byMaxW = html.match(/max-width:\s*(\d{2,4})px/i)?.[1]
+	if (byMaxW) return Number(byMaxW)
+
+	// 3) пробуем width="<n>" внутри mso-таблицы
+	const byMso = html.match(/<table[^>]*width=["']?(\d{2,4})["']?[^>]*>/i)?.[1]
+	if (byMso) return Number(byMso)
+
+	return DEFAULT_DESKTOP_WIDTH
+}
 
 export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({ htmlContent, onClose }) => {
 	const { isMobileView, containerRef, handleViewToggle } = usePreviewMode()
 
-	const desktopWidth = React.useMemo(() => {
-		const match = htmlContent.match(/width:\s*(\d+)px/)
-		const w = match ? parseInt(match[1], 10) : 600
-		return Number.isFinite(w) && w > 0 ? w : 600
-	}, [htmlContent])
+	const desktopWidth = React.useMemo(() => extractDesktopWidth(htmlContent), [htmlContent])
 
 	return (
 		<div
@@ -26,6 +38,10 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({ htmlContent, onC
 					isMobileView={isMobileView}
 					onViewToggle={handleViewToggle}
 					onClose={onClose}
+					desktopWidth={desktopWidth}
+					mobileWidth={VIEWPORT_SIZES.MOBILE.width}
+					desktopLabel='Десктопный вид'
+					mobileLabel={VIEWPORT_SIZES.MOBILE.label}
 				/>
 				<PreviewContent
 					htmlContent={htmlContent}
