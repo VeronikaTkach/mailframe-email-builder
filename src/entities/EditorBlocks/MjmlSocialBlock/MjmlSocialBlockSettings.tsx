@@ -27,6 +27,7 @@ import {
 	PaddingsControl,
 	StepperField
 } from '@/shared/ui'
+import { BackgroundControl } from '@/shared/ui/BackgroundControl'
 
 import type { MjmlSocialBlockProps, SocialItem } from './MjmlSocialBlock.types'
 import { SortableSocialItem } from './SortableSocialItem'
@@ -63,6 +64,7 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 		actions: { setProp },
 		items,
 		selectedIndex = 0,
+		background = '#FFFFFF',
 		size = 32,
 		gap = 10,
 		align = 'left',
@@ -334,6 +336,16 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 					placeholder='Введите описание'
 				/>
 			</div>
+
+			{/* Фон блока */}
+			<BackgroundControl
+				value={background}
+				onChange={v =>
+					setProp((p: MjmlSocialBlockProps) => {
+						p.background = v
+					})
+				}
+			/>
 
 			{/* Иконка */}
 			<div className='space-y-2'>
