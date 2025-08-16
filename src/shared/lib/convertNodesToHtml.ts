@@ -330,7 +330,7 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 							<img src="${it.src}"
 									alt="${it.name || 'social'}"
 									width="${size}" height="${size}"
-									style="display:block; border:0; outline:none; text-decoration:none; width:${size}px; height:${size}px;" />
+							/>
 						</a>
 					</td>
 				`

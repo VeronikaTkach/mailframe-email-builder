@@ -9,6 +9,7 @@ import { useNode } from '@craftjs/core'
 import React from 'react'
 
 import { AlignButtons, PaddingsControl, StepperField } from '@/shared/ui'
+import { BackgroundControl } from '@/shared/ui/BackgroundControl'
 
 import type { AlignOption, MjmlSpacerProps } from './MjmlSpacer.types'
 import { IconDash, IconDots, IconLine } from '@/shared'
@@ -56,47 +57,14 @@ export const MjmlSpacerSettings: React.FC = () => {
 	return (
 		<div className='space-y-4'>
 			{/* Цвет фона */}
-			<div className='flex items-center justify-between'>
-				<CUIText size='s' weight='light' className='mb-2 text-gray-500'>
-					Фон блока
-				</CUIText>
-
-				{/* Выбор цвета */}
-				<div className='mb-1 flex items-center gap-2 rounded-lg bg-[#F3F5F7] px-3 py-2'>
-					<input
-						type='color'
-						value={background !== 'transparent' ? background : '#ffffff'}
-						onChange={e =>
-							setProp((p: MjmlSpacerProps) => {
-								p.background = e.target.value
-							})
-						}
-						className='h-6 w-6 rounded border-none bg-transparent p-0'
-						disabled={background === 'transparent'}
-					/>
-					<input
-						type='text'
-						value={background}
-						readOnly
-						className='w-24 border-none bg-transparent text-sm font-medium text-[#23272F] focus:outline-none'
-						maxLength={15}
-					/>
-				</div>
-			</div>
-
-			{/* Чекбокс "Прозрачный фон" */}
-			<label className='flex cursor-pointer items-center justify-end gap-2 text-sm text-gray-500'>
-				<input
-					type='checkbox'
-					checked={background === 'transparent'}
-					onChange={e =>
-						setProp((p: MjmlSpacerProps) => {
-							p.background = e.target.checked ? 'transparent' : '#FFFFFF'
-						})
-					}
-				/>
-				Прозрачный фон
-			</label>
+			<BackgroundControl
+				value={background}
+				onChange={v =>
+					setProp((p: MjmlSpacerProps) => {
+						p.background = v
+					})
+				}
+			/>
 
 			{/* Переключатель режима */}
 			<div className='flex flex-col gap-1'>
