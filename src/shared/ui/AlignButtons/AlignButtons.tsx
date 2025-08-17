@@ -1,11 +1,13 @@
 import { Button } from '@consta/uikit/Button'
 import React from 'react'
 
+import type { Align } from '@/shared/types/align'
+
 import type { AlignOption } from './alignOptions.types'
 
 interface AlignButtonsProps {
 	options: AlignOption[]
-	value: 'left' | 'center' | 'right'
+	value: Align
 	onChange: (v: 'left' | 'center' | 'right') => void
 }
 

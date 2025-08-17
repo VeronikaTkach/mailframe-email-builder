@@ -1,4 +1,4 @@
-export type Align = 'left' | 'center' | 'right'
+import type { Align } from '@/shared/types/align'
 
 export type SocialItem = {
 	id: string
