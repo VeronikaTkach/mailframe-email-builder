@@ -1,7 +1,7 @@
 import { Text } from '@consta/uikit/Text'
 import React, { useState } from 'react'
 
-import { ModulesLibrary } from '@/features/ModulesLibrary'
+import { VariablesTab } from '@/features/VariablesTab'
 
 import { PROPERTIES_PANEL_TABS } from '../model/constants'
 import type { PropertiesPanelTab } from '../model/types'
@@ -13,7 +13,7 @@ export const PropertiesPanelContainer: React.FC = () => {
 	const [activeTab, setActiveTab] = useState<PropertiesPanelTab>(PROPERTIES_PANEL_TABS[0])
 
 	return (
-		<div className='flex h-full flex-col items-center border-gray-100 bg-white'>
+		<div className='flex h-full w-[320px] flex-col items-center border-gray-100 bg-white'>
 			<PropertiesPanelTabs
 				activeTab={activeTab}
 				onTabChange={setActiveTab}
@@ -24,7 +24,7 @@ export const PropertiesPanelContainer: React.FC = () => {
 				<PropertiesPanel />
 			) : activeTab.value === 'variables' ? (
 				<div className='flex w-full flex-1 overflow-y-auto'>
-					<ModulesLibrary />
+					<VariablesTab />
 				</div>
 			) : (
 				<div className='flex h-full flex-col items-center justify-center text-gray-400'>
