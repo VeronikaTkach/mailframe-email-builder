@@ -1,8 +1,10 @@
 import type { IconComponent } from '@consta/icons/Icon'
 
+import type { Align } from '@/shared/types/align'
+
 export type AlignOption = {
 	Icon: IconComponent
-	value: 'left' | 'center' | 'right'
+	value: Align
 	title: string
 }
 
@@ -10,8 +12,6 @@ export type LineStyleOption = {
 	label: string
 	value: 'solid' | 'dashed' | 'dotted'
 }
-
-export type Align = 'left' | 'center' | 'right'
 
 export type SpacerMode = 'space' | 'line'
 

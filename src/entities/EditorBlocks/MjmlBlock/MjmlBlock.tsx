@@ -1,5 +1,5 @@
-import { useEditor, useNode } from '@craftjs/core'
-import React, { useLayoutEffect, useRef } from 'react'
+import { useNode } from '@craftjs/core'
+import React, { useLayoutEffect, useRef, useState } from 'react'
 
 import type { MjmlBlockProps } from './MjmlBlock.types'
 import { MjmlBlockSettings } from './MjmlBlockSettings'
@@ -9,11 +9,9 @@ const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
 const toPx = (v?: string | number): number => {
 	if (v == null) return 0
 	if (typeof v === 'number') return Math.max(0, Math.round(v))
-	const m = /([\d.]+)/.exec(v)
+	const m = /([\d.]+)/.exec(String(v))
 	return m ? Math.max(0, Math.round(parseFloat(m[1]))) : 0
 }
-
-type BlockInternalProps = MjmlBlockProps & { computedMinHeightPx?: number }
 
 export const MjmlBlock = ({
 	children,
@@ -29,17 +27,13 @@ export const MjmlBlock = ({
 	...rest
 }: MjmlBlockProps) => {
 	const {
-		connectors: { connect, drag },
-		id,
-		computedMinHeightPx = 40
-	} = useNode(node => {
-		const p = node.data.props as BlockInternalProps
-		return { id: node.id, computedMinHeightPx: p.computedMinHeightPx }
-	})
+		connectors: { connect, drag }
+	} = useNode()
 
-	const { actions } = useEditor()
 	const outerRef = useRef<HTMLDivElement | null>(null)
 	const contentRef = useRef<HTMLDivElement | null>(null)
+
+	const [autoMinHeight, setAutoMinHeight] = useState<number>(40)
 
 	const widthPct = clamp(widthPercent ?? 100, 0, 100)
 
@@ -60,7 +54,33 @@ export const MjmlBlock = ({
 		40
 	)
 
-	const minHeightPx = Math.max(desiredMinH, computedMinHeightPx ?? 40)
+	const minHeightPx = Math.max(desiredMinH, autoMinHeight)
+
+	useLayoutEffect(() => {
+		const el = contentRef.current
+		if (!el) return
+
+		let raf = 0
+		const measure = () => {
+			raf = 0
+			const contentH = Math.ceil(el.getBoundingClientRect().height)
+			const totalH = Math.max(0, contentH + verticalPadding)
+			setAutoMinHeight(prev => (prev !== totalH ? totalH : prev))
+		}
+
+		measure()
+
+		const ro = new ResizeObserver(() => {
+			if (raf) cancelAnimationFrame(raf)
+			raf = requestAnimationFrame(measure)
+		})
+		ro.observe(el)
+
+		return () => {
+			ro.disconnect()
+			if (raf) cancelAnimationFrame(raf)
+		}
+	}, [verticalPadding, children])
 
 	const resolvedStyle: React.CSSProperties = {
 		...style,
@@ -75,29 +95,6 @@ export const MjmlBlock = ({
 		paddingLeft: paddingLeft ?? (style.paddingLeft as string) ?? '0px',
 		boxSizing: 'border-box'
 	}
-
-	useLayoutEffect(() => {
-		const el = contentRef.current
-		if (!el || !id) return
-
-		const measure = () => {
-			const contentH = Math.ceil(el.getBoundingClientRect().height)
-			const totalH = Math.max(0, contentH + verticalPadding)
-
-			actions.setProp(id, (props: unknown) => {
-				const p = props as BlockInternalProps
-				if (p.computedMinHeightPx !== totalH) {
-					p.computedMinHeightPx = totalH
-				}
-			})
-		}
-
-		measure()
-
-		const ro = new ResizeObserver(measure)
-		ro.observe(el)
-		return () => ro.disconnect()
-	}, [actions, id, verticalPadding, children])
 
 	return (
 		<div
@@ -133,7 +130,6 @@ MjmlBlock.craft = {
 		paddingRight: '0px',
 		paddingBottom: '0px',
 		paddingLeft: '0px',
-		computedMinHeightPx: 40,
 		style: {}
 	},
 	name: 'Блок',
