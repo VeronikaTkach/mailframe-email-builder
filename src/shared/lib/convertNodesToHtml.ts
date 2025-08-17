@@ -581,6 +581,7 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 
 		case 'MjmlBlock': {
 			const bg = props.background ?? 'transparent'
+			const br = props.borderRadius || '0px'
 			const parentName = findParentName(nodeId, nodes)
 			const isInsideSection = parentName === 'MjmlSection'
 
@@ -597,16 +598,16 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 
 			if (isInsideSection) {
 				return `
-					<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"
-								style="border-collapse:collapse; background:${bg};">
-						<tr>
-							<td valign="top"
-									style="vertical-align:top; padding:${pt} ${pr} ${pb} ${pl}; box-sizing:border-box;">
-								<div style="min-height:${minH}px;">${childrenHtml}</div>
-							</td>
-						</tr>
-					</table>
-				`
+      <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"
+             style="border-collapse:collapse; background:${bg}; border-radius:${br};">
+        <tr>
+          <td valign="top"
+              style="vertical-align:top; padding:${pt} ${pr} ${pb} ${pl}; box-sizing:border-box; border-radius:${br};">
+            <div style="min-height:${minH}px; border-radius:${br}; overflow:hidden;">${childrenHtml}</div>
+          </td>
+        </tr>
+      </table>
+    `
 			}
 
 			const rawPct = props.widthPercent
@@ -640,11 +641,11 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			const contentTd = `
 				<td width="${pct}%" valign="top" style="vertical-align:top; width:${pct}%;">
 					<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"
-								style="border-collapse:collapse; background:${bg};">
+								style="border-collapse:collapse; background:${bg}; border-radius:${br};">
 						<tr>
 							<td valign="top"
-									style="vertical-align:top; padding:${pt} ${pr} ${pb} ${pl}; box-sizing:border-box;">
-								<div style="min-height:${minH}px;">${childrenHtml}</div>
+									style="vertical-align:top; padding:${pt} ${pr} ${pb} ${pl}; box-sizing:border-box; border-radius:${br};">
+								<div style="min-height:${minH}px; border-radius:${br}; overflow:hidden;">${childrenHtml}</div>
 							</td>
 						</tr>
 					</table>
