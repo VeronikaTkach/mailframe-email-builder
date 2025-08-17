@@ -7,6 +7,7 @@ import React from 'react'
 
 import { AlignButtons, PaddingsControl, StepperField } from '@/shared/ui'
 import { BackgroundControl } from '@/shared/ui/BackgroundControl'
+import { RadiusField } from '@/shared/ui/RadiusField'
 
 import type { MjmlBlockProps } from './MjmlBlock.types'
 import { IconAlignBlocksMid } from '@/shared'
@@ -21,7 +22,8 @@ export const MjmlBlockSettings: React.FC = () => {
 		paddingTop = '0px',
 		paddingRight = '0px',
 		paddingBottom = '0px',
-		paddingLeft = '0px'
+		paddingLeft = '0px',
+		borderRadius = '0px'
 	} = useNode<MjmlBlockProps>(node => ({
 		background: node.data.props.background,
 		widthPercent: node.data.props.widthPercent,
@@ -30,7 +32,8 @@ export const MjmlBlockSettings: React.FC = () => {
 		paddingTop: node.data.props.paddingTop,
 		paddingRight: node.data.props.paddingRight,
 		paddingBottom: node.data.props.paddingBottom,
-		paddingLeft: node.data.props.paddingLeft
+		paddingLeft: node.data.props.paddingLeft,
+		borderRadius: node.data.props.borderRadius
 	}))
 
 	const handleWidthPercentChange = (n: number) => {
@@ -132,6 +135,17 @@ export const MjmlBlockSettings: React.FC = () => {
 					placeholder='auto'
 				/>
 			</div>
+			{/* Скругление */}
+			<RadiusField
+				label='Скругление углов'
+				value={borderRadius}
+				allowAuto={false}
+				onChange={next =>
+					setProp((p: MjmlBlockProps) => {
+						p.borderRadius = next
+					})
+				}
+			/>
 			{/* Выравнивание */}
 			<div className='flex items-center justify-between'>
 				<Text size='s' weight='light' className='mb-1 text-gray-500'>

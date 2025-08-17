@@ -24,6 +24,7 @@ export const MjmlBlock = ({
 	paddingRight,
 	paddingBottom,
 	paddingLeft,
+	borderRadius,
 	...rest
 }: MjmlBlockProps) => {
 	const {
@@ -93,6 +94,7 @@ export const MjmlBlock = ({
 		paddingRight: paddingRight ?? (style.paddingRight as string) ?? '0px',
 		paddingBottom: paddingBottom ?? (style.paddingBottom as string) ?? '0px',
 		paddingLeft: paddingLeft ?? (style.paddingLeft as string) ?? '0px',
+		borderRadius: borderRadius ?? (style.borderRadius as string) ?? '0px',
 		boxSizing: 'border-box'
 	}
 
@@ -111,6 +113,7 @@ export const MjmlBlock = ({
 					width: '100%',
 					minHeight: 0,
 					boxSizing: 'border-box',
+					borderRadius: '0px',
 					display: 'flow-root'
 				}}
 			>

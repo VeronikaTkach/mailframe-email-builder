@@ -14,6 +14,7 @@ import type { AlignOption } from '@/shared/ui/AlignButtons/alignOptions.types'
 import { ImagePreviewWithActions } from '@/shared/ui/ImagePreviewWithActions'
 import { ImageUpload } from '@/shared/ui/ImageUpload'
 import { PaddingsControl } from '@/shared/ui/PaddingControl'
+import { RadiusField } from '@/shared/ui/RadiusField'
 import { StepperField } from '@/shared/ui/StepperField'
 
 import type { MjmlImageProps } from './MjmlImage.types'
@@ -145,7 +146,7 @@ export const MjmlImageSettings: React.FC<MjmlImageSettingsProps> = ({
 
 			{/* URL (disabled, для копирования/просмотра) */}
 			<div className='mb-3'>
-				<Text view='primary' size='s' className='mb-2 block' required>
+				<Text size='s' weight='light' className='mb-2 block text-gray-500' required>
 					URL
 				</Text>
 				<TextField
@@ -160,7 +161,7 @@ export const MjmlImageSettings: React.FC<MjmlImageSettingsProps> = ({
 
 			{/* Размеры */}
 			<div className='mb-3'>
-				<Text view='primary' size='s' className='mb-2 block'>
+				<Text size='s' weight='light' className='mb-2 block text-gray-500'>
 					Размер картинки
 				</Text>
 				<div className='flex justify-between'>
@@ -184,22 +185,21 @@ export const MjmlImageSettings: React.FC<MjmlImageSettingsProps> = ({
 			</div>
 
 			{/* Радиус скругления */}
-			<div className='mb-3 flex items-center justify-between'>
-				<Text view='primary' size='s' className='mb-2 block'>
-					Радиус скругления
-				</Text>
-				<StepperField
-					label=''
-					value={borderRadius === 'auto' ? '' : String(borderRadius).replace(/px$/, '')}
-					onChange={n =>
-						setProp((props: MjmlImageProps) => (props.borderRadius = n ? `${n}px` : 'auto'))
-					}
-				/>
-			</div>
+			<RadiusField
+				label='Радиус скругления'
+				value={borderRadius}
+				allowAuto={true}
+				onChange={next =>
+					setProp((props: MjmlImageProps) => {
+						props.borderRadius = next
+					})
+				}
+				className='mb-3'
+			/>
 
 			{/* Выравнивание */}
 			<div className='mb-3 flex items-center justify-between'>
-				<Text view='primary' size='s' className='mb-2 block'>
+				<Text size='s' weight='light' className='mb-2 block text-gray-500'>
 					Выравнивание
 				</Text>{' '}
 				<AlignButtons

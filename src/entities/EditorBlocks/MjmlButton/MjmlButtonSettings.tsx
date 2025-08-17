@@ -9,6 +9,7 @@ import React from 'react'
 import { AlignButtons } from '@/shared/ui/AlignButtons/AlignButtons'
 import type { AlignOption } from '@/shared/ui/AlignButtons/alignOptions.types'
 import { PaddingsControl } from '@/shared/ui/PaddingControl'
+import { RadiusField } from '@/shared/ui/RadiusField'
 import { StepperField } from '@/shared/ui/StepperField'
 
 import type { MjmlButtonProps } from './MjmlButton.types'
@@ -89,7 +90,7 @@ export const MjmlButtonSettings: React.FC = () => {
 
 			{/* Цвет фона */}
 			<div className='flex items-center justify-between'>
-				<CUIText size='s' view='primary' weight='light' className='w-[80px] truncate'>
+				<CUIText size='s' weight='light' className='w-[80px] truncate text-gray-500'>
 					Цвет фона
 				</CUIText>
 				<div className='flex items-center gap-2 rounded-lg bg-[#F3F5F7] px-3 py-2'>
@@ -109,15 +110,16 @@ export const MjmlButtonSettings: React.FC = () => {
 			</div>
 
 			{/* Скругление углов */}
-			<div className='flex items-center justify-between'>
-				<CUIText size='s' weight='light' className='w-[160px] truncate text-gray-500'>
-					Скругление углов
-				</CUIText>
-				<StepperField
-					value={String(props.borderRadius || '0').replace(/px$/, '')}
-					onChange={n => setProp((p: MjmlButtonProps) => (p.borderRadius = `${n}px`))}
-				/>
-			</div>
+			<RadiusField
+				value={props.borderRadius}
+				// если для кнопки не нужна поддержка 'auto', выключаем:
+				allowAuto={false}
+				onChange={next =>
+					setProp((p: MjmlButtonProps) => {
+						p.borderRadius = next
+					})
+				}
+			/>
 
 			{/* Размер кнопки */}
 			<div className='space-y-3'>

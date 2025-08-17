@@ -11,4 +11,5 @@ export interface MjmlBlockProps {
 	paddingRight?: string
 	paddingBottom?: string
 	paddingLeft?: string
+	borderRadius?: string
 }
