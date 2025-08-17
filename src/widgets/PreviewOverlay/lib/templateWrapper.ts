@@ -1,23 +1,35 @@
 export const wrapContentInTemplate = (bodyContent: string): string => {
 	return `<!DOCTYPE html>
-<html lang="ru">
+<html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="x-apple-disable-message-reformatting">
   <title>Email Template</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      overflow-y: hidden;
+    }
+    .email-container {
+      display: flex;
+      width: 600px;
+      margin: 0 auto;
+      font-family: Arial, sans-serif;
+      transition: transform 0.3s ease, width 0.3s ease-in-out;
+    }
+    @media only screen and (max-width: 600px) {
+      .email-container {
+        width: 100% !important;
+      }
+    }
+  </style>
 </head>
-<body style="margin:0; padding:0; width:100%; min-width:320px; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; background:#ffffff;">
-  <center style="width:100%; table-layout:fixed; background:#ffffff;">
-    <!--[if mso]>
-    <table role="presentation" align="center" border="0" cellpadding="0" cellspacing="0" width="600"><tr><td>
-    <![endif]-->
-    <div class="email-container"
-         style="width:100%; max-width:600px; min-width:320px; margin:0 auto; box-sizing:border-box; font-family:Arial, sans-serif;">
-      ${bodyContent}
-    </div>
-    <!--[if mso]></td></tr></table><![endif]-->
-  </center>
+<body>
+  <div class="email-container">
+    ${bodyContent}
+  </div>
 </body>
 </html>`
 }

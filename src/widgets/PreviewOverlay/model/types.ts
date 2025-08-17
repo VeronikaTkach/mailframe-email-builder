@@ -16,10 +16,6 @@ export interface PreviewControlsProps {
 	isMobileView: boolean
 	onViewToggle: (isMobile: boolean) => void
 	onClose: () => void
-	desktopWidth: number
-	mobileWidth?: number
-	desktopLabel?: string
-	mobileLabel?: string
 }
 
 // Размеры для разных режимов просмотра
