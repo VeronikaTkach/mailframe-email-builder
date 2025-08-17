@@ -1,1 +1,5 @@
 export { PropertiesPanel } from './ui/PropertiesPanel'
+export { PROPERTIES_PANEL_TABS } from './model/constants'
+export type { PropertiesPanelTab, PropertiesPanelTabsProps } from './model/types'
+export { PropertiesPanelContainer } from './ui/PropertiesPanelContainer'
+export { PropertiesPanelTabs } from './ui/PropertiesPanetTabs'

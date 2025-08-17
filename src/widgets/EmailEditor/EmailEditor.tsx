@@ -10,7 +10,7 @@ import { generateHtmlFromNodes } from '@/shared/lib'
 import { Canvas } from './Canvas'
 import { EditorTools } from './EditorTools'
 import { RenderNodeWithToolbar } from './NodeToolbar'
-import { PropertiesPanel } from './PropertiesPanel'
+import { PropertiesPanelContainer } from './PropertiesPanel'
 import { Sidebar } from './Sidebar'
 import {
 	Container,
@@ -69,7 +69,7 @@ const EmailEditor = () => {
 					<Canvas editorState={template?.editorState} />
 					<EditorTools onPreviewClick={openPreview} />
 				</div>
-				<PropertiesPanel />
+				<PropertiesPanelContainer />
 			</div>
 			<AddModuleToCanvas />
 			<SaveNodeModalProvider />
