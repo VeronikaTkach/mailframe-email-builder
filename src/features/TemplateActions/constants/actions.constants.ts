@@ -3,6 +3,7 @@ import { IconDownload } from '@consta/icons/IconDownload'
 import { IconEdit } from '@consta/icons/IconEdit'
 import { IconExit } from '@consta/icons/IconExit'
 import { IconMail } from '@consta/icons/IconMail'
+import { IconTrash } from '@consta/icons/IconTrash'
 
 export const menuItems = [
 	{
@@ -27,7 +28,12 @@ export const menuItems = [
 	},
 	{
 		id: 'delete',
-		label: 'Удалить и выйти',
+		label: 'Удалить',
+		leftIcon: IconTrash
+	},
+	{
+		id: 'close',
+		label: 'Выйти',
 		leftIcon: IconExit
 	}
 ] as const
