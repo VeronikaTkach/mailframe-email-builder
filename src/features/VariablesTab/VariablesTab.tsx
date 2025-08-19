@@ -54,7 +54,7 @@ export const VariablesTab: React.FC<IVarsTabProps> = ({
 	const [loadingFields, setLoadingFields] = React.useState(false)
 	const [fieldsError, setFieldsError] = React.useState<string | null>(null)
 
-	/** Инициализация стора из пропсов value — один раз, если стораж пуст */
+	/** Инициализация стора из пропсов value — один раз, если пусто */
 	const initRef = React.useRef(false)
 	React.useEffect(() => {
 		if (initRef.current) return
@@ -62,19 +62,16 @@ export const VariablesTab: React.FC<IVarsTabProps> = ({
 		if (items.length === 0 && value?.length) {
 			setAll(value)
 		} else if (items.length === 0) {
-			// если совсем пусто — добавим одну пустую строку
 			add()
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [])
 
-	/** Пробрасываем наружу изменения */
 	React.useEffect(() => {
 		onChange?.(items)
 		onMappingChange?.(mapping)
 	}, [items, mapping, onChange, onMappingChange])
 
-	/** Загрузка полей из API при необходимости */
 	React.useEffect(() => {
 		let ignore = false
 		const needFetch = (!dbFields || dbFields.length === 0) && autoLoadFromApi
@@ -90,9 +87,7 @@ export const VariablesTab: React.FC<IVarsTabProps> = ({
 					.map(f => ({ label: String(f.name ?? f.key ?? ''), value: String(f.key ?? '') }))
 					.filter(f => f.value)
 
-				if (!ignore) {
-					setAvailableFields(mapped.length ? mapped : DEFAULT_DB_FIELDS)
-				}
+				if (!ignore) setAvailableFields(mapped.length ? mapped : DEFAULT_DB_FIELDS)
 			} catch (error) {
 				console.error('[VariablesTab] getContactFields failed:', error)
 				if (!ignore) {
@@ -109,7 +104,6 @@ export const VariablesTab: React.FC<IVarsTabProps> = ({
 		}
 	}, [dbFields, autoLoadFromApi])
 
-	/** CRUD через стор */
 	const addRow = () => add()
 	const removeRow = (id: string) => remove(id)
 	const updateToken = (id: string, next: string) => update(id, { token: next })
@@ -146,7 +140,7 @@ export const VariablesTab: React.FC<IVarsTabProps> = ({
 
 					return (
 						<Card key={item.id} shadow={false} border className='!rounded-lg p-3'>
-							<div className='flex flex-col gap-3 md:flex-row md:items-start'>
+							<div className='flex flex-col items-start gap-3'>
 								<div className='flex-1'>
 									<Text size='s' view='ghost' className='mb-1'>
 										Переменная (в тексте)
@@ -210,8 +204,7 @@ export const VariablesTab: React.FC<IVarsTabProps> = ({
 										/>
 									</div>
 								</div>
-
-								<div className='flex w-full flex-row items-start justify-between md:w-auto md:flex-col md:items-end'>
+								<div className='flex w-full items-center justify-between'>
 									<div className='pt-1 md:pt-6'>
 										<Switch
 											size='s'

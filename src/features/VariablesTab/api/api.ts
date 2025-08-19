@@ -5,7 +5,7 @@ export type TContactFieldDto = {
 	id: string
 	key: string
 	name: string
-	fieldType: 'TEXT' | 'NUMBER' | 'DATE' | 'SELECT' | string
+	fieldType: string
 	isRequired: boolean
 	isSystem: boolean
 	isVisible: boolean
@@ -20,7 +20,7 @@ export type TGetContactFieldsResponse = {
 	fields: TContactFieldDto[]
 }
 
-/** GET /api/v1/contacts/fields - получение полей контакта */
+/** GET /api/v1/contacts/fields - получить поля контакта */
 export const getContactFields = async (): Promise<TContactFieldDto[]> => {
 	try {
 		const { data } = await apiInstance.get<TGetContactFieldsResponse>('/v1/contacts/fields')

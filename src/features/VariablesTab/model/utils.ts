@@ -1,7 +1,6 @@
 import type { IVariableItem } from './types'
 
 export const tokenRegex = /^\{\{[a-zA-Z0-9_]+\}\}$/
-
 export const isValidToken = (token: string) => tokenRegex.test(token)
 
 export const normalizeTokenInput = (raw: string): string => {
