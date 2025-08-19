@@ -1,12 +1,14 @@
 import { IconAdd } from '@consta/icons/IconAdd'
 import { IconTrash } from '@consta/icons/IconTrash'
 import { Button } from '@consta/uikit/Button'
-import { Switch } from '@consta/uikit/Switch'
+// import { Switch } from '@consta/uikit/Switch'
 import { Text } from '@consta/uikit/Text'
 import { Element, type Node, useEditor, useNode } from '@craftjs/core'
 import React from 'react'
 
 import { PaddingsControl, StepperField } from '@/shared/ui'
+import { BackgroundControl } from '@/shared/ui/BackgroundControl'
+import { RadiusField } from '@/shared/ui/RadiusField'
 
 import { MjmlBlock } from '../MjmlBlock'
 
@@ -103,8 +105,9 @@ export const MjmlSectionSettings: React.FC = () => {
 	const paddingRight = props.paddingRight ?? '20px'
 	const paddingBottom = props.paddingBottom ?? '20px'
 	const paddingLeft = props.paddingLeft ?? '20px'
-	const containersBackground = props.containersBackground ?? '#FFFFFF'
-	const hasBgImage = !!props.hasBgImage
+	const borderRadius = props.borderRadius ?? '0px'
+	const containersBackground = props.containersBackground ?? 'transparent'
+	// const hasBgImage = !!props.hasBgImage
 
 	return (
 		<div className='space-y-5'>
@@ -177,33 +180,18 @@ export const MjmlSectionSettings: React.FC = () => {
 				</div>
 			</div>
 
-			{/* Цвет фона СЕКЦИИ */}
-			<div>
-				<Text size='s' className='mb-1 text-gray-700'>
-					Цвет фона контейнера
-				</Text>
-				<div className='flex items-center gap-2 rounded-lg bg-[#F3F5F7] px-3 py-2'>
-					<input
-						type='color'
-						value={containersBackground || '#ffffff'}
-						onChange={e => {
-							actions.setProp(id, (p: MjmlSectionProps) => {
-								p.containersBackground = e.target.value // только секция
-							})
-						}}
-						className='h-6 w-6 rounded border-none bg-transparent p-0'
-					/>
-					<input
-						type='text'
-						readOnly
-						value={containersBackground}
-						className='w-24 border-none bg-transparent text-sm font-medium text-[#23272F] focus:outline-none'
-					/>
-				</div>
-			</div>
+			{/* Цвет фона */}
+			<BackgroundControl
+				value={containersBackground}
+				onChange={v =>
+					actions.setProp(id, (props: MjmlSectionProps) => {
+						props.containersBackground = v
+					})
+				}
+			/>
 
 			{/* Фоновое изображение*/}
-			<div className='flex items-center justify-between'>
+			{/* <div className='flex items-center justify-between'>
 				<Text size='s' className='text-gray-700'>
 					Фоновое изображение
 				</Text>
@@ -218,7 +206,20 @@ export const MjmlSectionSettings: React.FC = () => {
 					size='m'
 					view='primary'
 				/>
-			</div>
+			</div> */}
+
+			{/* Радиус скругления */}
+			<RadiusField
+				label='Радиус скругления'
+				value={borderRadius}
+				allowAuto={true}
+				onChange={next =>
+					actions.setProp(id, (props: MjmlSectionProps) => {
+						props.borderRadius = next
+					})
+				}
+				className='mb-3'
+			/>
 
 			{/* Внешние отступы */}
 			<div>

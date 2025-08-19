@@ -15,7 +15,7 @@ import { IconAlignBlocksMid } from '@/shared'
 export const MjmlBlockSettings: React.FC = () => {
 	const {
 		actions: { setProp },
-		background = '#FFFFFF',
+		background = 'transparent',
 		widthPercent = 100,
 		height = 'auto',
 		align = 'left',

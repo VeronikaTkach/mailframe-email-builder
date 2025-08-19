@@ -208,7 +208,8 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 				paddingRight = '20px',
 				paddingBottom = '20px',
 				paddingLeft = '20px',
-				containersBackground = '#FFFFFF',
+				containersBackground = 'transparent',
+				// borderRadius = '0px',
 				hasBgImage = false,
 				backgroundImageUrl,
 				bgImageUrl
@@ -224,6 +225,7 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 
 			const definedIdx = raw.map((v, i) => (v != null ? i : -1)).filter(i => i >= 0)
 			const allAre100 = definedIdx.length === N && definedIdx.every(i => raw[i] === 100)
+			const radiusStyle = props.borderRadius ? `border-radius:${props.borderRadius};` : ''
 
 			const pcts: number[] = new Array(N).fill(0)
 
@@ -292,7 +294,7 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 
 			return `
 				<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"
-							style="border-collapse:collapse; background:${containersBackground}; ${bgCss}">
+							style="${radiusStyle}; background:${containersBackground}; ${bgCss}">
 					<tr>
 						<td style="padding:${paddingTop} ${paddingRight} ${paddingBottom} ${paddingLeft}; box-sizing:border-box;">
 							<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"

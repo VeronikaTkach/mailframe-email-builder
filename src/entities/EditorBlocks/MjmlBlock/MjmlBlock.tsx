@@ -85,7 +85,7 @@ export const MjmlBlock = ({
 
 	const resolvedStyle: React.CSSProperties = {
 		...style,
-		background: background ?? (style.background as string) ?? 'rgba(99, 102, 241, 0.05)',
+		background: background ?? (style.background as string) ?? 'transparent',
 		width: `${widthPct}%`,
 		height: 'auto',
 		minHeight: `${minHeightPx}px`,
@@ -125,7 +125,7 @@ export const MjmlBlock = ({
 
 MjmlBlock.craft = {
 	props: {
-		background: 'rgba(99, 102, 241, 0.05)',
+		background: 'transparent',
 		widthPercent: 100,
 		height: 'auto',
 		align: 'left',
