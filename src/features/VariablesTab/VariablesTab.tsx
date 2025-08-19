@@ -17,6 +17,7 @@ import {
 	isValidToken,
 	normalizeTokenInput
 } from '@/features/VariablesTab/model/utils'
+import { cn } from '@/shared/lib'
 
 export interface IVarsTabProps {
 	dbFields?: IDbField[]
@@ -24,6 +25,7 @@ export interface IVarsTabProps {
 	onChange?: (items: IVariableItem[]) => void
 	onMappingChange?: (mapping: TVariableMapping) => void
 	autoLoadFromApi?: boolean
+	isWide?: boolean
 }
 
 const DEFAULT_DB_FIELDS: IDbField[] = [
@@ -35,6 +37,7 @@ const DEFAULT_DB_FIELDS: IDbField[] = [
 
 export const VariablesTab: React.FC<IVarsTabProps> = ({
 	dbFields,
+	isWide,
 	value,
 	onChange,
 	onMappingChange,
@@ -152,72 +155,79 @@ export const VariablesTab: React.FC<IVarsTabProps> = ({
 
 					return (
 						<Card key={item.id} shadow={false} border className='!rounded-lg p-3'>
-							<div className='flex flex-col items-start gap-3'>
-								<div className='flex-1'>
-									<Text size='s' view='ghost' className='mb-1'>
-										Переменная (в тексте)
-									</Text>
-									<TextField
-										size='s'
-										view='default'
-										value={item.token}
-										placeholder='{{userName}}'
-										onChange={v => updateToken(item.id, v || '')}
-										onBlur={() => commitToken(item.id, item.token)}
-										className={`w-full ${!validToken || isDuplicate ? 'border-red-400' : ''}`}
-									/>
-									<div className='mt-1'>
-										{!validToken && item.token && (
-											<Text as='p' size='xs' className='text-red-500'>
-												Неверный формат. Разрешены латиница/цифры/нижнее подчёркивание. Пример:{' '}
-												{'{{order_number}}'}.
-											</Text>
-										)}
-										{isDuplicate && (
-											<Text as='p' size='xs' className='text-red-500'>
-												Дублирующийся токен — сделайте имя уникальным.
-											</Text>
-										)}
-										{!!item.token && !looksWrapped && (
-											<Text as='p' size='xs' className='text-gray-400'>
-												Будет применено как <b>{normalized}</b>
-											</Text>
-										)}
-									</div>
-								</div>
-
-								<div className='flex-1'>
-									<Text size='s' view='ghost' className='mb-1'>
-										Поле из базы
-									</Text>
-									<Select<IDbField>
-										size='s'
-										items={availableFields}
-										value={item.field ?? undefined}
-										onChange={val => updateField(item.id, val ?? null)}
-										disabled={loadingFields}
-										getItemKey={i => i.value}
-										getItemLabel={i => i.label}
-										placeholder={loadingFields ? 'Загрузка…' : 'Выберите поле'}
-										className='w-full'
-									/>
-
-									<div className='mt-3'>
+							<div className='flex flex-col gap-3'>
+								{/* Блок с полями ввода */}
+								<div className={cn('flex flex-col gap-3', isWide && 'md:flex-row')}>
+									{/* Поле "Переменная" */}
+									<div className='flex-1'>
 										<Text size='s' view='ghost' className='mb-1'>
-											Значение по умолчанию (default)
+											Переменная (в тексте)
 										</Text>
 										<TextField
 											size='s'
 											view='default'
-											value={item.defaultValue ?? ''}
-											onChange={v => updateDefault(item.id, v ?? '')}
-											placeholder='Напр.: Уважаемый клиент'
+											value={item.token}
+											placeholder='{{userName}}'
+											onChange={v => updateToken(item.id, v || '')}
+											onBlur={() => commitToken(item.id, item.token)}
+											className={`w-full ${!validToken || isDuplicate ? 'border-red-400' : ''}`}
+										/>
+										<div className='mt-1'>
+											{!validToken && item.token && (
+												<Text as='p' size='xs' className='text-red-500'>
+													Неверный формат. Разрешены латиница/цифры/нижнее подчёркивание. Пример:{' '}
+													{'{{order_number}}'}.
+												</Text>
+											)}
+											{isDuplicate && (
+												<Text as='p' size='xs' className='text-red-500'>
+													Дублирующийся токен — сделайте имя уникальным.
+												</Text>
+											)}
+											{!!item.token && !looksWrapped && (
+												<Text as='p' size='xs' className='text-gray-400'>
+													Будет применено как <b>{normalized}</b>
+												</Text>
+											)}
+										</div>
+									</div>
+
+									{/* Поле "Поле из базы" */}
+									<div className='flex-1'>
+										<Text size='s' view='ghost' className='mb-1'>
+											Поле из базы
+										</Text>
+										<Select<IDbField>
+											size='s'
+											items={availableFields}
+											value={item.field ?? undefined}
+											onChange={val => updateField(item.id, val ?? null)}
+											disabled={loadingFields}
+											getItemKey={i => i.value}
+											getItemLabel={i => i.label}
+											placeholder={loadingFields ? 'Загрузка…' : 'Выберите поле'}
 											className='w-full'
 										/>
+
+										<div className='mt-3'>
+											<Text size='s' view='ghost' className='mb-1'>
+												Значение по умолчанию (default)
+											</Text>
+											<TextField
+												size='s'
+												view='default'
+												value={item.defaultValue ?? ''}
+												onChange={v => updateDefault(item.id, v ?? '')}
+												placeholder='Напр.: Уважаемый клиент'
+												className='w-full'
+											/>
+										</div>
 									</div>
 								</div>
-								<div className='flex w-full items-center justify-between'>
-									<div className='pt-1 md:pt-6'>
+
+								{/* Блок с переключателем и кнопкой */}
+								<div className='flex items-center justify-between border-t border-gray-100 pt-3'>
+									<div>
 										<Switch
 											size='s'
 											checked={!!item.required}
