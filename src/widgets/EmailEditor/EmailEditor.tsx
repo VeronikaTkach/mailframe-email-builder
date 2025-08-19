@@ -7,11 +7,6 @@ import { useSaveNodeFeature } from '@/features/NodeActions'
 
 import { generateHtmlFromNodes } from '@/shared/lib'
 
-import { Canvas } from './Canvas'
-import { EditorTools } from './EditorTools'
-import { RenderNodeWithToolbar } from './NodeToolbar'
-import { PropertiesPanel } from './PropertiesPanel'
-import { Sidebar } from './Sidebar'
 import {
 	Container,
 	MjmlBlock,
@@ -27,6 +22,11 @@ import {
 	MjmlWrapper
 } from '@/entities/EditorBlocks'
 import { useEditorTemplateStore } from '@/entities/EditorTemplate'
+import { Canvas } from './Canvas'
+import { EditorTools } from './EditorTools'
+import { RenderNodeWithToolbar } from './NodeToolbar'
+import { PropertiesPanel } from './PropertiesPanel'
+import { Sidebar } from './Sidebar'
 
 const EmailEditor = () => {
 	const { template, updateEditorState, updateBodyHtml, openPreview } = useEditorTemplateStore()

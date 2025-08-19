@@ -43,10 +43,10 @@ export function useTemplateCard(template: TemplateListItemDto) {
 		if (template.isSystem) {
 			const newTemplate = await duplicateTemplate(template.id)
 			if (newTemplate) {
-				navigate(`/templates/${newTemplate.id}`)
+				navigate(`/editor/${newTemplate.id}`)
 			}
 		} else {
-			navigate(`/templates/${template.id}`)
+			navigate(`/editor/${template.id}`)
 		}
 	}
 
@@ -71,7 +71,7 @@ export function useTemplateCard(template: TemplateListItemDto) {
 		{
 			label: 'Открыть',
 			onClick: () => {
-				navigate(`/templates/${template.id}`)
+				navigate(`/editor/${template.id}`)
 				setIsMenuOpen(false)
 			}
 		},

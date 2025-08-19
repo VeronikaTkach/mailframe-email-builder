@@ -1,8 +1,8 @@
 import 'react-router-dom'
 
 export const ROUTES = {
-	TEMPLATES: '/templates',
-	TEMPLATE: '/templates/:templateId'
+	TEMPLATES: '/editor',
+	TEMPLATE: '/editor/:templateId'
 } as const
 
 export type PathParams = {

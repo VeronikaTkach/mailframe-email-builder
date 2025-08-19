@@ -2,13 +2,12 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { RouterProvider } from 'react-router-dom'
 
-import { initializeAuth } from '@/shared/lib'
 
 import { router } from '../routes'
 import '../styles/index.css'
 
 // Инициализация аутентификации при запуске приложения (ПОТОМ УБРАТЬ)
-initializeAuth()
+// initializeAuth()
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
 	<React.StrictMode>
