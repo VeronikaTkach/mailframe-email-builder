@@ -26,7 +26,6 @@ export const MjmlSocialBlock: UserComponent<MjmlSocialBlockProps> = ({
 		selectedIndex: (node.data.props as MjmlSocialBlockProps).selectedIndex
 	}))
 
-	// если блок перестал быть выбран — снимаем выделение иконки
 	React.useEffect(() => {
 		if (!blockSelected) {
 			setProp((p: MjmlSocialBlockProps) => {
@@ -44,7 +43,6 @@ export const MjmlSocialBlock: UserComponent<MjmlSocialBlockProps> = ({
 				if (ref) connect(drag(ref))
 			}}
 			onClick={e => {
-				// клик по "пустому" месту внутри контейнера
 				if (e.target === e.currentTarget) {
 					setProp((p: MjmlSocialBlockProps) => {
 						p.selectedIndex = -1
@@ -73,8 +71,8 @@ export const MjmlSocialBlock: UserComponent<MjmlSocialBlockProps> = ({
 						key={id}
 						href={href || '#'}
 						onClick={e => {
-							e.preventDefault() // в превью не переходим по ссылке
-							e.stopPropagation() // не отдаём клик контейнеру
+							e.preventDefault()
+							e.stopPropagation()
 							setProp((p: MjmlSocialBlockProps) => {
 								p.selectedIndex = idx
 							})
@@ -123,7 +121,7 @@ MjmlSocialBlock.craft = {
 		paddingRight: '0px',
 		paddingBottom: '0px',
 		paddingLeft: '0px',
-		selectedIndex: -1 // по умолчанию — ничего не выбрано
+		selectedIndex: -1
 	},
 	related: { settings: MjmlSocialBlockSettings },
 	name: 'Соцсети'

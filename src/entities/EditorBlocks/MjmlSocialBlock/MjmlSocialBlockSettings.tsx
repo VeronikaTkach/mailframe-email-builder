@@ -127,11 +127,26 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 		})
 	}
 
-	const handleRemoveAt = () => {
+	const handleRemoveAt = (removeIndex?: number) => {
 		setProp((p: MjmlSocialBlockProps) => {
-			p.items = [...(p.items || []), makeItem()]
-			const len = p.items?.length ?? 0
-			p.selectedIndex = len ? len - 1 : -1
+			const items = p.items || []
+			if (items.length === 0) return
+
+			const idx = typeof removeIndex === 'number' ? removeIndex : (p.selectedIndex ?? -1)
+			if (idx < 0 || idx >= items.length) return
+
+			const nextItems = items.filter((_, i) => i !== idx)
+			const prevSel = typeof p.selectedIndex === 'number' ? p.selectedIndex : -1
+			let nextSel = prevSel
+
+			if (prevSel === idx) {
+				nextSel = nextItems.length ? Math.min(idx, nextItems.length - 1) : -1
+			} else if (idx < prevSel) {
+				nextSel = prevSel - 1
+			}
+
+			p.items = nextItems
+			p.selectedIndex = nextSel
 		})
 	}
 
@@ -294,7 +309,7 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 								item={it}
 								active={idx === safeIndex}
 								onSelect={() => handleSelectAt(idx)}
-								onRemove={() => handleRemoveAt()}
+								onRemove={() => handleRemoveAt(idx)}
 							/>
 						))}
 						{items.length === 0 && (
