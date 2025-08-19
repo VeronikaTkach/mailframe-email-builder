@@ -7,9 +7,9 @@ import { Switch } from '@consta/uikit/Switch'
 import { Text } from '@consta/uikit/Text'
 import { TextField } from '@consta/uikit/TextField'
 import * as React from 'react'
+import { useMemo } from 'react'
 
 import { getContactFields } from '@/features/VariablesTab/api/api'
-import { useVariableMapping } from '@/features/VariablesTab/model/selectors'
 import type { IDbField, IVariableItem, TVariableMapping } from '@/features/VariablesTab/model/types'
 import { useVariablesStore } from '@/features/VariablesTab/model/useVariablesStore'
 import {
@@ -46,7 +46,19 @@ export const VariablesTab: React.FC<IVarsTabProps> = ({
 	const update = useVariablesStore(s => s.update)
 	const remove = useVariablesStore(s => s.remove)
 
-	const mapping = useVariableMapping()
+	const mapping = useMemo((): TVariableMapping => {
+		const newMapping: TVariableMapping = {}
+		items.forEach(i => {
+			if (i.token && isValidToken(i.token) && i.field?.value) {
+				newMapping[i.token] = {
+					fieldKey: i.field.value,
+					default: i.defaultValue || '',
+					required: !!i.required
+				}
+			}
+		})
+		return newMapping
+	}, [items])
 
 	const [availableFields, setAvailableFields] = React.useState<IDbField[]>(
 		dbFields?.length ? dbFields : DEFAULT_DB_FIELDS

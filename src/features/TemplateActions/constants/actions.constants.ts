@@ -23,12 +23,12 @@ export const menuItems = [
 	},
 	{
 		id: 'copy',
-		label: 'Создать копию',
+		label: 'Скопировать шаблон',
 		leftIcon: IconDocExport
 	},
 	{
 		id: 'delete',
-		label: 'Удалить',
+		label: 'Удалить шаблон',
 		leftIcon: IconTrash
 	},
 	{

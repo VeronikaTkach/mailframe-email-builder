@@ -1,7 +1,5 @@
 import React, { Suspense, useCallback, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 
-import { ROUTES } from '@/shared/constants'
 
 import { useDeleteTemplateModal } from '../DeleteTemplate/model/useDeleteTemplateModal'
 import { useDuplicateTemplateModal } from '../DuplicateTemplate/model/useDuplicateTemplateModal'
@@ -13,7 +11,6 @@ import { menuItems } from '../constants/actions.constants'
 export type MenuActionId = (typeof menuItems)[number]['id']
 
 export const useTemplateActionsMenu = () => {
-	const navigate = useNavigate()
 
 	const menuAnchorRef = useRef<HTMLButtonElement>(null)
 	const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -74,10 +71,10 @@ export const useTemplateActionsMenu = () => {
 			},
 			close: () => {
 				closeMenu()
-				navigate(ROUTES.TEMPLATES)
+				window.location.href = '/templates'
 			}
 		}),
-		[closeMenu, openSendTest, openExport, openRename, openDuplicate, openDelete, navigate]
+		[closeMenu, openSendTest, openExport, openRename, openDuplicate, openDelete]
 	)
 
 	const handleItemClick = useCallback(

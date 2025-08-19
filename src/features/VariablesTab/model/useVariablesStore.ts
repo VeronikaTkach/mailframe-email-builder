@@ -3,6 +3,8 @@ import { createJSONStorage, devtools, persist } from 'zustand/middleware'
 
 import type { IVariableItem } from './types'
 
+const generateId = (): string => `id_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
+
 export interface IVariablesStore {
 	items: IVariableItem[]
 	setAll: (items: IVariableItem[]) => void
@@ -23,7 +25,7 @@ export const useVariablesStore = create<IVariablesStore>()(
 						items: [
 							...get().items,
 							{
-								id: crypto.randomUUID(),
+								id: generateId(),
 								token: '',
 								field: null,
 								defaultValue: '',

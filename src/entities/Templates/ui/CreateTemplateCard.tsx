@@ -12,7 +12,7 @@ export const CreateTemplateCard = () => {
 	const handleCreateClick = async () => {
 		const newTemplate = await createTemplate({ name: 'Новый шаблон' })
 		if (newTemplate) {
-			navigate(`/templates/${newTemplate.id}`)
+			navigate(`/editor/${newTemplate.id}`)
 		}
 	}
 

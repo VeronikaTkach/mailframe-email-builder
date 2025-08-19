@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 
+import type { TVariableMapping } from '@/features/VariablesTab'
 import { createStoreContext } from '@/shared/lib'
 
 import type { TemplateDetailDto } from '../api'
@@ -35,7 +36,7 @@ interface EditorTemplateStore {
 	updateEditorState: (editorState: Record<string, unknown>) => void
 	updateBodyHtml: (bodyHtml: string) => void
 	updateName: (name: string) => void
-	updateVariableMapping: (mapping: Record<string, { fieldKey: string; default: string }>) => void
+	updateVariableMapping: (mapping: TVariableMapping) => void
 	saveTemplate: (immediate?: boolean) => Promise<void>
 	toggleAutoSave: (enabled: boolean) => void
 	cleanup: () => void
@@ -157,12 +158,18 @@ const createEditorTemplateStore = (initialTemplate: TemplateDetailDto | null = n
 					get().saveTemplate(true)
 				}
 			},
-			updateVariableMapping: (mapping: Record<string, { fieldKey: string; default: string }>) => {
+			updateVariableMapping: (mapping: TVariableMapping) => {
 				const { template } = get()
 				if (template) {
+					const compatibleMapping = Object.fromEntries(
+						Object.entries(mapping).map(([key, value]) => [
+							key,
+							{ fieldKey: value.fieldKey, default: value.default ?? '' },
+						])
+					)
 					set({
-						template: { ...template, variableMapping: mapping },
-						hasUnsavedChanges: true
+						template: { ...template, variableMapping: compatibleMapping },
+						hasUnsavedChanges: true,
 					})
 					get().saveTemplate(true)
 				}

@@ -1,16 +1,14 @@
 import { IconBackward } from '@consta/icons/IconBackward'
 import { Button } from '@consta/uikit/Button'
-import { useNavigate } from 'react-router-dom'
+
 
 import { EditableTitle } from '@/features/TemplateActions'
 
-import { ROUTES } from '@/shared/constants'
 
-import { ActionsMenu } from './TemplateActions'
 import { AutosaveIndicator } from '@/entities/EditorTemplate'
+import { ActionsMenu } from './TemplateActions'
 
 export const Header = () => {
-	const navigate = useNavigate()
 
 	return (
 		<header className='flex w-full items-center justify-between border-b border-gray-200 bg-white px-8 py-5 shadow-sm'>
@@ -27,7 +25,7 @@ export const Header = () => {
 						width: '40px',
 						height: '40px'
 					}}
-					onClick={() => navigate(ROUTES.TEMPLATES)}
+					onClick={() => (window.location.href = '/templates')}
 				/>
 				<EditableTitle />
 			</div>
