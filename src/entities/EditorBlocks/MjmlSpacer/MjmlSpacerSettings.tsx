@@ -74,22 +74,22 @@ export const MjmlSpacerSettings: React.FC = () => {
 					</CUIText>
 					<div className='flex gap-3.5'>
 						<Button
-							iconLeft={IconMaxHeight}
-							view={mode === 'space' ? 'primary' : 'ghost'}
-							size='s'
-							onClick={() =>
-								setProp((props: MjmlSpacerProps) => {
-									props.mode = 'space'
-								})
-							}
-						/>
-						<Button
 							iconLeft={IconLine}
 							view={mode === 'line' ? 'primary' : 'ghost'}
 							size='s'
 							onClick={() =>
 								setProp((props: MjmlSpacerProps) => {
 									props.mode = 'line'
+								})
+							}
+						/>
+						<Button
+							iconLeft={IconMaxHeight}
+							view={mode === 'space' ? 'primary' : 'ghost'}
+							size='s'
+							onClick={() =>
+								setProp((props: MjmlSpacerProps) => {
+									props.mode = 'space'
 								})
 							}
 						/>
@@ -232,30 +232,28 @@ export const MjmlSpacerSettings: React.FC = () => {
 							}
 						/>
 					</div>
+					<hr className='my-2 border-t border-[#e5e7eb]' />
+					{/* Внешние отступы */}
+					<div>
+						<PaddingsControl
+							value={{
+								paddingTop: paddingTop ?? '0px',
+								paddingRight: paddingRight ?? '0px',
+								paddingBottom: paddingBottom ?? '0px',
+								paddingLeft: paddingLeft ?? '0px'
+							}}
+							onChange={paddings =>
+								setProp((p: MjmlSpacerProps) => {
+									p.paddingTop = paddings.paddingTop
+									p.paddingRight = paddings.paddingRight
+									p.paddingBottom = paddings.paddingBottom
+									p.paddingLeft = paddings.paddingLeft
+								})
+							}
+						/>
+					</div>
 				</>
 			)}
-
-			<hr className='my-2 border-t border-[#e5e7eb]' />
-
-			{/* Внешние отступы */}
-			<div>
-				<PaddingsControl
-					value={{
-						paddingTop: paddingTop ?? '0px',
-						paddingRight: paddingRight ?? '0px',
-						paddingBottom: paddingBottom ?? '0px',
-						paddingLeft: paddingLeft ?? '0px'
-					}}
-					onChange={paddings =>
-						setProp((p: MjmlSpacerProps) => {
-							p.paddingTop = paddings.paddingTop
-							p.paddingRight = paddings.paddingRight
-							p.paddingBottom = paddings.paddingBottom
-							p.paddingLeft = paddings.paddingLeft
-						})
-					}
-				/>
-			</div>
 		</div>
 	)
 }
