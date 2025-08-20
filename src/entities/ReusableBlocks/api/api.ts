@@ -14,7 +14,7 @@ import type {
 // POST /api/v1/blocks - Создание нового блока
 export const createBlock = async (data: CreateBlockDto): Promise<BlockResponseDto> => {
 	try {
-		const response = await apiInstance.post<BlockResponseDto>('	/v1/blocks', data)
+		const response = await apiInstance.post<BlockResponseDto>('/v1/blocks', data)
 		return response.data
 	} catch (error) {
 		throw handleApiError(error)
