@@ -1,6 +1,7 @@
 import type { NodeId, SerializedNode } from '@craftjs/core'
 import { Parser, type Tokens, marked } from 'marked'
 
+import { inlineEmailTablesAndImages } from './tiptap/inline-email-tables-and-images'
 // eslint-disable-next-line boundaries/element-types, boundaries/entry-point
 import type { MjmlSectionProps } from '@/entities/EditorBlocks/MjmlSection'
 
@@ -424,7 +425,7 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 
 		case 'MjmlHtml': {
 			const rawHtmlContent = props.html || '<div>Текстовый редактор</div>'
-			const htmlContent = ensureAnchorTargets(rawHtmlContent)
+			const htmlContent = inlineEmailTablesAndImages(ensureAnchorTargets(rawHtmlContent))
 
 			const containerStyles = `
 				margin-top:${props.marginTop || '0px'};
@@ -569,7 +570,7 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 								<tr>
 									<td bgcolor="${bg}" style="border-radius:${radius};">
 										<a href="${url}" target="_blank" rel="noopener noreferrer"
-											style="display:inline-block; ${minW} ${h} padding:10px 16px; background:${bg}; color:${color}; text-decoration:none; border-radius:${radius}; font-family:Arial, sans-serif; font-size:14px;">
+											style="display:inline-block; ${minW} ${h} padding:10px 16px; background:${bg}; color:${color}; text-decoration:none; border-radius:${radius}; text-align: center; font-family:Verdana, sans-serif; font-size:16px;">
 											${text}
 										</a>
 									</td>
