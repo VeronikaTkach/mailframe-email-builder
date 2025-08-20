@@ -120,25 +120,7 @@ export const MjmlText = ({
 	}, [active])
 
 	return (
-		<div ref={wrapperRef} style={{ position: 'relative' }}>
-			{active && (
-				<div
-					ref={dragHandleRef}
-					style={{
-						position: 'absolute',
-						top: 0,
-						right: 0,
-						cursor: 'grab',
-						userSelect: 'none',
-						padding: 4,
-						lineHeight: 1
-					}}
-					onMouseDown={e => e.stopPropagation()}
-				>
-					⋮⋮
-				</div>
-			)}
-
+		<div ref={wrapperRef}>
 			<div
 				ref={editorRef}
 				style={sharedStyles}
