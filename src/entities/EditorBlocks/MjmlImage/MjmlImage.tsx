@@ -1,4 +1,4 @@
-import { useNode } from '@craftjs/core'
+import { useEditor, useNode } from '@craftjs/core'
 
 import type { MjmlImageProps } from './MjmlImage.types'
 import { MjmlImageSettings } from './MjmlImageSettings'
@@ -20,7 +20,25 @@ export const MjmlImage = ({
 		connectors: { connect, drag }
 	} = useNode()
 
+	const { enabled } = useEditor(state => ({ enabled: state.options.enabled }))
 	const justifyContent = align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center'
+
+	const imgEl = (
+		<img
+			src={src}
+			alt={alt}
+			style={{
+				width,
+				height,
+				borderRadius,
+				maxWidth: '100%',
+				cursor: enabled && href ? 'default' : undefined
+			}}
+			draggable={false}
+			onClick={enabled ? e => e.preventDefault() : undefined}
+			onMouseDown={e => e.stopPropagation()}
+		/>
+	)
 
 	return (
 		<div
@@ -37,30 +55,16 @@ export const MjmlImage = ({
 				justifyContent
 			}}
 		>
-			{href ? (
-				<a href={href} target='_blank' rel='noopener noreferrer'>
-					<img
-						src={src}
-						alt={alt}
-						style={{
-							width: width,
-							height: height,
-							borderRadius: borderRadius,
-							maxWidth: '100%'
-						}}
-					/>
-				</a>
+			{!enabled ? (
+				href ? (
+					<a href={href} target='_blank' rel='noopener noreferrer'>
+						{imgEl}
+					</a>
+				) : (
+					imgEl
+				)
 			) : (
-				<img
-					src={src}
-					alt={alt}
-					style={{
-						width: width,
-						height: height,
-						borderRadius: borderRadius,
-						maxWidth: '100%'
-					}}
-				/>
+				imgEl
 			)}
 		</div>
 	)
