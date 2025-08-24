@@ -37,7 +37,7 @@ export const PreviewContent: React.FC<PreviewContentProps> = ({
 							ref={iframeRef}
 							id='preview-iframe'
 							title='Email Preview'
-							className='w-full border-0'
+							className='w-full overflow-x-hidden border-0'
 							style={{ height: '78vh', minHeight: '78vh' }}
 						/>
 					</div>

@@ -14,6 +14,7 @@ export const wrapContentInTemplate = (bodyContent: string): string => {
       margin: 0;
       padding: 0;
       overflow-x: hidden;
+      overflow-y: hidden;
       -webkit-overflow-scrolling: touch;
     }
     .email-container {

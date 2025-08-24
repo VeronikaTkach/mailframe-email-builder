@@ -51,6 +51,7 @@ export const MjmlSocialBlock: UserComponent<MjmlSocialBlockProps> = ({
 			}}
 			style={{
 				display: 'flex',
+				flexWrap: 'wrap',
 				justifyContent,
 				gap: `${gap}px`,
 				paddingTop,
@@ -61,7 +62,8 @@ export const MjmlSocialBlock: UserComponent<MjmlSocialBlockProps> = ({
 				outline: blockSelected ? '1px dashed #9dc1ff' : 'none',
 				outlineOffset: 2,
 				borderRadius: 6,
-				cursor: 'default'
+				cursor: 'default',
+				alignItems: 'flex-start'
 			}}
 		>
 			{items.map(({ id, href, src, name, alt }, idx) => {
@@ -81,19 +83,28 @@ export const MjmlSocialBlock: UserComponent<MjmlSocialBlockProps> = ({
 						role='button'
 						title={name || ''}
 						style={{
-							display: 'inline-block',
+							display: 'inline-flex',
+							flex: '0 0 auto',
+							width: size,
+							height: size,
 							borderRadius: 6,
-							padding: 2,
+							padding: 0,
 							outline: isActive ? '2px solid #3b82f6' : '1px solid transparent',
 							outlineOffset: 2,
-							cursor: 'pointer'
+							cursor: 'pointer',
+							boxSizing: 'content-box'
 						}}
 						aria-selected={isActive}
 					>
 						<img
 							src={src}
 							alt={alt || name || 'social'}
-							style={{ width: size, height: size, display: 'block' }}
+							style={{
+								width: '100%',
+								height: '100%',
+								display: 'block',
+								objectFit: 'contain'
+							}}
 							draggable={false}
 						/>
 					</a>

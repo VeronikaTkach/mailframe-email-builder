@@ -384,38 +384,43 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			const pl = props.paddingLeft || '0px'
 			const background = props.background || 'transparent'
 
-			const iconCell = (it: SocialItemLike) => `
-					<td style="padding:0; line-height:0;">
-						<a href="${it.href || '#'}" target="_blank" rel="noopener noreferrer" style="display:inline-block; text-decoration:none;">
-							<img src="${it.src}"
-									alt="${it.name || 'social'}"
-									width="${size}" height="${size}"
-							/>
-						</a>
-					</td>
-				`
-			const spacerCell =
-				gap > 0
-					? `<td width="${gap}" style="padding:0; font-size:0; line-height:0;">&nbsp;</td>`
-					: ''
+			const halfGap = Math.floor(gap / 2)
 
-			const rowCells = items
-				.map((it, idx) => iconCell(it) + (idx < items.length - 1 ? spacerCell : ''))
+			const iconsHtml = items
+				.map(it => {
+					const href = it.href || '#'
+					const alt = it.name || 'social'
+					return `
+        <a href="${escapeAttr(href)}"
+           target="_blank" rel="noopener noreferrer"
+           style="
+             display:inline-block;
+             width:${size}px;
+             height:${size}px;
+             margin:${halfGap}px ${halfGap}px;
+             text-decoration:none;
+             vertical-align:top;
+           ">
+          <img src="${escapeAttr(it.src)}"
+               alt="${escapeAttr(alt)}"
+               width="${size}" height="${size}"
+               style="display:block; border:0; outline:none; text-decoration:none;" />
+        </a>
+      `
+				})
 				.join('')
 
 			return `
-							<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background:${background};">
-								<tr>
-									<td align="${tdAlign}" style="padding:${pt} ${pr} ${pb} ${pl};">
-										<table role="presentation" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
-											<tr>
-												${rowCells}
-											</tr>
-										</table>
-									</td>
-								</tr>
-							</table>
-						`
+    <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background:${background};">
+      <tr>
+        <td align="${tdAlign}" style="padding:${pt} ${pr} ${pb} ${pl};">
+          <div style="font-size:0; line-height:0; text-align:${tdAlign};">
+            ${iconsHtml}
+          </div>
+        </td>
+      </tr>
+    </table>
+  `
 		}
 
 		// case 'MjmlSocialElement':
