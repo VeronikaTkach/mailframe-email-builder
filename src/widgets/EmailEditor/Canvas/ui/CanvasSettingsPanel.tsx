@@ -7,6 +7,7 @@ import { useFileUpload } from '@/shared/lib'
 import { startFileSelectionHelper } from '@/shared/lib/startFileSelectionHelper'
 import type { SelectedFileData } from '@/shared/types'
 import { ImagePreviewWithActions, ImageUpload, PaddingsControl, StepperField } from '@/shared/ui'
+import { BackgroundControl } from '@/shared/ui/BackgroundControl'
 
 const MIN_WIDTH = 320
 const MAX_WIDTH = 600
@@ -26,10 +27,6 @@ interface CanvasSettingsPanelProps {
 	startFileSelection?: (callback: (file: SelectedFileData) => void) => void
 }
 
-function isValidHex(str: string) {
-	return /^#[0-9a-fA-F]{6}$/.test(str)
-}
-
 export const CanvasSettingsPanel: React.FC<CanvasSettingsPanelProps> = ({ startFileSelection }) => {
 	const { rootNode } = useEditor(state => {
 		const entry = Object.entries(state.nodes).find(
@@ -38,7 +35,6 @@ export const CanvasSettingsPanel: React.FC<CanvasSettingsPanelProps> = ({ startF
 		return { rootNode: entry ? (entry[1] as Node) : undefined }
 	})
 
-	const [bgInput, setBgInput] = useState('#FFFFFF')
 	const [widthInput, setWidthInput] = useState('600')
 	const [showImageUpload, setShowImageUpload] = useState(false)
 	const { upload, isLoading } = useFileUpload()
@@ -53,7 +49,6 @@ export const CanvasSettingsPanel: React.FC<CanvasSettingsPanelProps> = ({ startF
 	const padding: Padding = props.padding || { top: 0, right: 0, bottom: 0, left: 0 }
 
 	useEffect(() => setWidthInput(String(emailWidth)), [emailWidth])
-	useEffect(() => setBgInput(background), [background])
 
 	const updateProps = (partial: Partial<ContainerProps>) => {
 		if (!rootNode?.id) return
@@ -140,36 +135,8 @@ export const CanvasSettingsPanel: React.FC<CanvasSettingsPanelProps> = ({ startF
 
 	return (
 		<div className='flex flex-col gap-6'>
-			{/* Цвет фона */}
-			<div>
-				<div className='flex items-center justify-between'>
-					<Text size='s' weight='light' className='text-gray-500'>
-						Цвет фона
-					</Text>
-					<div className='flex items-center gap-2 rounded-lg bg-[#F3F5F7] px-3 py-2'>
-						<input
-							type='color'
-							value={isValidHex(bgInput) ? bgInput : '#ffffff'}
-							onChange={e => {
-								handleSetBackground(e.target.value)
-								setBgInput(e.target.value)
-							}}
-							className='h-6 w-6 rounded border-none bg-transparent p-0'
-						/>
-						<input
-							type='text'
-							value={bgInput}
-							onChange={e => setBgInput(e.target.value)}
-							onBlur={() => {
-								if (isValidHex(bgInput)) handleSetBackground(bgInput)
-								else setBgInput(background)
-							}}
-							className='w-20 border-none bg-transparent text-sm font-medium text-[#23272F] focus:outline-none'
-							maxLength={7}
-						/>
-					</div>
-				</div>
-			</div>
+			{/* Цвет фона через BackgroundControl */}
+			<BackgroundControl value={background} onChange={handleSetBackground} />
 
 			{/* Фоновое изображение */}
 			<div>
