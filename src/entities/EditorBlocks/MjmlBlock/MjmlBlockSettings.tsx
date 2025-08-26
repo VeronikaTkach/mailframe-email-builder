@@ -37,11 +37,15 @@ export const MjmlBlockSettings: React.FC = () => {
 	}))
 
 	const handleWidthPercentChange = (n: number) => {
-		const v = Math.max(0, Math.min(100, Number.isFinite(n) ? n : 0))
+		const clamped = Math.max(0, Math.min(100, Number.isFinite(n) ? n : 0))
+		const rounded = Math.round(clamped)
 		setProp((p: MjmlBlockProps) => {
-			p.widthPercent = v
+			p.widthPercent = rounded
 		})
 	}
+
+	// если извне пришёл дробный, показываем округлённый
+	const displayWidth = Math.round(Number(widthPercent ?? 0))
 
 	const [heightInput, setHeightInput] = React.useState(
 		height === 'auto' ? '' : String(height).replace(/px$/, '')
@@ -105,7 +109,7 @@ export const MjmlBlockSettings: React.FC = () => {
 
 				<div className='flex items-center gap-2'>
 					<StepperField
-						value={String(widthPercent)}
+						value={String(displayWidth)}
 						min={0}
 						max={100}
 						step={1}

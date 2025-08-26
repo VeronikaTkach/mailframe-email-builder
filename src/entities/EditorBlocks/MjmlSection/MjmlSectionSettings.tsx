@@ -6,13 +6,19 @@ import { Text } from '@consta/uikit/Text'
 import { Element, type Node, useEditor, useNode } from '@craftjs/core'
 import React from 'react'
 
-import { PaddingsControl, StepperField } from '@/shared/ui'
-import { BackgroundControl } from '@/shared/ui/BackgroundControl'
-import { RadiusField } from '@/shared/ui/RadiusField'
+import { BackgroundControl, PaddingsControl, RadiusField, StepperField } from '@/shared/ui'
 
 import { MjmlBlock } from '../MjmlBlock'
 
 import type { MjmlSectionProps } from './MjmlSection.types'
+import {
+	getAvailableWidth as calcAvailableWidth,
+	getCurrentPercents,
+	percentToPx,
+	proportionalResize,
+	pxToPercent,
+	toPx
+} from './sectionLayout'
 
 // Пропсы дочернего блока
 interface MjmlBlockProps {
@@ -51,23 +57,68 @@ export const MjmlSectionSettings: React.FC = () => {
 	const canAdd = childNodes.length < maxCols
 	const canRemove = childNodes.length > minCols
 
-	/** Текущая ширина колонки в px */
+	const gap = props.gap ?? 20
+	const paddingTop = props.paddingTop ?? '20px'
+	const paddingRight = props.paddingRight ?? '20px'
+	const paddingBottom = props.paddingBottom ?? '20px'
+	const paddingLeft = props.paddingLeft ?? '20px'
+	const borderRadius = props.borderRadius ?? '0px'
+	const containersBackground = props.containersBackground ?? 'transparent'
+	// const hasBgImage = !!props.hasBgImage
+
+	/** Доступная ширина под колонки */
+	const getAvailableWidth = React.useCallback(() => {
+		return calcAvailableWidth(
+			emailWidth,
+			paddingLeft,
+			paddingRight,
+			Number(gap),
+			Math.max(1, childNodes.length)
+		)
+	}, [emailWidth, paddingLeft, paddingRight, gap, childNodes.length])
+
+	/** Чтение процента конкретной колонки (может быть undefined, тогда равномерно) */
+	const readPercent = React.useCallback(
+		(id: string): number | undefined => {
+			const n = query.node(id).get() as Node
+			const val = (n.data.props as Partial<MjmlBlockProps>)?.widthPercent
+			return typeof val === 'number' && isFinite(val) ? val : undefined
+		},
+		[query]
+	)
+
+	/** Текущая ширина колонки в px (из % относительно доступной ширины) */
 	const getChildWidthPx = (childId: string): number => {
-		const n = query.node(childId).get() as Node
-		const { widthPercent } = (n.data.props as Partial<MjmlBlockProps>) ?? {}
-		const pct =
-			typeof widthPercent === 'number' && isFinite(widthPercent)
-				? widthPercent
-				: 100 / Math.max(1, childNodes.length)
-		return Math.round((pct / 100) * emailWidth)
+		const av = getAvailableWidth()
+		if (av <= 0) return 0
+
+		const ids = childNodes.map(String)
+		const percents = getCurrentPercents(ids, readPercent)
+		const idx = ids.findIndex(id => id === String(childId))
+		const pct = percents[idx] ?? 100 / Math.max(1, ids.length)
+
+		return percentToPx(pct, av)
 	}
 
-	/** Установить ширину колонки в px (пересчёт в %) */
+	/** Установить ширину колонки в px: считаем новый % и пропорционально масштабируем остальных */
 	const setChildWidthPx = (childId: string, px: number) => {
-		const pct = Math.max(0, Math.min(100, (px / emailWidth) * 100))
-		actions.setProp(childId, (p: unknown) => {
-			const props = p as MjmlBlockProps
-			props.widthPercent = Math.round(pct)
+		const av = getAvailableWidth()
+		if (av <= 0) return
+		const newPct = pxToPercent(px, av)
+
+		// получаем новые проценты для всех колонок
+		const nextPercents = proportionalResize(
+			childNodes.map(String),
+			String(childId),
+			newPct,
+			readPercent
+		)
+
+		// применяем к craft-нодам
+		childNodes.forEach((cid, i) => {
+			actions.setProp(String(cid), (p: unknown) => {
+				;(p as MjmlBlockProps).widthPercent = nextPercents[i]
+			})
 		})
 	}
 
@@ -100,14 +151,7 @@ export const MjmlSectionSettings: React.FC = () => {
 		if (afterIds.length) redistributeEven(afterIds)
 	}
 
-	const gap = props.gap ?? 20
-	const paddingTop = props.paddingTop ?? '20px'
-	const paddingRight = props.paddingRight ?? '20px'
-	const paddingBottom = props.paddingBottom ?? '20px'
-	const paddingLeft = props.paddingLeft ?? '20px'
-	const borderRadius = props.borderRadius ?? '0px'
-	const containersBackground = props.containersBackground ?? 'transparent'
-	// const hasBgImage = !!props.hasBgImage
+	const availableWidth = getAvailableWidth()
 
 	return (
 		<div className='space-y-5'>
@@ -151,7 +195,7 @@ export const MjmlSectionSettings: React.FC = () => {
 							<StepperField
 								value={String(getChildWidthPx(String(cid)))}
 								min={0}
-								max={emailWidth}
+								max={availableWidth}
 								step={10}
 								onChange={(n: number) => setChildWidthPx(String(cid), n)}
 							/>
@@ -192,21 +236,21 @@ export const MjmlSectionSettings: React.FC = () => {
 
 			{/* Фоновое изображение*/}
 			{/* <div className='flex items-center justify-between'>
-				<Text size='s' className='text-gray-700'>
-					Фоновое изображение
-				</Text>
-				<Switch
-					checked={hasBgImage}
-					onChange={e =>
-						actions.setProp(id, (p: MjmlSectionProps) => {
-							p.hasBgImage = e.target.checked
-							if (!e.target.checked) p.bgImageUrl = null
-						})
-					}
-					size='m'
-					view='primary'
-				/>
-			</div> */}
+        <Text size='s' className='text-gray-700'>
+          Фоновое изображение
+        </Text>
+        <Switch
+          checked={hasBgImage}
+          onChange={e =>
+            actions.setProp(id, (p: MjmlSectionProps) => {
+              p.hasBgImage = e.target.checked
+              if (!e.target.checked) p.bgImageUrl = null
+            })
+          }
+          size='m'
+          view='primary'
+        />
+      </div> */}
 
 			{/* Радиус скругления */}
 			<RadiusField
@@ -234,6 +278,13 @@ export const MjmlSectionSettings: React.FC = () => {
 						})
 					}
 				/>
+			</div>
+
+			{/* Подсказка */}
+			<div className='text-xs text-gray-400'>
+				Доступная ширина: {availableWidth}px = письмо ({emailWidth}px) − л/п паддинги (
+				{toPx(paddingLeft)}px, {toPx(paddingRight)}px) − отступы между контейнерами (
+				{Math.max(0, childNodes.length - 1)} × {gap}px).
 			</div>
 		</div>
 	)
