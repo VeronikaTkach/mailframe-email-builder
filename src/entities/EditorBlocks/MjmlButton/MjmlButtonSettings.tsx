@@ -1,19 +1,16 @@
-import type { IconComponent } from '@consta/icons/Icon'
-import { IconAlignBlocksLeft } from '@consta/icons/IconAlignBlocksLeft'
-import { IconAlignBlocksRight } from '@consta/icons/IconAlignBlocksRight'
 import { Text as CUIText } from '@consta/uikit/Text'
 import { TextField } from '@consta/uikit/TextField'
 import { useNode } from '@craftjs/core'
 import React from 'react'
 
 import { AlignButtons } from '@/shared/ui/AlignButtons/AlignButtons'
-import type { AlignOption } from '@/shared/ui/AlignButtons/alignOptions.types'
 import { PaddingsControl } from '@/shared/ui/PaddingControl'
 import { RadiusField } from '@/shared/ui/RadiusField'
 import { StepperField } from '@/shared/ui/StepperField'
 
+import { ALIGN_OPTIONS } from '../constants.editor'
+
 import type { MjmlButtonProps } from './MjmlButton.types'
-import { IconAlignBlocksMid } from '@/shared'
 
 export const MjmlButtonSettings: React.FC = () => {
 	const {
@@ -29,12 +26,6 @@ export const MjmlButtonSettings: React.FC = () => {
 	const [heightInput, setHeightInput] = React.useState(
 		props.height === 'auto' ? '' : String(props.height || '').replace(/px$/, '')
 	)
-
-	const alignOptions: AlignOption[] = [
-		{ Icon: IconAlignBlocksLeft as IconComponent, value: 'left' },
-		{ Icon: IconAlignBlocksMid as IconComponent, value: 'center' },
-		{ Icon: IconAlignBlocksRight as IconComponent, value: 'right' }
-	]
 
 	return (
 		<div className='space-y-4'>
@@ -162,7 +153,7 @@ export const MjmlButtonSettings: React.FC = () => {
 					Выравнивание
 				</CUIText>
 				<AlignButtons
-					options={alignOptions}
+					options={ALIGN_OPTIONS}
 					value={props.align}
 					onChange={newValue =>
 						setProp((p: MjmlButtonProps) => {

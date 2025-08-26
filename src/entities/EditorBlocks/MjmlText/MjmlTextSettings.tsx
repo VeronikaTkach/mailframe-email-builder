@@ -1,6 +1,3 @@
-import { IconAlignCenter } from '@consta/icons/IconAlignCenter'
-import { IconAlignLeft } from '@consta/icons/IconAlignLeft'
-import { IconAlignRight } from '@consta/icons/IconAlignRight'
 import { Button } from '@consta/uikit/Button'
 import { Select } from '@consta/uikit/Select'
 import { Text as CUIText } from '@consta/uikit/Text'
@@ -8,6 +5,8 @@ import { useNode } from '@craftjs/core'
 import React from 'react'
 
 import { PaddingsControl, StepperField } from '@/shared/ui'
+
+import { ALIGN_OPTIONS_TEXT } from '../constants.editor'
 
 import { LinkInsert } from './LinkInsert'
 import type { MjmlTextProps } from './MjmlText.types'
@@ -60,24 +59,6 @@ export const MjmlTextSettings: React.FC = () => {
 		{ label: 'Verdana', value: 'Verdana' },
 		{ label: 'Tahoma', value: 'Tahoma' },
 		{ label: 'Courier New', value: 'Courier New' }
-	]
-
-	const alignOptions = [
-		{
-			icon: IconAlignLeft,
-			value: 'left',
-			title: 'Влево'
-		},
-		{
-			icon: IconAlignCenter,
-			value: 'center',
-			title: 'По центру'
-		},
-		{
-			icon: IconAlignRight,
-			value: 'right',
-			title: 'Вправо'
-		}
 	]
 
 	return (
@@ -184,7 +165,7 @@ export const MjmlTextSettings: React.FC = () => {
 					Выравнивание
 				</CUIText>
 				<div className='flex w-fit gap-3.5'>
-					{alignOptions.map(align => (
+					{ALIGN_OPTIONS_TEXT.map(align => (
 						<Button
 							key={align.value}
 							view={props.textAlign === align.value ? 'primary' : 'ghost'}
@@ -196,7 +177,7 @@ export const MjmlTextSettings: React.FC = () => {
 									props.textAlign = align.value
 								})
 							}
-							iconLeft={align.icon}
+							iconLeft={align.Icon}
 							label=''
 							title={align.title}
 						/>

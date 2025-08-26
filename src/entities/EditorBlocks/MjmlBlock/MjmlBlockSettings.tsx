@@ -1,6 +1,3 @@
-import type { IconComponent } from '@consta/icons/Icon'
-import { IconAlignBlocksLeft } from '@consta/icons/IconAlignBlocksLeft'
-import { IconAlignBlocksRight } from '@consta/icons/IconAlignBlocksRight'
 import { Text } from '@consta/uikit/Text'
 import { useNode } from '@craftjs/core'
 import React from 'react'
@@ -9,8 +6,9 @@ import { AlignButtons, PaddingsControl, StepperField } from '@/shared/ui'
 import { BackgroundControl } from '@/shared/ui/BackgroundControl'
 import { RadiusField } from '@/shared/ui/RadiusField'
 
+import { ALIGN_OPTIONS } from '../constants.editor'
+
 import type { MjmlBlockProps } from './MjmlBlock.types'
-import { IconAlignBlocksMid } from '@/shared'
 
 export const MjmlBlockSettings: React.FC = () => {
 	const {
@@ -81,12 +79,6 @@ export const MjmlBlockSettings: React.FC = () => {
 		if (e.key === 'Enter') handleHeightBlur()
 	}
 
-	const alignOptions = [
-		{ Icon: IconAlignBlocksLeft as IconComponent, value: 'left' as const },
-		{ Icon: IconAlignBlocksMid as IconComponent, value: 'center' as const },
-		{ Icon: IconAlignBlocksRight as IconComponent, value: 'right' as const }
-	]
-
 	return (
 		<div className='flex flex-col gap-6'>
 			{/* Фон блока */}
@@ -156,7 +148,7 @@ export const MjmlBlockSettings: React.FC = () => {
 					Выравнивание
 				</Text>
 				<AlignButtons
-					options={alignOptions}
+					options={ALIGN_OPTIONS}
 					value={align}
 					onChange={val =>
 						setProp((p: MjmlBlockProps) => {

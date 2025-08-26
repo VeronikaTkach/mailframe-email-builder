@@ -1,7 +1,4 @@
-import type { IconComponent } from '@consta/icons/Icon'
 import { IconAdd } from '@consta/icons/IconAdd'
-import { IconAlignBlocksLeft } from '@consta/icons/IconAlignBlocksLeft'
-import { IconAlignBlocksRight } from '@consta/icons/IconAlignBlocksRight'
 import { Button } from '@consta/uikit/Button'
 import { Text as CUIText } from '@consta/uikit/Text'
 import { TextField } from '@consta/uikit/TextField'
@@ -20,25 +17,22 @@ import * as React from 'react'
 import { useFileUpload } from '@/shared/lib/UploadFile'
 import { startFileSelectionHelper } from '@/shared/lib/startFileSelectionHelper'
 import type { SelectedFileData } from '@/shared/types'
-import {
-	AlignButtons,
-	type AlignOption,
-	ImageUpload,
-	PaddingsControl,
-	StepperField
-} from '@/shared/ui'
+import { AlignButtons, ImageUpload, PaddingsControl, StepperField } from '@/shared/ui'
 import { BackgroundControl } from '@/shared/ui/BackgroundControl'
+
+import {
+	ALIGN_OPTIONS,
+	DEFAULT_SOCIAL_ICON,
+	MAX_ICON_SIZE,
+	MIN_ICON_SIZE
+} from '../constants.editor'
 
 import type { MjmlSocialBlockProps, SocialItem } from './MjmlSocialBlock.types'
 import { SortableSocialItem } from './SortableSocialItem'
-import { IconAlignBlocksMid } from '@/shared'
 
 interface MjmlSocialBlockSettingsProps {
 	startFileSelection?: (callback: (file: SelectedFileData) => void) => void
 }
-
-const DEFAULT_SOCIAL_ICON =
-	'https://steamuserimages-a.akamaihd.net/ugc/2079019457927111911/45068F1A462AF6EB757ADABDD621AB5FDE49E38E/?imw=512&imh=512&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=true'
 
 const makeItem = (): SocialItem => ({
 	id: Math.random().toString(36).slice(2),
@@ -47,15 +41,6 @@ const makeItem = (): SocialItem => ({
 	src: DEFAULT_SOCIAL_ICON,
 	alt: ''
 })
-
-const alignOptions: AlignOption[] = [
-	{ Icon: IconAlignBlocksLeft as IconComponent, value: 'left' },
-	{ Icon: IconAlignBlocksMid as IconComponent, value: 'center' },
-	{ Icon: IconAlignBlocksRight as IconComponent, value: 'right' }
-]
-
-const MIN_ICON_SIZE = 8
-const MAX_ICON_SIZE = 64
 
 export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = ({
 	startFileSelection
@@ -435,7 +420,7 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 					Выравнивание
 				</CUIText>
 				<AlignButtons
-					options={alignOptions}
+					options={ALIGN_OPTIONS}
 					value={align}
 					onChange={newAlign =>
 						setProp((p: MjmlSocialBlockProps) => {

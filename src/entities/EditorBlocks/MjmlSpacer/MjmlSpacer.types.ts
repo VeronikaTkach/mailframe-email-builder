@@ -1,12 +1,4 @@
-import type { IconComponent } from '@consta/icons/Icon'
-
 import type { Align } from '@/shared/types/align'
-
-export type AlignOption = {
-	Icon: IconComponent
-	value: Align
-	title: string
-}
 
 export type LineStyleOption = {
 	label: string

@@ -1,8 +1,4 @@
-import { IconAlignCenter } from '@consta/icons/IconAlignCenter'
-import { IconAlignLeft } from '@consta/icons/IconAlignLeft'
-import { IconAlignRight } from '@consta/icons/IconAlignRight'
 // import { IconMaxHeight } from '@consta/icons/IconMaxHeight'
-import { IconRemove } from '@consta/icons/IconRemove'
 import { Button } from '@consta/uikit/Button'
 import { Text as CUIText } from '@consta/uikit/Text'
 import { useNode } from '@craftjs/core'
@@ -11,21 +7,9 @@ import React from 'react'
 import { AlignButtons, PaddingsControl, StepperField } from '@/shared/ui'
 import { BackgroundControl } from '@/shared/ui/BackgroundControl'
 
-import type { AlignOption, MjmlSpacerProps } from './MjmlSpacer.types'
-// import { IconDash, IconDots, IconLine } from '@/shared'
-import { IconDash, IconDots } from '@/shared'
+import { ALIGN_OPTIONS_TEXT, LINE_STYLE_OPTIONS } from '../constants.editor'
 
-const lineStyleOptions = [
-	{ icon: IconRemove, value: 'solid' as const },
-	{ icon: IconDash, value: 'dashed' as const },
-	{ icon: IconDots, value: 'dotted' as const }
-]
-
-const alignOptions: AlignOption[] = [
-	{ Icon: IconAlignLeft, value: 'left', title: 'Влево' },
-	{ Icon: IconAlignCenter, value: 'center', title: 'По центру' },
-	{ Icon: IconAlignRight, value: 'right', title: 'Вправо' }
-]
+import type { MjmlSpacerProps } from './MjmlSpacer.types'
 
 export const MjmlSpacerSettings: React.FC = () => {
 	const {
@@ -173,7 +157,7 @@ export const MjmlSpacerSettings: React.FC = () => {
 						Тип линии
 					</CUIText>
 					<div className='flex gap-3.5'>
-						{lineStyleOptions.map(opt => (
+						{LINE_STYLE_OPTIONS.map(opt => (
 							<Button
 								key={opt.value}
 								iconLeft={opt.icon}
@@ -233,7 +217,7 @@ export const MjmlSpacerSettings: React.FC = () => {
 						Выравнивание
 					</CUIText>
 					<AlignButtons
-						options={alignOptions}
+						options={ALIGN_OPTIONS_TEXT}
 						value={align}
 						onChange={val =>
 							setProp((p: MjmlSpacerProps) => {

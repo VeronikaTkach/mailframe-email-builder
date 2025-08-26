@@ -1,6 +1,3 @@
-import type { IconComponent } from '@consta/icons/Icon'
-import { IconAlignBlocksLeft } from '@consta/icons/IconAlignBlocksLeft'
-import { IconAlignBlocksRight } from '@consta/icons/IconAlignBlocksRight'
 import { Text } from '@consta/uikit/Text'
 import { TextField } from '@consta/uikit/TextField'
 import { useNode } from '@craftjs/core'
@@ -10,29 +7,20 @@ import { useFileUpload } from '@/shared/lib/UploadFile'
 import { startFileSelectionHelper } from '@/shared/lib/startFileSelectionHelper'
 import type { SelectedFileData } from '@/shared/types'
 import { AlignButtons } from '@/shared/ui/AlignButtons/AlignButtons'
-import type { AlignOption } from '@/shared/ui/AlignButtons/alignOptions.types'
 import { ImagePreviewWithActions } from '@/shared/ui/ImagePreviewWithActions'
 import { ImageUpload } from '@/shared/ui/ImageUpload'
 import { PaddingsControl } from '@/shared/ui/PaddingControl'
 import { RadiusField } from '@/shared/ui/RadiusField'
 import { StepperField } from '@/shared/ui/StepperField'
 
+import { ALIGN_OPTIONS, DEFAULT_IMAGE } from '../constants.editor'
+
 import type { MjmlImageProps } from './MjmlImage.types'
-import { IconAlignBlocksMid } from '@/shared'
 
 interface MjmlImageSettingsProps {
 	startFileSelection?: (callback: (file: SelectedFileData) => void) => void
 	formatFileSize?: (bytes: number) => string
 }
-
-const DEFAULT_IMAGE =
-	'https://steamuserimages-a.akamaihd.net/ugc/2079019457927111911/45068F1A462AF6EB757ADABDD621AB5FDE49E38E/?imw=512&imh=512&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=true'
-
-const alignOptions: AlignOption[] = [
-	{ Icon: IconAlignBlocksLeft as IconComponent, value: 'left' },
-	{ Icon: IconAlignBlocksMid as IconComponent, value: 'center' },
-	{ Icon: IconAlignBlocksRight as IconComponent, value: 'right' }
-]
 
 export const MjmlImageSettings: React.FC<MjmlImageSettingsProps> = ({
 	startFileSelection,
@@ -203,7 +191,7 @@ export const MjmlImageSettings: React.FC<MjmlImageSettingsProps> = ({
 					Выравнивание
 				</Text>{' '}
 				<AlignButtons
-					options={alignOptions}
+					options={ALIGN_OPTIONS}
 					value={align}
 					onChange={newAlign => setProp((props: MjmlImageProps) => (props.align = newAlign))}
 				/>
