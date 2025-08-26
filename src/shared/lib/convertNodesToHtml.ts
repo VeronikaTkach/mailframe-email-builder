@@ -424,11 +424,6 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
   `
 		}
 
-		// case 'MjmlSocialElement':
-		// 	return `<a href="${props.href}" target="_blank" style="display: inline-block;">
-		//       <img src="${props.src}" alt="${props.alt}" style="width: 32px;" />
-		//     </a>`
-
 		case 'MjmlHtml': {
 			const rawHtmlContent = props.html || '<div>Текстовый редактор</div>'
 			const htmlContent = inlineEmailTablesAndImages(ensureAnchorTargets(rawHtmlContent))

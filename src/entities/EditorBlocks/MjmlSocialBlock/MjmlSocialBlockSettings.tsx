@@ -274,6 +274,9 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 		if (e.key === 'Enter') handleSizeBlur()
 	}
 
+	const urlValue = selected?.href ?? ''
+	const isUrlEmpty = urlValue.trim().length === 0
+
 	return (
 		<div className='space-y-4'>
 			{/* Добавить соцсеть */}
@@ -315,7 +318,7 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 							URL <span className='text-red-500'>*</span>
 						</CUIText>
 						<TextField
-							value={selected?.href ?? ''}
+							value={urlValue}
 							onChange={value =>
 								setProp((p: MjmlSocialBlockProps) => {
 									if (safeIndex < 0 || !p.items?.[safeIndex]) return
@@ -324,8 +327,11 @@ export const MjmlSocialBlockSettings: React.FC<MjmlSocialBlockSettingsProps> = (
 							}
 							size='s'
 							view='clear'
-							className='rounded-lg bg-[#F3F5F7] pl-[15px]'
+							className={`rounded-lg bg-[#F3F5F7] pl-[15px] ${
+								isUrlEmpty ? 'outline outline-1 outline-[#F33]' : ''
+							}`}
 							placeholder='Введите ссылку'
+							aria-invalid={isUrlEmpty}
 						/>
 					</div>
 
