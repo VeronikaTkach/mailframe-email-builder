@@ -348,10 +348,11 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 		}
 
 		case 'MjmlSpacer': {
-			const mode = props.mode || 'space'
+			// const mode = props.mode || 'space'
 			const thickness = props.thickness || '2px'
 			const width = (props.width ?? 'auto') === 'auto' ? '100%' : props.width
-			const color = props.color || '#dddddd'
+			const color =
+				typeof props.color === 'string' && props.color.trim() ? props.color.trim() : '#FFFFFF'
 			const lineStyleVal = (props.lineStyle && props.lineStyle.value) || props.lineStyle || 'solid'
 			const align = props.align || 'left'
 			const background = props.background ?? '#FFFFFF'
@@ -361,10 +362,10 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			const wrapperOpen = `<div style="background:${background};${paddingStyles}text-align:${align};">`
 			const wrapperClose = `</div>`
 
-			if (mode === 'space') {
-				const h = thickness && thickness !== 'auto' ? thickness : '0px'
-				return `${wrapperOpen}<div style="height:${h};"></div>${wrapperClose}`
-			}
+			// if (mode === 'space') {
+			// 	const h = thickness && thickness !== 'auto' ? thickness : '0px'
+			// 	return `${wrapperOpen}<div style="height:${h};"></div>${wrapperClose}`
+			// }
 
 			const line = `<div style="display:inline-block;width:${width};border-bottom:${thickness} ${lineStyleVal} ${color};"></div>`
 			return `${wrapperOpen}${line}${wrapperClose}`

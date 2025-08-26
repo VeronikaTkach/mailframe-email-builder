@@ -4,16 +4,16 @@ import type { MjmlSpacerProps } from './MjmlSpacer.types'
 import { MjmlSpacerSettings } from './MjmlSpacerSettings'
 
 export const MjmlSpacer = ({
-	mode = 'space',
+	// mode = 'space',
 	thickness = '2px',
 	width = 'auto',
 	lineStyle = { label: 'Сплошная', value: 'solid' },
 	color = '#dddddd',
 	align = 'left',
-	background = '#FFFFFF',
-	paddingTop = '0px',
+	background = 'transparent',
+	paddingTop = '10px',
 	paddingRight = '0px',
-	paddingBottom = '0px',
+	paddingBottom = '10px',
 	paddingLeft = '0px'
 }: MjmlSpacerProps) => {
 	const {
@@ -28,19 +28,19 @@ export const MjmlSpacer = ({
 		paddingLeft
 	}
 
-	if (mode === 'space') {
-		return (
-			<div
-				ref={ref => {
-					if (ref) connect(drag(ref))
-				}}
-				style={{
-					...wrapperStyle,
-					height: thickness
-				}}
-			/>
-		)
-	}
+	// if (mode === 'space') {
+	// 	return (
+	// 		<div
+	// 			ref={ref => {
+	// 				if (ref) connect(drag(ref))
+	// 			}}
+	// 			style={{
+	// 				...wrapperStyle,
+	// 				height: thickness
+	// 			}}
+	// 		/>
+	// 	)
+	// }
 
 	// mode === 'line'
 	return (
@@ -75,12 +75,12 @@ MjmlSpacer.craft = {
 		width: 'auto',
 		thickness: '2px',
 		lineStyle: { label: 'Сплошная', value: 'solid' },
-		color: '#dddddd',
+		color: '#FFFFFF',
 		align: 'left',
-		background: '#FFFFFF',
-		paddingTop: '0px',
+		background: 'transparent',
+		paddingTop: '10px',
 		paddingRight: '0px',
-		paddingBottom: '0px',
+		paddingBottom: '10px',
 		paddingLeft: '0px'
 	},
 	related: {
