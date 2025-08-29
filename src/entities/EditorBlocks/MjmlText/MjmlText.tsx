@@ -120,7 +120,7 @@ export const MjmlText = ({
 	}, [active])
 
 	return (
-		<div ref={wrapperRef}>
+		<div ref={wrapperRef} style={{ paddingLeft: '10px' }}>
 			<div
 				ref={editorRef}
 				style={sharedStyles}
