@@ -13,6 +13,19 @@ const toPx = (v?: string | number): number => {
 	return m ? Math.max(0, Math.round(parseFloat(m[1]))) : 0
 }
 
+// добавление паддингов для меню
+const addPx = (value?: string | number, addPxVal: number = 10): string => {
+	if (value == null || value === '') return `${addPxVal}px`
+	if (typeof value === 'number') return `${Math.max(0, Math.round(value + addPxVal))}px`
+	const s = String(value).trim()
+	const pxMatch = /^(-?\d+(?:\.\d+)?)px$/i.exec(s)
+	if (pxMatch) {
+		const base = parseFloat(pxMatch[1])
+		return `${Math.max(0, Math.round(base + addPxVal))}px`
+	}
+	return `calc(${s} + ${addPxVal}px)`
+}
+
 export const MjmlBlock = ({
 	children,
 	style = {},
@@ -38,12 +51,13 @@ export const MjmlBlock = ({
 
 	const widthPct = clamp(widthPercent ?? 100, 0, 100)
 
+	// ваша логика выравнивания (с учётом отрицательного отступа слева для left)
 	const alignMargins: Pick<React.CSSProperties, 'marginLeft' | 'marginRight'> =
 		align === 'center'
 			? { marginLeft: 'auto', marginRight: 'auto' }
 			: align === 'right'
 				? { marginLeft: 'auto', marginRight: '0px' }
-				: { marginLeft: '0px', marginRight: 'auto' }
+				: { marginLeft: '-20px', marginRight: 'auto' }
 
 	const ptNum = toPx(paddingTop ?? (style.paddingTop as string | number | undefined))
 	const pbNum = toPx(paddingBottom ?? (style.paddingBottom as string | number | undefined))
@@ -83,19 +97,40 @@ export const MjmlBlock = ({
 		}
 	}, [verticalPadding, children])
 
-	const resolvedStyle: React.CSSProperties = {
+	// базовые значения паддингов слева/справа из пропсов или style
+	const basePL = paddingLeft ?? (style.paddingLeft as string | number | undefined)
+	const basePR = paddingRight ?? (style.paddingRight as string | number | undefined)
+
+	// к базовым паддингам добавляем +20px с каждой стороны (прозрачные области)
+	const resolvedPaddingLeft = addPx(basePL, 20)
+	const resolvedPaddingRight = addPx(basePR, 20)
+
+	const outerStyle: React.CSSProperties = {
 		...style,
-		background: background ?? (style.background as string) ?? 'transparent',
+		background: 'transparent',
 		width: `${widthPct}%`,
 		height: 'auto',
 		minHeight: `${minHeightPx}px`,
 		...alignMargins,
+		paddingTop: '0px',
+		paddingRight: resolvedPaddingRight,
+		paddingBottom: '0px',
+		paddingLeft: resolvedPaddingLeft,
+		boxSizing: 'content-box',
+		borderRadius: borderRadius ?? (style.borderRadius as string) ?? '0px'
+	}
+
+	const innerStyle: React.CSSProperties = {
+		width: '100%',
+		minHeight: 0,
+		boxSizing: 'border-box',
+		background: background ?? (style.background as string) ?? 'transparent',
 		paddingTop: paddingTop ?? (style.paddingTop as string) ?? '0px',
-		paddingRight: paddingRight ?? (style.paddingRight as string) ?? '0px',
 		paddingBottom: paddingBottom ?? (style.paddingBottom as string) ?? '0px',
-		paddingLeft: paddingLeft ?? (style.paddingLeft as string) ?? '0px',
+		paddingLeft: 0,
+		paddingRight: 0,
 		borderRadius: borderRadius ?? (style.borderRadius as string) ?? '0px',
-		boxSizing: 'border-box'
+		display: 'flow-root'
 	}
 
 	return (
@@ -105,19 +140,20 @@ export const MjmlBlock = ({
 				outerRef.current = node
 				if (node) connect(drag(node))
 			}}
-			style={resolvedStyle}
+			style={outerStyle}
 		>
-			<div
-				ref={contentRef}
-				style={{
-					width: '100%',
-					minHeight: 0,
-					boxSizing: 'border-box',
-					borderRadius: '0px',
-					display: 'flow-root'
-				}}
-			>
-				{children}
+			<div style={innerStyle}>
+				<div
+					ref={contentRef}
+					style={{
+						width: '100%',
+						minHeight: 0,
+						boxSizing: 'border-box',
+						display: 'flow-root'
+					}}
+				>
+					{children}
+				</div>
 			</div>
 		</div>
 	)
