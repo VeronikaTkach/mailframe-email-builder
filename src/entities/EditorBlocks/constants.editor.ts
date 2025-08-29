@@ -37,3 +37,8 @@ export const DEFAULT_SOCIAL_ICON =
 
 export const DEFAULT_IMAGE =
 	'https://steamuserimages-a.akamaihd.net/ugc/2079019457927111911/45068F1A462AF6EB757ADABDD621AB5FDE49E38E/?imw=512&imh=512&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=true'
+
+export const DEFAULT_FONT_SIZE_PX = 14
+export const DEFAULT_LINE_HEIGHT = 1.5
+export const LINE_HEIGHT_STEP = 0.1
+export const LINE_HEIGHT_MIN = 0.8

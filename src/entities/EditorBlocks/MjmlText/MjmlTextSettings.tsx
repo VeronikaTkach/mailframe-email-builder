@@ -10,6 +10,7 @@ import { ALIGN_OPTIONS_TEXT } from '../constants.editor'
 
 import { LinkInsert } from './LinkInsert'
 import type { MjmlTextProps } from './MjmlText.types'
+import { LineHeightControl } from '@/entities/EditorBlocks/MjmlText/ui/LineHeightControl'
 
 const textStyleOptions: {
 	key: keyof Pick<MjmlTextProps, 'fontWeight' | 'fontStyle' | 'textDecoration'>
@@ -185,22 +186,16 @@ export const MjmlTextSettings: React.FC = () => {
 				</div>
 			</div>
 
-			{/* Интервал */}
-			<div className='flex items-center justify-between'>
-				<CUIText size='s' weight='light' className='mb-1 text-gray-500'>
-					Интервал
-				</CUIText>
-				<StepperField
-					label=''
-					value={props.lineHeight === 'auto' ? '' : String(props.lineHeight).replace(/px$/, '')}
-					onChange={n =>
-						setProp((props: { lineHeight: string }) => {
-							props.lineHeight = n ? `${n}px` : 'auto'
-						})
-					}
-					placeholder='auto'
-				/>
-			</div>
+			{/* Интервал (межстрочное расстояние) */}
+			<LineHeightControl
+				value={props.lineHeight}
+				fontSize={props.fontSize}
+				onChange={next =>
+					setProp((p: { lineHeight: string }) => {
+						p.lineHeight = next
+					})
+				}
+			/>
 
 			{/* Цвет текста */}
 			<div className='flex items-center justify-between'>
