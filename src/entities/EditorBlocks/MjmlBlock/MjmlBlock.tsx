@@ -13,6 +13,19 @@ const toPx = (v?: string | number): number => {
 	return m ? Math.max(0, Math.round(parseFloat(m[1]))) : 0
 }
 
+// добавление паддингов для меню
+const addPx = (value?: string | number, addPxVal: number = 10): string => {
+	if (value == null || value === '') return `${addPxVal}px`
+	if (typeof value === 'number') return `${Math.max(0, Math.round(value + addPxVal))}px`
+	const s = String(value).trim()
+	const pxMatch = /^(-?\d+(?:\.\d+)?)px$/i.exec(s)
+	if (pxMatch) {
+		const base = parseFloat(pxMatch[1])
+		return `${Math.max(0, Math.round(base + addPxVal))}px`
+	}
+	return `calc(${s} + ${addPxVal}px)`
+}
+
 export const MjmlBlock = ({
 	children,
 	style = {},
@@ -43,7 +56,7 @@ export const MjmlBlock = ({
 			? { marginLeft: 'auto', marginRight: 'auto' }
 			: align === 'right'
 				? { marginLeft: 'auto', marginRight: '0px' }
-				: { marginLeft: '0px', marginRight: 'auto' }
+				: { marginLeft: '-20px', marginRight: 'auto' }
 
 	const ptNum = toPx(paddingTop ?? (style.paddingTop as string | number | undefined))
 	const pbNum = toPx(paddingBottom ?? (style.paddingBottom as string | number | undefined))
@@ -83,6 +96,14 @@ export const MjmlBlock = ({
 		}
 	}, [verticalPadding, children])
 
+	// базовые значения паддингов слева/справа из пропсов или style
+	const basePL = paddingLeft ?? (style.paddingLeft as string | number | undefined)
+	const basePR = paddingRight ?? (style.paddingRight as string | number | undefined)
+
+	// к базовым паддингам добавляем +20px с каждой стороны
+	const resolvedPaddingLeft = addPx(basePL, 20)
+	const resolvedPaddingRight = addPx(basePR, 20)
+
 	const resolvedStyle: React.CSSProperties = {
 		...style,
 		background: background ?? (style.background as string) ?? 'transparent',
@@ -91,11 +112,13 @@ export const MjmlBlock = ({
 		minHeight: `${minHeightPx}px`,
 		...alignMargins,
 		paddingTop: paddingTop ?? (style.paddingTop as string) ?? '0px',
-		paddingRight: paddingRight ?? (style.paddingRight as string) ?? '0px',
+		paddingRight: resolvedPaddingRight,
 		paddingBottom: paddingBottom ?? (style.paddingBottom as string) ?? '0px',
-		paddingLeft: paddingLeft ?? (style.paddingLeft as string) ?? '0px',
+		paddingLeft: resolvedPaddingLeft,
 		borderRadius: borderRadius ?? (style.borderRadius as string) ?? '0px',
-		boxSizing: 'border-box'
+		boxSizing: 'content-box',
+		backgroundClip: 'content-box',
+		backgroundOrigin: 'content-box'
 	}
 
 	return (
