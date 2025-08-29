@@ -493,7 +493,25 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 		case 'MjmlText': {
 			const htmlContent = markdownToHtml(props.text || 'Введите текст...')
 
-			const paddingStyles = `padding-top:${props.paddingTop || '0px'};padding-right:${props.paddingRight || '0px'};padding-bottom:${props.paddingBottom || '0px'};padding-left:${props.paddingLeft || '0px'};`
+			const parsePx = (v?: string) => {
+				if (!v) return 0
+				const m = /^(-?\d+(?:\.\d+)?)px$/i.exec(v.trim())
+				return m ? parseFloat(m[1]) : null
+			}
+
+			const leftPx = parsePx(props.paddingLeft)
+			const paddingLeftComputed =
+				leftPx !== null
+					? `${leftPx + 10}px`
+					: props.paddingLeft
+						? `calc(${props.paddingLeft} + 10px)`
+						: '10px'
+
+			const paddingStyles =
+				`padding-top:${props.paddingTop || '0px'};` +
+				`padding-right:${props.paddingRight || '0px'};` +
+				`padding-bottom:${props.paddingBottom || '0px'};` +
+				`padding-left:${paddingLeftComputed};`
 
 			const containerStyle = `
 				font-size: ${props.fontSize || '14px'};
