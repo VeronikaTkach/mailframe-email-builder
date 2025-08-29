@@ -1,13 +1,13 @@
 import { IconDraggable } from '@consta/icons/IconDraggable'
 import { Text } from '@consta/uikit/Text'
-import { Element, useEditor } from '@craftjs/core'
+import { Element, type NodeId, useEditor } from '@craftjs/core'
 import React from 'react'
 
 import type { ComponentItemProps } from '../model/types'
 
 import { Container, MjmlBlock, MjmlColumn, MjmlSection, MjmlWrapper } from '@/entities/EditorBlocks'
 
-/** Layout-компоненты, которые нельзя заворачивать в MjmlBlock */
+/** Layout-компоненты, которые не оборачиваем в MjmlBlock */
 const LAYOUT_WHITELIST: ReadonlySet<React.ElementType> = new Set([
 	MjmlWrapper,
 	MjmlSection,
@@ -17,18 +17,18 @@ const LAYOUT_WHITELIST: ReadonlySet<React.ElementType> = new Set([
 ])
 
 type MaybeCraftMeta = {
-	craft?: {
-		meta?: {
-			isLayout?: boolean
-		}
-	}
+	craft?: { meta?: { isLayout?: boolean } }
+}
+
+const isLayoutType = (t: React.ElementType | string): boolean => {
+	if (typeof t === 'string') return false
+	const metaIsLayout = (t as MaybeCraftMeta).craft?.meta?.isLayout === true
+	return metaIsLayout || LAYOUT_WHITELIST.has(t)
 }
 
 const resolveType = (el: React.ReactElement): React.ElementType | string => {
 	const props = el.props as Record<string, unknown> | undefined
-	if (props && 'is' in props && props.is) {
-		return props.is as React.ElementType
-	}
+	if (props && 'is' in props && props.is) return props.is as React.ElementType
 	return el.type
 }
 
@@ -48,10 +48,15 @@ const normalizeToPlainElement = (el: React.ReactElement): React.ReactElement => 
 	return el
 }
 
-const isLayoutType = (t: React.ElementType | string): boolean => {
-	if (typeof t === 'string') return false
-	const metaIsLayout = (t as MaybeCraftMeta).craft?.meta?.isLayout === true
-	return metaIsLayout || LAYOUT_WHITELIST.has(t)
+const firstSelectedId = (sel: unknown): NodeId | null => {
+	if (!sel) return null
+	if (typeof sel === 'string') return sel as NodeId
+	if (Array.isArray(sel)) return (sel[0] ?? null) as NodeId | null
+	if (sel instanceof Set) {
+		const arr = Array.from(sel as Set<NodeId>)
+		return arr[0] ?? null
+	}
+	return null
 }
 
 export const ComponentItem: React.FC<ComponentItemProps> = ({
@@ -65,6 +70,23 @@ export const ComponentItem: React.FC<ComponentItemProps> = ({
 }) => {
 	const { connectors } = useEditor()
 
+	const { selectedInsideBlock } = useEditor((state, query) => {
+		const selectedId = firstSelectedId(state.events.selected as unknown)
+		if (!selectedId) return { selectedInsideBlock: false }
+
+		const selectedNode = query.node(selectedId).get()
+		const selectedType = selectedNode?.data.type
+		if (selectedType === MjmlBlock) return { selectedInsideBlock: true }
+
+		try {
+			const ancestors = query.node(selectedId).ancestors()
+			const hasBlockAncestor = ancestors.some(a => query.node(a).get()?.data.type === MjmlBlock)
+			return { selectedInsideBlock: hasBlockAncestor }
+		} catch {
+			return { selectedInsideBlock: false }
+		}
+	})
+
 	const toElement = (): React.ReactElement | null => {
 		if (!component) return null
 		return React.isValidElement(component)
@@ -74,15 +96,19 @@ export const ComponentItem: React.FC<ComponentItemProps> = ({
 
 	const buildFinalElement = (rawEl: React.ReactElement): React.ReactElement => {
 		const resolvedType = resolveType(rawEl)
-		const layout = isLayoutType(resolvedType)
+		const isLayout = isLayoutType(resolvedType)
 		const plain = normalizeToPlainElement(rawEl)
 
-		if (layout) {
+		if (isLayout) {
 			return typeof resolvedType !== 'string' ? (
 				<Element is={resolvedType} {...(plain.props as Record<string, unknown>)} canvas />
 			) : (
 				plain
 			)
+		}
+
+		if (selectedInsideBlock) {
+			return plain
 		}
 
 		return (
@@ -107,8 +133,7 @@ export const ComponentItem: React.FC<ComponentItemProps> = ({
 				if (!ref) return
 				const el = toElement()
 				if (!el) return
-				const finalEl = buildFinalElement(el)
-				connectors.create(ref, finalEl)
+				connectors.create(ref, buildFinalElement(el))
 			}}
 			className='group relative flex h-27 w-27 cursor-pointer flex-col items-center justify-between rounded-xl border border-gray-200 bg-white p-2 transition hover:shadow'
 			onClick={onClick}
