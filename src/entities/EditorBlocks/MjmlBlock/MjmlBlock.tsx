@@ -51,6 +51,7 @@ export const MjmlBlock = ({
 
 	const widthPct = clamp(widthPercent ?? 100, 0, 100)
 
+	// ваша логика выравнивания (с учётом отрицательного отступа слева для left)
 	const alignMargins: Pick<React.CSSProperties, 'marginLeft' | 'marginRight'> =
 		align === 'center'
 			? { marginLeft: 'auto', marginRight: 'auto' }
@@ -100,25 +101,36 @@ export const MjmlBlock = ({
 	const basePL = paddingLeft ?? (style.paddingLeft as string | number | undefined)
 	const basePR = paddingRight ?? (style.paddingRight as string | number | undefined)
 
-	// к базовым паддингам добавляем +20px с каждой стороны
+	// к базовым паддингам добавляем +20px с каждой стороны (прозрачные области)
 	const resolvedPaddingLeft = addPx(basePL, 20)
 	const resolvedPaddingRight = addPx(basePR, 20)
 
-	const resolvedStyle: React.CSSProperties = {
+	const outerStyle: React.CSSProperties = {
 		...style,
-		background: background ?? (style.background as string) ?? 'transparent',
+		background: 'transparent',
 		width: `${widthPct}%`,
 		height: 'auto',
 		minHeight: `${minHeightPx}px`,
 		...alignMargins,
-		paddingTop: paddingTop ?? (style.paddingTop as string) ?? '0px',
+		paddingTop: '0px',
 		paddingRight: resolvedPaddingRight,
-		paddingBottom: paddingBottom ?? (style.paddingBottom as string) ?? '0px',
+		paddingBottom: '0px',
 		paddingLeft: resolvedPaddingLeft,
-		borderRadius: borderRadius ?? (style.borderRadius as string) ?? '0px',
 		boxSizing: 'content-box',
-		backgroundClip: 'content-box',
-		backgroundOrigin: 'content-box'
+		borderRadius: borderRadius ?? (style.borderRadius as string) ?? '0px'
+	}
+
+	const innerStyle: React.CSSProperties = {
+		width: '100%',
+		minHeight: 0,
+		boxSizing: 'border-box',
+		background: background ?? (style.background as string) ?? 'transparent',
+		paddingTop: paddingTop ?? (style.paddingTop as string) ?? '0px',
+		paddingBottom: paddingBottom ?? (style.paddingBottom as string) ?? '0px',
+		paddingLeft: 0,
+		paddingRight: 0,
+		borderRadius: borderRadius ?? (style.borderRadius as string) ?? '0px',
+		display: 'flow-root'
 	}
 
 	return (
@@ -128,19 +140,20 @@ export const MjmlBlock = ({
 				outerRef.current = node
 				if (node) connect(drag(node))
 			}}
-			style={resolvedStyle}
+			style={outerStyle}
 		>
-			<div
-				ref={contentRef}
-				style={{
-					width: '100%',
-					minHeight: 0,
-					boxSizing: 'border-box',
-					borderRadius: '0px',
-					display: 'flow-root'
-				}}
-			>
-				{children}
+			<div style={innerStyle}>
+				<div
+					ref={contentRef}
+					style={{
+						width: '100%',
+						minHeight: 0,
+						boxSizing: 'border-box',
+						display: 'flow-root'
+					}}
+				>
+					{children}
+				</div>
 			</div>
 		</div>
 	)
