@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { toast } from 'sonner'
-
-import { duplicateTemplate } from '@/features/TemplateActions/api'
 
 import { useEditorTemplateStore } from '@/entities/EditorTemplate'
+import { duplicateTemplate } from '@/features/TemplateActions/api'
+import { showCustomToast } from '@/shared/lib'
 
 export const useDuplicateTemplate = () => {
 	const { template } = useEditorTemplateStore()
@@ -11,7 +10,7 @@ export const useDuplicateTemplate = () => {
 
 	const handleDuplicate = async (): Promise<string | null> => {
 		if (!template?.id) {
-			toast.error('ID шаблона не найден.')
+			showCustomToast({description: 'ID шаблона не найден.', type: 'error', title: 'Ошибка'})
 			return null
 		}
 
@@ -20,13 +19,13 @@ export const useDuplicateTemplate = () => {
 		try {
 			const newTemplate = await duplicateTemplate(template.id)
 			if (newTemplate && newTemplate.id) {
-				toast.success('Шаблон успешно скопирован!')
+				showCustomToast({title: 'Шаблон успешно скопирован!', type: 'success',})
 				return newTemplate.id
 			}
-			toast.error('Не удалось получить ID нового шаблона.')
+			showCustomToast({description: 'Не удалось получить ID нового шаблона.', type: 'error', title: 'Ошибка'})
 			return null
 		} catch {
-			toast.error('Произошла ошибка при копировании шаблона.')
+			showCustomToast({description: 'Произошла ошибка при копировании шаблона.', type: 'error', title: 'Ошибка'})
 			return null
 		} finally {
 			setIsLoading(false)

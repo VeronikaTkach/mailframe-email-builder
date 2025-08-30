@@ -32,6 +32,8 @@ export const ActionsMenu = () => {
 				direction='downStartRight'
 				offset='xs'
 				role='menu'
+				className='!rounded-lg !min-w-[280px]'
+				style={{ zIndex: 1000, padding: '16px 2px' }}
 			/>
 
 			<LazyModals />

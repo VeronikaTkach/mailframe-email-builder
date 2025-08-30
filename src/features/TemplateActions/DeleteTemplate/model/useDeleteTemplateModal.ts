@@ -1,14 +1,18 @@
-import { useState } from 'react'
+import { modals } from '@/shared/lib/modals'
+import { useDeleteTemplate } from './useDeleteTemplate'
 
 export const useDeleteTemplateModal = () => {
-	const [isModalOpen, setIsModalOpen] = useState(false)
+	const { handleDelete } = useDeleteTemplate()
 
-	const openModal = () => setIsModalOpen(true)
-	const closeModal = () => setIsModalOpen(false)
+	const openModal = () => {
+		modals.openDeleteModal({
+			title: 'Удаление шаблона',
+			description: 'Вы уверены, что хотите удалить шаблон? Это действие необратимо.',
+			onConfirm: handleDelete,
+		})
+	}
 
 	return {
-		isModalOpen,
 		openModal,
-		closeModal
 	}
 }

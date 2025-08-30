@@ -2,6 +2,7 @@ import type { DragEvent, MouseEvent, RefObject } from 'react'
 
 export type NodeToolbarProps = {
 	deletable: boolean
+	isMjmlBlock: boolean
 	indicatorRef: RefObject<HTMLDivElement | null>
 	dragRef: React.Ref<HTMLButtonElement>
 	onMouseEnter: () => void

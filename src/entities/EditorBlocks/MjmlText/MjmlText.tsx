@@ -77,6 +77,14 @@ export const MjmlText = ({
 		paddingLeft
 	}
 
+	const activeStyles: React.CSSProperties = {
+		...sharedStyles,
+		marginLeft: '-10px',
+		marginRight: '-10px',
+		paddingLeft: `calc(${paddingLeft || '0px'} + 10px)`,
+		paddingRight: `calc(${paddingRight || '0px'} + 10px)`
+	}
+
 	const wrapperRef = useRef<HTMLDivElement | null>(null)
 	const dragHandleRef = useRef<HTMLDivElement | null>(null)
 	const editorRef = useRef<HTMLDivElement | null>(null)
@@ -120,10 +128,18 @@ export const MjmlText = ({
 	}, [active])
 
 	return (
-		<div ref={wrapperRef} style={{ paddingLeft: '10px' }}>
+		<div ref={wrapperRef} style={{
+			paddingLeft: '10px',
+			paddingRight: '10px',
+			boxSizing: 'border-box',
+			overflow: 'visible',
+			wordBreak: 'break-word',
+			overflowWrap: 'anywhere',
+			whiteSpace: 'normal'
+		}}>
 			<div
 				ref={editorRef}
-				style={sharedStyles}
+				style={active ? activeStyles : sharedStyles}
 				contentEditable={!!active}
 				suppressContentEditableWarning
 				onMouseDown={e => active && e.stopPropagation()}

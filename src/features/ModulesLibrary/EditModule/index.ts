@@ -1,2 +1,3 @@
 export { useEditModuleModal } from './model/useEditModuleModal'
-export { EditModuleModal } from './ui/EditModuleModal'
+export { EditModuleForm } from './ui/EditModuleForm'
+

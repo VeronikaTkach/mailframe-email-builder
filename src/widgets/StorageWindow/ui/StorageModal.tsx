@@ -2,10 +2,10 @@ import { Layout } from '@consta/uikit/Layout'
 import { Modal } from '@consta/uikit/Modal'
 import { useLayoutEffect } from 'react'
 
+import { StorageProvider, useStorageStore } from '@/entities/Storage'
 import { StorageModalContent } from './StorageModalContent'
 import { StorageModalHeader } from './StorageModalHeader'
 import { StorageModalNavigation } from './StorageModalNavigation'
-import { StorageProvider, useStorageStore } from '@/entities/Storage'
 
 // Компонент-обертка для инициализации данных
 const StorageInitializer = ({ isOpen }: { isOpen: boolean }) => {
@@ -27,7 +27,7 @@ export const StorageModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: ()
 	return (
 		<StorageProvider value={{ activeView: 'files' }}>
 			<StorageInitializer isOpen={isOpen} />
-			<Modal isOpen={isOpen} hasOverlay onEsc={onClose} className='h-[80vh] w-[80vw]'>
+			<Modal isOpen={isOpen} hasOverlay onEsc={onClose} className='h-[80vh] w-[80vw]' style={{ zIndex: 9999 }}>
 				<Layout direction='column' className='h-full w-full'>
 					<StorageModalHeader onClose={onClose} />
 					<Layout direction='row' className='h-full w-full overflow-hidden'>

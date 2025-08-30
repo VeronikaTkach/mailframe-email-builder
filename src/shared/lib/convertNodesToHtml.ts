@@ -88,7 +88,7 @@ marked.use({ renderer })
 /** Конвертация Markdown -> HTML c учётом стилизованных ссылок */
 export const markdownToHtml = (markdown: string): string => {
 	const styledMd = replaceStyledLinks(markdown)
-	return marked.parse(styledMd) as string
+	return marked.parse(styledMd, { breaks: true }) as string
 }
 
 const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>): string => {
@@ -493,25 +493,11 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 		case 'MjmlText': {
 			const htmlContent = markdownToHtml(props.text || 'Введите текст...')
 
-			const parsePx = (v?: string) => {
-				if (!v) return 0
-				const m = /^(-?\d+(?:\.\d+)?)px$/i.exec(v.trim())
-				return m ? parseFloat(m[1]) : null
-			}
-
-			const leftPx = parsePx(props.paddingLeft)
-			const paddingLeftComputed =
-				leftPx !== null
-					? `${leftPx + 10}px`
-					: props.paddingLeft
-						? `calc(${props.paddingLeft} + 10px)`
-						: '10px'
-
 			const paddingStyles =
 				`padding-top:${props.paddingTop || '0px'};` +
-				`padding-right:${props.paddingRight || '0px'};` +
+				`padding-right:calc(${props.paddingRight || '0px'} + 10px);` +
 				`padding-bottom:${props.paddingBottom || '0px'};` +
-				`padding-left:${paddingLeftComputed};`
+				`padding-left:calc(${props.paddingLeft || '0px'} + 10px);`
 
 			const containerStyle = `
 				font-size: ${props.fontSize || '14px'};

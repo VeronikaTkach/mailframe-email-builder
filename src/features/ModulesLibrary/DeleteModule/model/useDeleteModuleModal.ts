@@ -1,21 +1,20 @@
 import { useCallback } from 'react'
 
 import { useReusableBlocksStore } from '@/entities/ReusableBlocks'
+import { modals } from '@/shared/lib/modals'
 
-interface UseDeleteModuleModalProps {
-	moduleId: string
-	onClose: () => void
-}
-
-export const useDeleteModuleModal = ({ moduleId, onClose }: UseDeleteModuleModalProps) => {
+export const useDeleteModuleModal = () => {
 	const { removeBlock } = useReusableBlocksStore()
 
-	const handleConfirmDelete = useCallback(() => {
-		removeBlock(moduleId)
-		onClose()
-	}, [removeBlock, moduleId, onClose])
+	const openDeleteModal = useCallback((moduleId: string, moduleName: string) => {
+		modals.openDeleteModal({
+			title: 'Удалить модуль',
+			description: `Удалить модуль «${moduleName}»? Это действие нельзя будет отменить.`,
+			onConfirm: () => removeBlock(moduleId),
+			confirmLabel: 'Удалить',
+			cancelLabel: 'Отмена'
+		})
+	}, [removeBlock])
 
-	return {
-		handleConfirmDelete
-	}
+	return { openDeleteModal }
 }

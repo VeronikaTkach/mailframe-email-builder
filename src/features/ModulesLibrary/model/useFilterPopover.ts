@@ -1,6 +1,7 @@
-import type { FilterItem } from './useModuleSearch'
 import { useReusableBlocksStore } from '@/entities/ReusableBlocks'
 import { type TagResponseDto, useTagsStore } from '@/entities/Tags'
+
+import type { FilterItem } from './constants'
 
 export const useFilterPopover = () => {
 	const {
@@ -51,6 +52,7 @@ export const useFilterPopover = () => {
 				toggleShowSystemBlocks()
 				break
 		}
+		fetchBlocks()
 	}
 
 	const isShowItemActive = (item: FilterItem) => {

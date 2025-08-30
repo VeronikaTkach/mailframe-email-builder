@@ -1,8 +1,10 @@
 import { useFlag } from '@consta/uikit/useFlag'
 import { useCallback, useRef, useState } from 'react'
 
-import type { Module } from './types'
 import { useReusableBlocksStore } from '@/entities/ReusableBlocks'
+import { useDeleteModuleModal } from '../DeleteModule'
+import { useEditModuleModal } from '../EditModule'
+import type { Module } from './types'
 
 interface UseModuleCardProps {
 	module: Module
@@ -11,10 +13,10 @@ interface UseModuleCardProps {
 export const useModuleCard = ({ module }: UseModuleCardProps) => {
 	const [isHovered, { on, off }] = useFlag(false)
 	const { toggleFavoriteBlock } = useReusableBlocksStore()
+	const { openDeleteModal } = useDeleteModuleModal()
+	const { openEditModal } = useEditModuleModal()
 
 	const [isMenuOpen, setIsMenuOpen] = useState(false)
-	const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
-	const [isEditModalOpen, setIsEditModalOpen] = useState(false)
 
 	const menuAnchorRef = useRef<HTMLButtonElement>(null)
 
@@ -29,27 +31,23 @@ export const useModuleCard = ({ module }: UseModuleCardProps) => {
 
 	const handleEditClick = useCallback((e: React.MouseEvent) => {
 		e.stopPropagation()
-		setIsEditModalOpen(true)
 		setIsMenuOpen(false)
-	}, [])
+		openEditModal(module)
+	}, [module, openEditModal])
 
 	const handleDeleteClick = useCallback((e: React.MouseEvent) => {
 		e.stopPropagation()
 		setIsMenuOpen(false)
-		setIsDeleteModalOpen(true)
-	}, [])
+		openDeleteModal(module.id, module.name)
+	}, [module.id, module.name, openDeleteModal])
 
 	return {
 		isHovered,
 		isMenuOpen,
-		isDeleteModalOpen,
-		isEditModalOpen,
 		menuAnchorRef,
 		on,
 		off,
 		setIsMenuOpen,
-		setIsDeleteModalOpen,
-		setIsEditModalOpen,
 		handleFavoriteClick,
 		handleEditClick,
 		handleDeleteClick

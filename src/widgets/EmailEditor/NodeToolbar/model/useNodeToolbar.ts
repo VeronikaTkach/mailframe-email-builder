@@ -2,6 +2,7 @@ import { useEditor, useNode } from '@craftjs/core'
 import type { DragEvent, MouseEvent } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { MjmlBlock } from '@/entities/EditorBlocks'
 import { copyNode, useSaveNodeFeature } from '@/features/NodeActions'
 
 export const useNodeToolbar = () => {
@@ -9,11 +10,13 @@ export const useNodeToolbar = () => {
 		id,
 		dom,
 		isHover,
+		type,
 		connectors: { drag }
 	} = useNode(node => ({
 		id: node.id,
 		dom: node.dom,
-		isHover: node.events.hovered
+		isHover: node.events.hovered,
+		type: node.data.type
 	}))
 
 	const { actions, query } = useEditor()
@@ -30,6 +33,8 @@ export const useNodeToolbar = () => {
 
 	const { saveNode } = useSaveNodeFeature()
 
+	const isMjmlBlock = type === MjmlBlock
+
 	const indicatorRef = useRef<HTMLDivElement>(null)
 	const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 	const [isToolbarVisible, setToolbarVisible] = useState(false)
@@ -38,11 +43,15 @@ export const useNodeToolbar = () => {
 		if (dom) {
 			if ((isActive || isHover || isToolbarVisible) && id !== 'ROOT') {
 				dom.classList.add('component-selected')
+				if (type === MjmlBlock) {
+					dom.classList.add('mjml-block-selected')
+				}
 			} else {
 				dom.classList.remove('component-selected')
+				dom.classList.remove('mjml-block-selected')
 			}
 		}
-	}, [dom, isActive, isHover, id, isToolbarVisible])
+	}, [dom, isActive, isHover, id, isToolbarVisible, type])
 
 	useEffect(() => {
 		if (timerRef.current) clearTimeout(timerRef.current)
@@ -61,13 +70,16 @@ export const useNodeToolbar = () => {
 		timerRef.current = setTimeout(() => setToolbarVisible(false), 200)
 	}
 
-	const getPos = useCallback((domNode: HTMLElement) => {
-		const { top, left, width } = domNode.getBoundingClientRect()
-		return {
-			top: `${top}px`,
-			left: `${left + width + 8}px`
-		}
-	}, [])
+	const getPos = useCallback(
+		(domNode: HTMLElement) => {
+			const { top, left, width, height } = domNode.getBoundingClientRect()
+			return {
+				top: isMjmlBlock ? `${top + height / 2}px` : `${top}px`,
+				left: `${left + width + 8}px`
+			}
+		},
+		[isMjmlBlock]
+	)
 
 	useEffect(() => {
 		if (dom && indicatorRef.current && isToolbarVisible) {
@@ -111,6 +123,7 @@ export const useNodeToolbar = () => {
 		id,
 		deletable,
 		isToolbarVisible,
+		isMjmlBlock,
 		indicatorRef,
 		dragRef,
 		handleToolbarMouseEnter,

@@ -57,7 +57,7 @@ export const MjmlBlock = ({
 			? { marginLeft: 'auto', marginRight: 'auto' }
 			: align === 'right'
 				? { marginLeft: 'auto', marginRight: '0px' }
-				: { marginLeft: '-20px', marginRight: 'auto' }
+				: { marginLeft: '-32px', marginRight: 'auto' }
 
 	const ptNum = toPx(paddingTop ?? (style.paddingTop as string | number | undefined))
 	const pbNum = toPx(paddingBottom ?? (style.paddingBottom as string | number | undefined))
@@ -102,8 +102,8 @@ export const MjmlBlock = ({
 	const basePR = paddingRight ?? (style.paddingRight as string | number | undefined)
 
 	// к базовым паддингам добавляем +20px с каждой стороны (прозрачные области)
-	const resolvedPaddingLeft = addPx(basePL, 20)
-	const resolvedPaddingRight = addPx(basePR, 20)
+	const resolvedPaddingLeft = addPx(basePL, 32)
+	const resolvedPaddingRight = addPx(basePR, 32)
 
 	const outerStyle: React.CSSProperties = {
 		...style,

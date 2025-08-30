@@ -2,20 +2,24 @@ import { IconFunnel } from '@consta/icons/IconFunnel'
 import { Button } from '@consta/uikit/Button'
 import React, { useRef } from 'react'
 
-import { useModuleSearch } from '../../model/useModuleSearch'
-
 import { FilterPopover } from './FilterPopover'
 import { SearchInput } from './SearchInput'
 
 export const ModuleSearch: React.FC = () => {
-	const { isPopoverVisible, localSearch, handleSearchChange, togglePopover, closePopover } =
-		useModuleSearch()
-
+	const [isPopoverVisible, setIsPopoverVisible] = React.useState(false)
 	const anchorRef = useRef<HTMLButtonElement>(null)
+
+	const togglePopover = () => {
+		setIsPopoverVisible(!isPopoverVisible)
+	}
+
+	const closePopover = () => {
+		setIsPopoverVisible(false)
+	}
 
 	return (
 		<div className='flex items-center gap-2 p-2'>
-			<SearchInput value={localSearch} onChange={handleSearchChange} />
+			<SearchInput />
 
 			<Button
 				ref={anchorRef}
