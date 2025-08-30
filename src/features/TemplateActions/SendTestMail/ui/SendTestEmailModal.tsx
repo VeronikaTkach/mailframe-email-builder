@@ -1,10 +1,9 @@
+import ModalShell from '@/shared/lib/modals/ui/ModalShell'
 import { IconClose } from '@consta/icons/IconClose'
 import { Button } from '@consta/uikit/Button'
 import { Layout } from '@consta/uikit/Layout'
-import { Modal } from '@consta/uikit/Modal'
 import { Text } from '@consta/uikit/Text'
 import { useState } from 'react'
-
 import { useSendTestEmail } from '../model/useSendTestEmail'
 
 interface SendTestEmailModalProps {
@@ -63,18 +62,38 @@ export const SendTestEmailModal: React.FC<SendTestEmailModalProps> = ({ isOpen, 
 		onClose()
 	}
 
+	const formId = 'send-test-email-form'
+
+	const footer = (
+		<div className='flex justify-end gap-2'>
+			<Button label='Отмена' view='ghost' onClick={handleClose} disabled={isLoading} />
+			<Button
+				label='Отправить'
+				view='primary'
+				loading={isLoading}
+				onClick={() => {
+					document.getElementById(formId)?.dispatchEvent(
+						new Event('submit', { cancelable: true, bubbles: true })
+					)
+				}}
+			/>
+		</div>
+	)
+
 	return (
-		<Modal isOpen={isOpen} onClickOutside={handleClose} onEsc={handleClose} hasOverlay>
+		<ModalShell
+			isOpen={isOpen}
+			onClose={handleClose}
+			title='Отправить тестовое письмо'
+			containerClassName='w-[500px]'
+			footer={footer}
+		>
 			<Layout
 				as='form'
+				id={formId}
 				onSubmit={handleSubmit}
 				direction='column'
-				className='p-6'
-				style={{ width: '500px' }}
 			>
-				<Text size='xl' weight='bold' className='mb-4'>
-					Отправить тестовое письмо
-				</Text>
 				<div className='mb-4'>
 					<label htmlFor='email-input' className='mb-1 block text-sm font-medium text-gray-700'>
 						Email получателя
@@ -140,12 +159,7 @@ export const SendTestEmailModal: React.FC<SendTestEmailModalProps> = ({ isOpen, 
 						className='mt-2'
 					/>
 				</div>
-
-				<Layout direction='row' className='justify-end gap-2'>
-					<Button label='Отмена' view='ghost' onClick={handleClose} disabled={isLoading} />
-					<Button type='submit' label='Отправить' view='primary' loading={isLoading} />
-				</Layout>
 			</Layout>
-		</Modal>
+		</ModalShell>
 	)
 }

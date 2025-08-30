@@ -1,11 +1,10 @@
-import { useEditor } from '@craftjs/core'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-
-import { extractBlockWithChildren } from '@/shared/lib/blockExtractor'
-import { convertNodesToHtml } from '@/shared/lib/convertNodesToHtml'
-
 import { type CreateBlockDto, useReusableBlocksStore } from '@/entities/ReusableBlocks'
 import { type TagResponseDto, useTagsStore } from '@/entities/Tags'
+import { showCustomToast } from '@/shared/lib'
+import { extractBlockWithChildren } from '@/shared/lib/blockExtractor'
+import { convertNodesToHtml } from '@/shared/lib/convertNodesToHtml'
+import { useEditor } from '@craftjs/core'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 interface UseSaveModuleModalProps {
 	isOpen: boolean
@@ -15,29 +14,20 @@ interface UseSaveModuleModalProps {
 
 export const useSaveModuleModal = ({ isOpen, nodeId, onClose }: UseSaveModuleModalProps) => {
 	const { addBlock } = useReusableBlocksStore()
-	const { tags, fetchTags, addTag } = useTagsStore()
-
+	const { tags: allTags, addTag } = useTagsStore()
 	const { query } = useEditor()
 
 	const [name, setName] = useState('')
-	const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set())
-	const [newTag, setNewTag] = useState('')
-	const [isAddingTag, setIsAddingTag] = useState(false)
+	const [selectedTags, setSelectedTags] = useState<TagResponseDto[] | null>([])
+	const [searchValue, setSearchValue] = useState('')
 	const [saving, setSaving] = useState(false)
 	const [error, setError] = useState<string | null>(null)
 
 	useEffect(() => {
-		if (isOpen) {
-			fetchTags()
-		}
-	}, [isOpen, fetchTags])
-
-	useEffect(() => {
 		if (!isOpen) {
 			setName('')
-			setSelectedTagIds(new Set())
-			setNewTag('')
-			setIsAddingTag(false)
+			setSelectedTags([])
+			setSearchValue('')
 			setError(null)
 			setSaving(false)
 		}
@@ -56,59 +46,41 @@ export const useSaveModuleModal = ({ isOpen, nodeId, onClose }: UseSaveModuleMod
 			return null
 		}
 	}, [isOpen, nodeId, query])
-
-	const usedTags = useMemo(() => {
-		return tags.filter((tag: TagResponseDto) => selectedTagIds.has(tag.id))
-	}, [tags, selectedTagIds])
-
-	const unusedTags = useMemo(() => {
-		return tags.filter((tag: TagResponseDto) => !selectedTagIds.has(tag.id))
-	}, [tags, selectedTagIds])
-
-	const handleToggleTag = useCallback((tagId: string) => {
-		setSelectedTagIds(prev => {
-			const newSet = new Set(prev)
-			if (newSet.has(tagId)) {
-				newSet.delete(tagId)
-			} else {
-				newSet.add(tagId)
+	
+	const handleCreateTag = async (tagName: string) => {
+		const normalizedName = tagName.trim()
+		if (!normalizedName) return
+		const existingTag = allTags.find(t => t.name.toLowerCase() === normalizedName.toLowerCase())
+		if (existingTag) {
+			if (!(selectedTags || []).some(t => t.id === existingTag.id)) {
+				setSelectedTags(prev => [...(prev || []), existingTag])
 			}
-			return newSet
-		})
-	}, [])
-
-	const handleAddNewTag = useCallback(async () => {
-		if (!newTag.trim()) {
-			setIsAddingTag(false)
+			setSearchValue('')
 			return
 		}
 		try {
-			const createdTag = await addTag({ name: newTag.trim() })
-			if (createdTag) {
-				handleToggleTag(createdTag.id)
+			const newTag = await addTag({ name: normalizedName })
+			if (newTag) {
+				setSelectedTags(prev => [...(prev || []), newTag])
+				setSearchValue('')
+				showCustomToast({ title: `Тег "${newTag.name}" создан и добавлен`, type: 'success' })
 			}
 		} catch (e) {
-			console.error('Error creating tag', e)
-		} finally {
-			setNewTag('')
-			setIsAddingTag(false)
+			showCustomToast({ title: 'Ошибка при создании тега', type: 'error' })
 		}
-	}, [addTag, newTag, handleToggleTag])
-
+	}
+	
 	const handleSave = useCallback(async () => {
 		if (!name.trim() || !blockData) return
-
 		setSaving(true)
 		setError(null)
-
 		try {
 			const requestData: CreateBlockDto = {
 				name: name.trim(),
 				content: blockData.nodes,
 				html: blockData.html,
-				tags: usedTags.map((tag: TagResponseDto) => tag.id)
+				tags: (selectedTags || []).map((tag) => tag.id),
 			}
-
 			await addBlock(requestData)
 			onClose()
 		} catch (err) {
@@ -118,21 +90,26 @@ export const useSaveModuleModal = ({ isOpen, nodeId, onClose }: UseSaveModuleMod
 		} finally {
 			setSaving(false)
 		}
-	}, [name, blockData, usedTags, addBlock, onClose])
+	}, [name, blockData, selectedTags, addBlock, onClose])
+
+	const filteredTagItems = useMemo(() => {
+		if (!searchValue) return allTags
+		return allTags.filter(t => t.name.toLowerCase().includes(searchValue.toLowerCase()))
+	}, [allTags, searchValue])
 
 	return {
 		name,
+		setName,
 		saving,
 		error,
-		newTag,
-		isAddingTag,
-		usedTags,
-		unusedTags,
-		setName,
-		setNewTag,
-		setIsAddingTag,
+		tagSelector: {
+			items: filteredTagItems,
+			value: selectedTags,
+			onChange: setSelectedTags,
+			onInput: setSearchValue,
+			onCreate: handleCreateTag,
+			searchValue,
+		},
 		handleSave,
-		handleToggleTag,
-		handleAddNewTag
 	}
 }

@@ -1,5 +1,4 @@
 import { IconDocExport } from '@consta/icons/IconDocExport'
-import { IconDownload } from '@consta/icons/IconDownload'
 import { IconEdit } from '@consta/icons/IconEdit'
 import { IconExit } from '@consta/icons/IconExit'
 import { IconMail } from '@consta/icons/IconMail'
@@ -8,14 +7,14 @@ import { IconTrash } from '@consta/icons/IconTrash'
 export const menuItems = [
 	{
 		id: 'sendTestEmail',
-		label: 'Тестовое письмо',
+		label: 'Отправить тестовое письмо',
 		leftIcon: IconMail
 	},
-	{
-		id: 'export',
-		label: 'Скачать шаблон',
-		leftIcon: IconDownload
-	},
+	// {
+	// 	id: 'export',
+	// 	label: 'Скачать шаблон',
+	// 	leftIcon: IconDownload
+	// },
 	{
 		id: 'rename',
 		label: 'Переименовать шаблон',
@@ -29,6 +28,7 @@ export const menuItems = [
 	{
 		id: 'delete',
 		label: 'Удалить шаблон',
+		status: 'alert' as const,
 		leftIcon: IconTrash
 	},
 	{

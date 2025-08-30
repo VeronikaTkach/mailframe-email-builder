@@ -1,10 +1,11 @@
 import { useLoaderData } from 'react-router-dom'
 
-import { BeforeUnloadHandler, CleanupHandler } from './lib'
-import { EditorView } from './ui/EditorVIew'
 import { EditorTemplateProvider, type TemplateDetailDto } from '@/entities/EditorTemplate'
 import { type GetBlocksResponseDto, ReusableBlocksProvider } from '@/entities/ReusableBlocks'
 import { type GetTagsResponseDto, TagsStoreProvider } from '@/entities/Tags'
+import { ModalRoot } from '@/shared/lib'
+import { BeforeUnloadHandler, CleanupHandler } from './lib'
+import { EditorView } from './ui/EditorVIew'
 
 interface LoaderData {
 	template: TemplateDetailDto
@@ -26,6 +27,7 @@ export const EditorPage = () => {
 						<BeforeUnloadHandler />
 						<CleanupHandler />
 					</div>
+					<ModalRoot />
 				</TagsStoreProvider>
 			</ReusableBlocksProvider>
 		</EditorTemplateProvider>

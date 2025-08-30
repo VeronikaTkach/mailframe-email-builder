@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { toast } from 'sonner'
+
 
 import { type ErrorResponse, handleApiError } from '@/shared/api'
+import { showCustomToast } from '@/shared/lib'
 
 import { uploadFileApi } from '../api/upload.api'
 import type { FileUploadResponse } from '../model/types'
@@ -22,12 +23,12 @@ export const useFileUpload = (): UseFileUploadResult => {
 
 		try {
 			const response = await uploadFileApi({ file })
-			toast.success(`Файл "${file.name}" успешно загружен.`)
+			showCustomToast({title: `Файл "${file.name}" успешно загружен.`, type: 'success'})
 			return response
 		} catch (e) {
 			const errorResponse = handleApiError(e)
 			setError(errorResponse)
-			toast.error(errorResponse.message)
+			showCustomToast({title: errorResponse.message, type: 'error'})
 			return null
 		} finally {
 			setIsLoading(false)

@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { toast } from 'sonner'
-
-import { type SendTestEmailDto, sendTestEmail } from '@/features/TemplateActions/api'
 
 import { useEditorTemplateStore } from '@/entities/EditorTemplate'
+import { type SendTestEmailDto, sendTestEmail } from '@/features/TemplateActions/api'
+import { showCustomToast } from '@/shared/lib'
 
 export const useSendTestEmail = () => {
 	const { template } = useEditorTemplateStore()
@@ -21,12 +20,12 @@ export const useSendTestEmail = () => {
 		try {
 			const result = await sendTestEmail(template.id, data)
 			if (result.success) {
-				toast.success(`Письмо отправлено на указанный адрес: ${data.recipientEmail}`)
+				showCustomToast({title: `Письмо отправлено на указанный адрес: ${data.recipientEmail}`, type: 'success'})
 			} else if (!result.success) {
-				toast.error(result.message)
+				showCustomToast({description: result.message, type: 'error', title: 'Ошибка'})
 			}
 		} catch {
-			toast.error('Произошла ошибка при отправке тестового письма')
+			showCustomToast({title: 'Произошла ошибка при отправке тестового письма', type: 'error'})
 		} finally {
 			setIsLoading(false)
 		}

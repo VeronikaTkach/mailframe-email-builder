@@ -9,6 +9,7 @@
 	--accent: #0078d2;
 	--default: #a6b1b8;
 	--background: #f2f4f4;
+	--green: #4caf50;
 }
 
 /* scrollbar */
@@ -71,6 +72,23 @@
 .component-selected::after {
 	content: ' ';
 	@apply pointer-events-none absolute top-0 left-0 block h-full w-full border border-dashed border-[var(--accent)];
+}
+
+/* Стили для выделения блока */
+.component-selected.mjml-block-selected::after {
+	border-color: var(--green);
+	border-width: 1.5px;
+	border-style: solid;
+	border-radius: 4px;
+}
+
+.mjml-block-toolbar {
+	background-color: var(--green);
+	transform: translateY(-50%);
+}
+
+.mjml-block-toolbar button:hover {
+	background-color: #15803d;
 }
 
 .Text.ListItem.TabsTab_checked:not(.Text.ListItem.TabsTab_disabled) {

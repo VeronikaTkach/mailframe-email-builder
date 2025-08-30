@@ -1,22 +1,36 @@
+import { TextField } from '@consta/uikit/TextField'
+import { useDebounce } from '@consta/uikit/useDebounce'
+import React, { useEffect, useState } from 'react'
+
+import { useReusableBlocksStore } from '@/entities/ReusableBlocks'
 import { IconSearchStroked } from '@consta/icons/IconSearchStroked'
-import { TextField, type TextFieldPropOnChange } from '@consta/uikit/TextField'
-import React from 'react'
 
-interface SearchInputProps {
-	value: string
-	onChange: (value: string | null) => void
-}
+export const SearchInput: React.FC = () => {
+	const { searchQuery, setSearchQuery, fetchBlocks } = useReusableBlocksStore()
+	const [value, setValue] = useState(searchQuery)
 
-export const SearchInput: React.FC<SearchInputProps> = ({ value, onChange }) => {
-	const handleChange: TextFieldPropOnChange = value => {
-		onChange(value)
+	const handleSearchChange = (newValue: string) => {
+		setSearchQuery(newValue)
+		fetchBlocks()
 	}
+
+	const debouncedOnSearchChange = useDebounce(handleSearchChange, 400)
+
+	useEffect(() => {
+		debouncedOnSearchChange(value)
+	}, [value, debouncedOnSearchChange])
+
+	useEffect(() => {
+		if (searchQuery !== value) {
+			setValue(searchQuery)
+		}
+	}, [searchQuery])
 
 	return (
 		<TextField
-			placeholder='Поиск'
+			placeholder='Поиск по названию'
 			value={value}
-			onChange={handleChange}
+			onChange={val => setValue(val || '')}
 			className='flex-grow'
 			size='s'
 			leftSide={IconSearchStroked}

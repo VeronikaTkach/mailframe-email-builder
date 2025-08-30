@@ -39,7 +39,7 @@ function replaceStyledLinks(md: string): string {
 // 2. Конвертируем маркдаун в html
 export const markdownToHtml = (markdown: string): string => {
 	const patched = replaceStyledLinks(markdown)
-	return marked.parse(patched) as string
+	return marked.parse(patched, { breaks: true }) as string
 }
 
 // Вставляет шаблон Markdown в текст на позиции курсора

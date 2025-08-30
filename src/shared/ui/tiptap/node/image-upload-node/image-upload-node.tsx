@@ -4,8 +4,8 @@ import { Loader } from '@consta/uikit/Loader'
 import type { NodeViewProps } from '@tiptap/react'
 import { NodeViewWrapper } from '@tiptap/react'
 import * as React from 'react'
-import { toast } from 'sonner'
 
+import { showCustomToast } from '@/shared/lib'
 import { useFileUpload } from '@/shared/lib/UploadFile'
 import { isValidPosition } from '@/shared/lib/tiptap'
 import '@/shared/ui/tiptap/node/image-upload-node/image-upload-node.scss'
@@ -154,7 +154,7 @@ export const ImageUploadNode: React.FC<NodeViewProps> = props => {
 		}
 
 		if (file.size > maxSize) {
-			toast.error(`Файл не может быть больше ${maxSize / 1024 / 1024}мб`)
+			showCustomToast({description: `Файл не может быть больше ${maxSize / 1024 / 1024}мб`, type: 'error', title: 'Ошибка'})
 			return
 		}
 

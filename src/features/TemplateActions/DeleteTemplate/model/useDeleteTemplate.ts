@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { toast } from 'sonner'
-
-import { deleteTemplate } from '@/features/TemplateActions/api'
 
 import { useEditorTemplateStore } from '@/entities/EditorTemplate'
+import { deleteTemplate } from '@/features/TemplateActions/api'
+import { showCustomToast } from '@/shared/lib'
 
 export const useDeleteTemplate = () => {
 	const { template } = useEditorTemplateStore()
@@ -11,7 +10,7 @@ export const useDeleteTemplate = () => {
 
 	const handleDelete = async () => {
 		if (!template?.id) {
-			toast.error('ID шаблона не найден.')
+			showCustomToast({description: 'ID шаблона не найден.', type: 'error', title: 'Ошибка'})
 			return
 		}
 
@@ -19,10 +18,10 @@ export const useDeleteTemplate = () => {
 
 		try {
 			await deleteTemplate(template.id)
-			toast.success('Шаблон успешно удален!')
+			showCustomToast({title: 'Шаблон успешно удален!', type: 'success'})
 			window.location.href = '/templates'
 		} catch {
-			toast.error('Произошла ошибка при удалении шаблона.')
+			showCustomToast({description: 'Произошла ошибка при удалении шаблона.', type: 'error', title: 'Ошибка'})
 		} finally {
 			setIsLoading(false)
 		}

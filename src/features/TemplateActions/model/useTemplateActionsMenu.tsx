@@ -35,11 +35,7 @@ export const useTemplateActionsMenu = () => {
 		openModal: openDuplicate,
 		closeModal: closeDuplicate
 	} = useDuplicateTemplateModal()
-	const {
-		isModalOpen: isDeleteOpen,
-		openModal: openDelete,
-		closeModal: closeDelete
-	} = useDeleteTemplateModal()
+	const { openModal: openDelete } = useDeleteTemplateModal()
 
 	const closeMenu = useCallback(() => setIsMenuOpen(false), [])
 	const toggleMenu = useCallback((e: React.MouseEvent) => {
@@ -121,15 +117,6 @@ export const useTemplateActionsMenu = () => {
 			),
 		[]
 	)
-	const DeleteTemplateModal = useMemo(
-		() =>
-			React.lazy(() =>
-				import('../DeleteTemplate/ui/DeleteTemplateModal').then(m => ({
-					default: m.DeleteTemplateModal
-				}))
-			),
-		[]
-	)
 
 	const LazyModals: React.FC = useCallback(() => {
 		return (
@@ -138,7 +125,6 @@ export const useTemplateActionsMenu = () => {
 				<SendTestEmailModal isOpen={isSendTestOpen} onClose={closeSendTest} />
 				<ExportTemplateModal isOpen={isExportOpen} onClose={closeExport} />
 				<DuplicateTemplateModal isOpen={isDuplicateOpen} onClose={closeDuplicate} />
-				<DeleteTemplateModal isOpen={isDeleteOpen} onClose={closeDelete} />
 			</Suspense>
 		)
 	}, [
@@ -146,7 +132,6 @@ export const useTemplateActionsMenu = () => {
 		SendTestEmailModal,
 		ExportTemplateModal,
 		DuplicateTemplateModal,
-		DeleteTemplateModal,
 		isRenameOpen,
 		closeRename,
 		isSendTestOpen,
@@ -155,8 +140,6 @@ export const useTemplateActionsMenu = () => {
 		closeExport,
 		isDuplicateOpen,
 		closeDuplicate,
-		isDeleteOpen,
-		closeDelete
 	])
 
 	return {

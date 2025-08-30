@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { toast } from 'sonner'
 
 import { useStorageStore } from '@/entities/Storage'
-
+import { showCustomToast } from '@/shared/lib'
 export const useUploadFiles = () => {
 	const [isModalOpen, setIsModalOpen] = useState(false)
 	const [loading, setLoading] = useState(false)
@@ -85,15 +84,15 @@ export const useUploadFiles = () => {
 			// Показываем результаты загрузки
 			if (successfulUploads.length > 0) {
 				if (successfulUploads.length === 1) {
-					toast.success(`Файл ${successfulUploads[0]} успешно загружен`)
+					showCustomToast({title: `Файл ${successfulUploads[0]} успешно загружен`, type: 'success', })
 				} else {
-					toast.success(`Загружено ${successfulUploads.length} файлов`)
+					showCustomToast({title: `Загружено ${successfulUploads.length} файлов`, type: 'success'})
 				}
 			}
 
 			if (failedUploads.length > 0) {
 				failedUploads.forEach(error => {
-					toast.error(`${error}`)
+					showCustomToast({description: `${error}`, type: 'error', title: 'Ошибка'})
 				})
 				setFiles([])
 				return false
@@ -105,7 +104,7 @@ export const useUploadFiles = () => {
 		} catch (error) {
 			const errorMessage =
 				error instanceof Error ? error.message : 'Произошла ошибка при загрузке файлов'
-			toast.error(errorMessage)
+			showCustomToast({description: errorMessage, type: 'error', title: 'Ошибка'})
 			setFiles([])
 			return false
 		} finally {
