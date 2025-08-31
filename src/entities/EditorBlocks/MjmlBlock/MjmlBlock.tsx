@@ -122,7 +122,7 @@ export const MjmlBlock = ({
 
 	const innerStyle: React.CSSProperties = {
 		width: '100%',
-		minHeight: 0,
+		minHeight: minHeightPx,
 		boxSizing: 'border-box',
 		background: background ?? (style.background as string) ?? 'transparent',
 		paddingTop: paddingTop ?? (style.paddingTop as string) ?? '0px',
