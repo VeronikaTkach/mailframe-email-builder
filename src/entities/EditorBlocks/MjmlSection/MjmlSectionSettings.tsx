@@ -59,9 +59,9 @@ export const MjmlSectionSettings: React.FC = () => {
 
 	const gap = props.gap ?? 20
 	const paddingTop = props.paddingTop ?? '20px'
-	const paddingRight = props.paddingRight ?? '20px'
+	const paddingRight = props.paddingRight ?? '0px'
 	const paddingBottom = props.paddingBottom ?? '20px'
-	const paddingLeft = props.paddingLeft ?? '20px'
+	const paddingLeft = props.paddingLeft ?? '0px'
 	const borderRadius = props.borderRadius ?? '0px'
 	const containersBackground = props.containersBackground ?? 'transparent'
 	// const hasBgImage = !!props.hasBgImage
