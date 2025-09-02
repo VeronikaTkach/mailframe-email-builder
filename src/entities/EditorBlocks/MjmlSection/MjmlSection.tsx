@@ -5,13 +5,15 @@ import { MjmlBlock } from '../MjmlBlock'
 import type { MjmlSectionProps } from './MjmlSection.types'
 import { MjmlSectionSettings } from './MjmlSectionSettings'
 
+const PROTRUSION = 32
+
 export const MjmlSection = ({
 	children,
 	gap = 20,
 	paddingTop = '20px',
-	paddingRight = '20px',
+	paddingRight = '0px',
 	paddingBottom = '20px',
-	paddingLeft = '20px',
+	paddingLeft = '0px',
 	containersBackground = 'transparent',
 	borderRadius = '0px',
 	hasBgImage = false,
@@ -24,31 +26,51 @@ export const MjmlSection = ({
 		connectors: { connect }
 	} = useNode()
 
+	const BLOCK_SIDE_PAD = 32
+	const effectiveGap = Math.max(0, Number(gap) - BLOCK_SIDE_PAD)
+
 	return (
+		// ВНЕШНЯЯ ОБЁРТКА — расширяет секцию за края канваса за счёт content-box padding
 		<div
 			ref={ref => {
 				if (ref) connect(ref)
 			}}
 			style={{
 				margin: '10px 0',
-				display: 'flex',
-				alignItems: 'flex-start',
-				gap: `${gap}px`,
 				minHeight: 0,
-				paddingTop,
-				paddingRight,
-				paddingBottom,
-				paddingLeft,
-				boxSizing: 'border-box',
-				borderRadius,
-				background: containersBackground,
-				backgroundImage: hasBgImage && bgImageUrl ? `url(${bgImageUrl})` : undefined,
-				backgroundSize: bgSize,
-				backgroundRepeat: bgRepeat,
-				backgroundPosition: bgPosition
+				paddingTop: '0px',
+				paddingRight: `${PROTRUSION}px`,
+				paddingBottom: '0px',
+				paddingLeft: `${PROTRUSION}px`,
+				marginLeft: `-${PROTRUSION}px`,
+				boxSizing: 'content-box',
+				background: 'transparent',
+				width: '100%'
 			}}
 		>
-			{children}
+			{/* ВНУТРЕННЯЯ «ЦВЕТНАЯ» ОБЁРТКА — собственно секция */}
+			<div
+				style={{
+					display: 'flex',
+					alignItems: 'flex-start',
+					gap: `${effectiveGap}px`,
+					minHeight: 0,
+					paddingTop,
+					paddingRight,
+					paddingBottom,
+					paddingLeft,
+					marginRight: `-${PROTRUSION}px`,
+					boxSizing: 'border-box',
+					borderRadius,
+					background: containersBackground,
+					backgroundImage: hasBgImage && bgImageUrl ? `url(${bgImageUrl})` : undefined,
+					backgroundSize: bgSize,
+					backgroundRepeat: bgRepeat,
+					backgroundPosition: bgPosition
+				}}
+			>
+				{children}
+			</div>
 		</div>
 	)
 }
@@ -57,9 +79,9 @@ MjmlSection.craft = {
 	props: {
 		gap: 20,
 		paddingTop: '20px',
-		paddingRight: '20px',
+		paddingRight: '0px',
 		paddingBottom: '20px',
-		paddingLeft: '20px',
+		paddingLeft: '0px',
 		containersBackground: 'transparent',
 		borderRadius: '0px',
 		hasBgImage: false,

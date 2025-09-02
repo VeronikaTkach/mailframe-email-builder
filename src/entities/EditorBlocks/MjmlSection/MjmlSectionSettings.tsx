@@ -1,7 +1,6 @@
 import { IconAdd } from '@consta/icons/IconAdd'
 import { IconTrash } from '@consta/icons/IconTrash'
 import { Button } from '@consta/uikit/Button'
-// import { Switch } from '@consta/uikit/Switch'
 import { Text } from '@consta/uikit/Text'
 import { Element, type Node, useEditor, useNode } from '@craftjs/core'
 import React from 'react'
@@ -52,6 +51,8 @@ export const MjmlSectionSettings: React.FC = () => {
 	}))
 	const { actions, query } = useEditor()
 
+	const bootstrappedRef = React.useRef(false)
+
 	const maxCols = 4
 	const minCols = 1
 	const canAdd = childNodes.length < maxCols
@@ -59,9 +60,9 @@ export const MjmlSectionSettings: React.FC = () => {
 
 	const gap = props.gap ?? 20
 	const paddingTop = props.paddingTop ?? '20px'
-	const paddingRight = props.paddingRight ?? '20px'
+	const paddingRight = props.paddingRight ?? '0px'
 	const paddingBottom = props.paddingBottom ?? '20px'
-	const paddingLeft = props.paddingLeft ?? '20px'
+	const paddingLeft = props.paddingLeft ?? '0px'
 	const borderRadius = props.borderRadius ?? '0px'
 	const containersBackground = props.containersBackground ?? 'transparent'
 	// const hasBgImage = !!props.hasBgImage
@@ -86,6 +87,26 @@ export const MjmlSectionSettings: React.FC = () => {
 		},
 		[query]
 	)
+
+	React.useEffect(() => {
+		if (bootstrappedRef.current) return
+
+		const ids = childNodes.map(String)
+		if (ids.length === 0) return
+
+		// ширина считается «не заданной», если:
+		// - значение undefined/null ИЛИ
+		// - значение 100%, но колонок больше одной (дефолт MjmlBlock)
+		const widths = ids.map(id => readPercent(id))
+		const allUnset = ids.length > 1 && widths.every(v => v == null || v === 100)
+
+		if (allUnset) {
+			redistributeEven(ids)
+		}
+
+		bootstrappedRef.current = true
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [childNodes])
 
 	/** Текущая ширина колонки в px (из % относительно доступной ширины) */
 	const getChildWidthPx = (childId: string): number => {
