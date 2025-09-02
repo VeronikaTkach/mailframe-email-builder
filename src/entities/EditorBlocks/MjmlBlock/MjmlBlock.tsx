@@ -13,7 +13,7 @@ const toPx = (v?: string | number): number => {
 	return m ? Math.max(0, Math.round(parseFloat(m[1]))) : 0
 }
 
-// добавление паддингов для меню
+// добавление паддингов для меню/выпирающих областей
 const addPx = (value?: string | number, addPxVal: number = 10): string => {
 	if (value == null || value === '') return `${addPxVal}px`
 	if (typeof value === 'number') return `${Math.max(0, Math.round(value + addPxVal))}px`
@@ -25,6 +25,8 @@ const addPx = (value?: string | number, addPxVal: number = 10): string => {
 	}
 	return `calc(${s} + ${addPxVal}px)`
 }
+
+const PROTRUSION_DEFAULT = 32
 
 export const MjmlBlock = ({
 	children,
@@ -38,6 +40,9 @@ export const MjmlBlock = ({
 	paddingBottom,
 	paddingLeft,
 	borderRadius,
+	// новые пропсы:
+	protrude = true,
+	protrudePx: protrudePxProp = PROTRUSION_DEFAULT,
 	...rest
 }: MjmlBlockProps) => {
 	const {
@@ -50,14 +55,17 @@ export const MjmlBlock = ({
 	const [autoMinHeight, setAutoMinHeight] = useState<number>(40)
 
 	const widthPct = clamp(widthPercent ?? 100, 0, 100)
+	const protrudePx = Math.max(0, Math.round(Number(protrudePxProp) || 0))
 
-	// ваша логика выравнивания (с учётом отрицательного отступа слева для left)
+	// логика выравнивания (отрицательный левый отступ только при protrude)
 	const alignMargins: Pick<React.CSSProperties, 'marginLeft' | 'marginRight'> =
 		align === 'center'
 			? { marginLeft: 'auto', marginRight: 'auto' }
 			: align === 'right'
 				? { marginLeft: 'auto', marginRight: '0px' }
-				: { marginLeft: '-32px', marginRight: 'auto' }
+				: protrude
+					? { marginLeft: `-${protrudePx}px`, marginRight: 'auto' }
+					: { marginLeft: '0px', marginRight: 'auto' }
 
 	const ptNum = toPx(paddingTop ?? (style.paddingTop as string | number | undefined))
 	const pbNum = toPx(paddingBottom ?? (style.paddingBottom as string | number | undefined))
@@ -101,9 +109,9 @@ export const MjmlBlock = ({
 	const basePL = paddingLeft ?? (style.paddingLeft as string | number | undefined)
 	const basePR = paddingRight ?? (style.paddingRight as string | number | undefined)
 
-	// к базовым паддингам добавляем +20px с каждой стороны (прозрачные области)
-	const resolvedPaddingLeft = addPx(basePL, 32)
-	const resolvedPaddingRight = addPx(basePR, 32)
+	// если protrude включён — прибавляем «выпирающие» прозрачные области; иначе оставляем как есть
+	const resolvedPaddingLeft = protrude ? addPx(basePL, protrudePx) : (basePL ?? '0px')
+	const resolvedPaddingRight = protrude ? addPx(basePR, protrudePx) : (basePR ?? '0px')
 
 	const outerStyle: React.CSSProperties = {
 		...style,
@@ -116,7 +124,8 @@ export const MjmlBlock = ({
 		paddingRight: resolvedPaddingRight,
 		paddingBottom: '0px',
 		paddingLeft: resolvedPaddingLeft,
-		boxSizing: 'content-box',
+		// content-box нужен только для «выпирания» за канвас
+		boxSizing: protrude ? 'content-box' : 'border-box',
 		borderRadius: borderRadius ?? (style.borderRadius as string) ?? '0px'
 	}
 
@@ -169,6 +178,8 @@ MjmlBlock.craft = {
 		paddingRight: '0px',
 		paddingBottom: '0px',
 		paddingLeft: '0px',
+		protrude: true,
+		protrudePx: 32,
 		style: {}
 	},
 	name: 'Блок',
