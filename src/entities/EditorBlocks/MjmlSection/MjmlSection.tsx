@@ -1,5 +1,4 @@
-import { type Node, useEditor, useNode } from '@craftjs/core'
-import React from 'react'
+import { type Node, useNode } from '@craftjs/core'
 
 import { MjmlBlock } from '../MjmlBlock'
 
@@ -24,28 +23,11 @@ export const MjmlSection = ({
 	bgPosition = 'center'
 }: MjmlSectionProps) => {
 	const {
-		connectors: { connect },
-		id,
-		childNodes
-	} = useNode(node => ({
-		id: node.id,
-		childNodes: node.data.nodes || []
-	}))
-	const { actions } = useEditor()
+		connectors: { connect }
+	} = useNode()
 
-	React.useEffect(() => {
-		childNodes.forEach((cid: string) => {
-			actions.setProp(String(cid), (p: any) => {
-				if (p.protrude !== false || p.protrudePx !== 0) {
-					p.protrude = false
-					p.protrudePx = 0
-				}
-			})
-		})
-	}, [childNodes, actions])
-
-	const BLOCK_SIDE_PAD = 32
-	const effectiveGap = Math.max(0, Number(gap) - BLOCK_SIDE_PAD)
+	// никакой компенсации: используем gap "как есть"
+	const effectiveGap = Number(gap)
 
 	return (
 		// ВНЕШНЯЯ ОБЁРТКА — расширяет секцию за края канваса за счёт content-box padding
