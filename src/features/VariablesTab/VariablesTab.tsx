@@ -17,6 +17,7 @@ import {
 	isValidToken,
 	normalizeTokenInput
 } from '@/features/VariablesTab/model/utils'
+
 import { cn } from '@/shared/lib'
 
 export interface IVarsTabProps {
@@ -255,18 +256,60 @@ export const VariablesTab: React.FC<IVarsTabProps> = ({
 				})}
 			</div>
 
-			<div className='mt-1 space-y-1'>
-				<Text as='p' size='s' view='secondary'>
-					Вставьте в тексте <b>{'{{переменная}}'}</b>. В рассылке она заменится на указанное поле
-					контакта.
+			<div className='mt-1 space-y-4'>
+				{/* Основные правила */}
+				<ol className='list-decimal space-y-2 pl-5 text-[14px] text-gray-500'>
+					<li>
+						<Text as='p' size='s' view='secondary' className='leading-relaxed'>
+							Укажите переменные в фигурных скобках <code>{'{{…}}'}</code>.
+						</Text>
+					</li>
+					<li>
+						<Text as='p' size='s' view='secondary' className='leading-relaxed'>
+							Назовите переменную (например: <code>{'{{userName}}'}</code>).
+						</Text>
+					</li>
+					<li>
+						<Text as='p' size='s' view='secondary' className='leading-relaxed'>
+							При отправке письма система автоматически подставит данные из базы.
+						</Text>
+					</li>
+					<li>
+						<Text as='p' size='s' view='secondary' className='leading-relaxed'>
+							Если данных нет, будет использован текст по умолчанию (например: «Уважаемый клиент»).
+						</Text>
+					</li>
+				</ol>
+
+				<Text as='p' size='s' view='secondary' weight='bold' className='mt-1'>
+					Примеры:
 				</Text>
-				<Text as='p' size='xs' view='secondary' className='text-gray-500'>
-					Разрешены: латинские буквы, цифры и <code>_</code>. Примеры: {'{{userName}}'},{' '}
-					{'{{order_number}}'}. Значение <i>default</i> используется, если данных контакта нет.
-				</Text>
-				<Text as='p' size='xs' view='secondary' className='text-gray-500'>
-					Специальный плейсхолдер <code>{'{{unsubscribe_url}}'}</code> подставляется автоматически
-					на этапе отправки.
+
+				<ol className='list-decimal space-y-2 pl-5 text-[14px] text-gray-500'>
+					<li>
+						<Text as='p' size='s' view='secondary' className='leading-relaxed'>
+							Здравствуйте, <code>{'{{userName}}'}</code>! <span className='mx-1'>→</span>
+							<span className='italic'>«Здравствуйте, Иван!»</span>
+						</Text>
+					</li>
+					<li>
+						<Text as='p' size='s' view='secondary' className='leading-relaxed'>
+							Ваш заказ № <code>{'{{order_number}}'}</code> готов <span className='mx-1'>→</span>
+							<span className='italic'>«ваш заказ № 12345 готов»</span>
+						</Text>
+					</li>
+					<li>
+						<Text as='p' size='s' view='secondary' className='leading-relaxed'>
+							Добро пожаловать в <code>{'{{city}}'}</code> <span className='mx-1'>→</span>
+							<span className='italic'>«Добро пожаловать в Москву»</span>
+						</Text>
+					</li>
+				</ol>
+
+				{/* Обновлённая часть про отписку */}
+				<Text as='p' size='s' view='secondary' className='leading-relaxed'>
+					<b>Обратите внимание:</b> для ссылки на отписку в шаблон вставьте текст, включите для него
+					«ссылку» и в поле URL укажите <code>{'{{unsubscribe_url}}'}</code>.
 				</Text>
 			</div>
 		</div>
