@@ -5,7 +5,7 @@ import { MjmlBlock } from '../MjmlBlock'
 import type { MjmlSectionProps } from './MjmlSection.types'
 import { MjmlSectionSettings } from './MjmlSectionSettings'
 
-const PROTRUSION = 32 // «выпирающие» прозрачные поля слева/справа
+const PROTRUSION = 32
 
 export const MjmlSection = ({
 	children,
@@ -26,9 +26,8 @@ export const MjmlSection = ({
 		connectors: { connect }
 	} = useNode()
 
-	// если нужно «съесть» служебные 32px у соседних блоков в визуальном зазоре — раскомментируй следующую строку
-	// const effectiveGap = Math.max(0, Number(gap) - PROTRUSION)
-	const effectiveGap = Number(gap)
+	const BLOCK_SIDE_PAD = 32
+	const effectiveGap = Math.max(0, Number(gap) - BLOCK_SIDE_PAD)
 
 	return (
 		// ВНЕШНЯЯ ОБЁРТКА — расширяет секцию за края канваса за счёт content-box padding
@@ -44,7 +43,7 @@ export const MjmlSection = ({
 				paddingBottom: '0px',
 				paddingLeft: `${PROTRUSION}px`,
 				marginLeft: `-${PROTRUSION}px`,
-				boxSizing: 'content-box', // padding добавляет ширину (выпирание на 32+32)
+				boxSizing: 'content-box',
 				background: 'transparent',
 				width: '100%'
 			}}
@@ -56,12 +55,10 @@ export const MjmlSection = ({
 					alignItems: 'flex-start',
 					gap: `${effectiveGap}px`,
 					minHeight: 0,
-					// пользовательские вертикальные/горизонтальные паддинги секции
 					paddingTop,
 					paddingRight,
 					paddingBottom,
 					paddingLeft,
-					// компенсируем по 32px «служебного» паддинга у крайних блоков
 					marginRight: `-${PROTRUSION}px`,
 					boxSizing: 'border-box',
 					borderRadius,
