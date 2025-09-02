@@ -59,7 +59,6 @@ export const MjmlSection = ({
 					paddingRight,
 					paddingBottom,
 					paddingLeft,
-					marginRight: `-${PROTRUSION}px`,
 					boxSizing: 'border-box',
 					borderRadius,
 					background: containersBackground,
