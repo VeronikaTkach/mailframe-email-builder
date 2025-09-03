@@ -6,10 +6,10 @@ import { Text } from '@consta/uikit/Text'
 import { useEditor } from '@craftjs/core'
 import React, { useState } from 'react'
 
-import { useEditorTemplateStore } from '@/entities/EditorTemplate'
 import { copyNode } from '@/features/NodeActions'
 import { useStorageModalProvider } from '@/features/Storage'
 import { VariablesTab } from '@/features/VariablesTab'
+
 import { cn, formatFileSize } from '@/shared/lib'
 
 import { CanvasSettingsPanel } from '../../Canvas'
@@ -17,6 +17,7 @@ import { PROPERTIES_PANEL_TABS } from '../model/constants'
 import type { PropertiesPanelTab } from '../model/types'
 
 import { PropertiesPanelTabs } from './PropertiesPanetTabs'
+import { useEditorTemplateStore } from '@/entities/EditorTemplate'
 
 // Универсальная функция для получения имени компонента
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -60,7 +61,7 @@ export const PropertiesPanel: React.FC = () => {
 
 	// Передаем selectFile только в настройки для MjmlImage
 	const propsToPass =
-		selected?.name === 'Картинка'
+		selected?.name === 'Картинка' || selected?.name === 'Блок'
 			? { startFileSelection: selectFile, formatFileSize }
 			: selected?.name === 'Соцсети'
 				? { startFileSelection: selectFile }

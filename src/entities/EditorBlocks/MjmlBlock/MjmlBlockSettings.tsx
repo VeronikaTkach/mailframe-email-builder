@@ -2,15 +2,25 @@ import { Text } from '@consta/uikit/Text'
 import { useNode } from '@craftjs/core'
 import React from 'react'
 
-import { AlignButtons, PaddingsControl, StepperField } from '@/shared/ui'
-import { BackgroundControl } from '@/shared/ui/BackgroundControl'
-import { RadiusField } from '@/shared/ui/RadiusField'
+import type { SelectedFileData } from '@/shared/types'
+import {
+	AlignButtons,
+	BackgroundControl,
+	BgImageControl,
+	PaddingsControl,
+	RadiusField,
+	StepperField
+} from '@/shared/ui'
 
 import { ALIGN_OPTIONS } from '../constants.editor'
 
 import type { MjmlBlockProps } from './MjmlBlock.types'
 
-export const MjmlBlockSettings: React.FC = () => {
+type BlockSettingsProps = {
+	startFileSelection?: (cb: (file: SelectedFileData) => void) => void
+}
+
+export const MjmlBlockSettings: React.FC<BlockSettingsProps> = ({ startFileSelection }) => {
 	const {
 		actions: { setProp },
 		background = 'transparent',
@@ -21,7 +31,9 @@ export const MjmlBlockSettings: React.FC = () => {
 		paddingRight = '0px',
 		paddingBottom = '0px',
 		paddingLeft = '0px',
-		borderRadius = '0px'
+		borderRadius = '0px',
+		hasBgImage = false,
+		bgImageUrl = null
 	} = useNode<MjmlBlockProps>(node => ({
 		background: node.data.props.background,
 		widthPercent: node.data.props.widthPercent,
@@ -31,7 +43,9 @@ export const MjmlBlockSettings: React.FC = () => {
 		paddingRight: node.data.props.paddingRight,
 		paddingBottom: node.data.props.paddingBottom,
 		paddingLeft: node.data.props.paddingLeft,
-		borderRadius: node.data.props.borderRadius
+		borderRadius: node.data.props.borderRadius,
+		hasBgImage: node.data.props.hasBgImage,
+		bgImageUrl: node.data.props.bgImageUrl
 	}))
 
 	const handleWidthPercentChange = (n: number) => {
@@ -79,6 +93,25 @@ export const MjmlBlockSettings: React.FC = () => {
 		if (e.key === 'Enter') handleHeightBlur()
 	}
 
+	const handleToggleBg = (checked: boolean) => {
+		setProp((p: MjmlBlockProps) => {
+			p.hasBgImage = checked
+			if (!checked) p.bgImageUrl = null
+		})
+	}
+	const handleChangeBgUrl = (url: string) => {
+		setProp((p: MjmlBlockProps) => {
+			p.hasBgImage = true
+			p.bgImageUrl = url
+		})
+	}
+	const handleResetBg = () => {
+		setProp((p: MjmlBlockProps) => {
+			p.hasBgImage = false
+			p.bgImageUrl = null
+		})
+	}
+
 	return (
 		<div className='flex flex-col gap-6'>
 			{/* Фон блока */}
@@ -90,6 +123,17 @@ export const MjmlBlockSettings: React.FC = () => {
 					})
 				}
 			/>
+
+			{/* Фоновое изображение */}
+			<BgImageControl
+				hasBgImage={hasBgImage}
+				bgImageUrl={bgImageUrl}
+				onToggle={handleToggleBg}
+				onChangeUrl={handleChangeBgUrl}
+				onReset={handleResetBg}
+				startFileSelection={startFileSelection}
+			/>
+
 			{/* Ширина блока (в процентах) */}
 			<div className='flex items-center justify-between'>
 				<div>
