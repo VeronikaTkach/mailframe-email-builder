@@ -564,8 +564,10 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			const radius = props.borderRadius || '3px'
 			const text = props.text || 'Click me'
 			const url = props.url || '#'
-			const minW = props.width && props.width !== 'auto' ? `width:${props.width};` : ''
-			const h = props.height ? `height:${props.height}; line-height:${props.height};` : ''
+			const widthCss = props.width && props.width !== 'auto' ? `width:${props.width};` : ''
+			const hasFixedH = props.height && props.height !== 'auto'
+			const lineHCss = hasFixedH ? `line-height:${props.height};` : ''
+			const padCss = hasFixedH ? 'padding:0 16px;' : 'padding:10px 16px;'
 
 			return `
 				<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
@@ -575,7 +577,11 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 								<tr>
 									<td bgcolor="${bg}" style="border-radius:${radius};">
 										<a href="${url}" target="_blank" rel="noopener noreferrer"
-											style="display:inline-block; ${minW} ${h} padding:10px 16px; background:${bg}; color:${color}; text-decoration:none; border-radius:${radius}; text-align: center; font-family:Verdana, sans-serif; font-size:16px;">
+											style="display:inline-block; ${widthCss} ${lineHCss} ${padCss}
+															background:${bg}; color:${color}; text-decoration:none;
+															border-radius:${radius}; text-align:center;
+															font-family:Verdana, sans-serif; font-size:16px;
+															mso-line-height-rule:exactly;">
 											${text}
 										</a>
 									</td>
