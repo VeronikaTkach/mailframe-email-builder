@@ -22,6 +22,8 @@ import {
 // Пропсы дочернего блока
 interface MjmlBlockProps {
 	widthPercent?: number
+	protrude?: boolean
+	protrudePx?: number
 }
 
 interface ContainerNodeProps {
@@ -110,7 +112,7 @@ export const MjmlSectionSettings: React.FC = () => {
 
 	React.useEffect(() => {
 		childNodes.forEach(cid => {
-			actions.setProp(String(cid), (p: any) => {
+			actions.setProp(String(cid), (p: MjmlBlockProps) => {
 				if (p.protrude !== false || p.protrudePx !== 0) {
 					p.protrude = false
 					p.protrudePx = 0
