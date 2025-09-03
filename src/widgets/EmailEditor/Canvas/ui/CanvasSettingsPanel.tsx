@@ -1,13 +1,9 @@
-import { Switch } from '@consta/uikit/Switch'
 import { Text } from '@consta/uikit/Text'
 import { type Node, type NodeId, useEditor } from '@craftjs/core'
 import React, { useEffect, useState } from 'react'
 
-import { useFileUpload } from '@/shared/lib'
-import { startFileSelectionHelper } from '@/shared/lib/startFileSelectionHelper'
 import type { SelectedFileData } from '@/shared/types'
-import { ImagePreviewWithActions, ImageUpload, PaddingsControl, StepperField } from '@/shared/ui'
-import { BackgroundControl } from '@/shared/ui/BackgroundControl'
+import { BackgroundControl, BgImageControl, PaddingsControl, StepperField } from '@/shared/ui'
 
 const MIN_WIDTH = 320
 const MAX_WIDTH = 600
@@ -36,8 +32,6 @@ export const CanvasSettingsPanel: React.FC<CanvasSettingsPanelProps> = ({ startF
 	})
 
 	const [widthInput, setWidthInput] = useState('600')
-	const [showImageUpload, setShowImageUpload] = useState(false)
-	const { upload, isLoading } = useFileUpload()
 
 	const { actions } = useEditor()
 	const props: ContainerProps = rootNode?.data?.props || {}
@@ -92,43 +86,15 @@ export const CanvasSettingsPanel: React.FC<CanvasSettingsPanelProps> = ({ startF
 		})
 	}
 
-	const handleSetHasBgImage = (checked: boolean) => {
+	const handleToggleBg = (checked: boolean) => {
 		if (checked) updateProps({ hasBgImage: true })
 		else updateProps({ hasBgImage: false, bgImage: null, bgImageUrl: null })
 	}
-
-	const handleBgImageChange = async (file: File) => {
-		const uploadedFile = await upload(file)
-		if (uploadedFile) {
-			updateProps({
-				bgImageUrl: uploadedFile.url,
-				hasBgImage: true,
-				bgImage: null
-			})
-			setShowImageUpload(false)
-		}
+	const handleChangeBgUrl = (url: string) => {
+		updateProps({ bgImageUrl: url, hasBgImage: true, bgImage: null })
 	}
-
-	const handleSelectFromLibrary = () => {
-		startFileSelectionHelper(startFileSelection, file => {
-			updateProps({
-				bgImageUrl: file.url,
-				hasBgImage: true,
-				bgImage: null
-			})
-			setShowImageUpload(false)
-		})
-	}
-
-	const handleResetBgImage = () => {
+	const handleResetBg = () => {
 		updateProps({ hasBgImage: false, bgImage: null, bgImageUrl: null })
-		setShowImageUpload(false)
-	}
-
-	const formatFileSize = (bytes: number) => {
-		if (bytes < 1024) return bytes + ' B'
-		else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB'
-		else return (bytes / 1048576).toFixed(1) + ' MB'
 	}
 
 	if (!rootNode) return <div>Canvas не найден</div>
@@ -139,47 +105,15 @@ export const CanvasSettingsPanel: React.FC<CanvasSettingsPanelProps> = ({ startF
 			<BackgroundControl value={background} onChange={handleSetBackground} />
 
 			{/* Фоновое изображение */}
-			<div>
-				<div className='flex items-center justify-between'>
-					<Text size='s' view='primary' weight='light'>
-						Фоновое изображение
-					</Text>
-					<Switch
-						checked={hasBgImage}
-						onChange={e => {
-							handleSetHasBgImage(e.target.checked)
-							if (e.target.checked) {
-								if (!bgImage && !bgImageUrl) setShowImageUpload(true)
-							} else {
-								setShowImageUpload(false)
-							}
-						}}
-						size='m'
-						view='primary'
-					/>
-				</div>
-
-				{hasBgImage && (bgImageUrl || bgImage) && !showImageUpload ? (
-					<div className='mt-3'>
-						<ImagePreviewWithActions
-							src={bgImageUrl || (bgImage instanceof File ? URL.createObjectURL(bgImage) : '')}
-							alt='Фоновое изображение'
-							onReplace={() => setShowImageUpload(true)}
-							onDelete={handleResetBgImage}
-							fileDetails={bgImage ? { name: bgImage.name, size: bgImage.size } : undefined}
-							formatFileSize={formatFileSize}
-						/>
-					</div>
-				) : hasBgImage && showImageUpload ? (
-					<div className='mt-3'>
-						<ImageUpload
-							onFileSelect={handleBgImageChange}
-							onLibrarySelect={handleSelectFromLibrary}
-							isLoading={isLoading}
-						/>
-					</div>
-				) : null}
-			</div>
+			<BgImageControl
+				hasBgImage={hasBgImage}
+				bgImageUrl={bgImageUrl}
+				bgImageFile={bgImage ?? undefined}
+				onToggle={handleToggleBg}
+				onChangeUrl={handleChangeBgUrl}
+				onReset={handleResetBg}
+				startFileSelection={startFileSelection}
+			/>
 
 			{/* Ширина письма */}
 			<div>

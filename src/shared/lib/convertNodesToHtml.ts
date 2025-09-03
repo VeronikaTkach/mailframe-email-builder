@@ -598,24 +598,44 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			const pb = props.paddingBottom || '0px'
 			const pl = props.paddingLeft || '0px'
 
+			const hasBgImage = !!props.hasBgImage
+			const bgUrl = props.bgImageUrl
+			const bgRepeat = props.bgRepeat || 'no-repeat'
+			const bgSize = props.bgSize || 'cover'
+			const bgPosition = props.bgPosition || 'center'
+
+			// фон-картинка на ВНУТРЕННИЙ DIV, как в канвасе
+			const bgLayerCss =
+				hasBgImage && bgUrl
+					? `background-image:url('${escapeAttr(bgUrl)}');background-repeat:${bgRepeat};background-size:${bgSize};background-position:${bgPosition};`
+					: ''
+
 			const MIN_H = 40
 			const rawHeight = props.height
 			const explicitNum = rawHeight && rawHeight !== 'auto' ? parseInt(String(rawHeight), 10) : NaN
 			const hasExplicit = Number.isFinite(explicitNum)
 			const minH = hasExplicit ? Math.max(explicitNum as number, MIN_H) : MIN_H
 
+			const spacer =
+				childrenHtml.trim().length === 0
+					? `<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="1" height="${minH}" style="display:block;" alt="" />`
+					: ''
+
+			const innerTable = `
+    <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse; border-radius:${br};">
+      <tr>
+        <td valign="top"
+            style="vertical-align:top; padding:${pt} ${pr} ${pb} ${pl}; box-sizing:border-box; border-radius:${br}; background-color:${bg};">
+          <div style="min-height:${minH}px; border-radius:${br}; overflow:hidden; ${bgLayerCss}">
+            ${spacer}${childrenHtml}
+          </div>
+        </td>
+      </tr>
+    </table>
+  `
+
 			if (isInsideSection) {
-				return `
-      <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"
-             style="border-collapse:collapse; background:${bg}; border-radius:${br};">
-        <tr>
-          <td valign="top"
-              style="vertical-align:top; padding:${pt} ${pr} ${pb} ${pl}; box-sizing:border-box; border-radius:${br};">
-            <div style="min-height:${minH}px; border-radius:${br}; overflow:hidden;">${childrenHtml}</div>
-          </td>
-        </tr>
-      </table>
-    `
+				return innerTable
 			}
 
 			const rawPct = props.widthPercent
@@ -626,8 +646,8 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			const alignExt: 'left' | 'center' | 'right' =
 				props.align === 'center' ? 'center' : props.align === 'right' ? 'right' : 'left'
 
-			let leftSpacer = 0
-			let rightSpacer = 0
+			let leftSpacer = 0,
+				rightSpacer = 0
 			if (pct < 100) {
 				if (alignExt === 'left') {
 					leftSpacer = 0
@@ -647,25 +667,16 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 					: ''
 
 			const contentTd = `
-				<td width="${pct}%" valign="top" style="vertical-align:top; width:${pct}%;">
-					<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"
-								style="border-collapse:collapse; background:${bg}; border-radius:${br};">
-						<tr>
-							<td valign="top"
-									style="vertical-align:top; padding:${pt} ${pr} ${pb} ${pl}; box-sizing:border-box; border-radius:${br};">
-								<div style="min-height:${minH}px; border-radius:${br}; overflow:hidden;">${childrenHtml}</div>
-							</td>
-						</tr>
-					</table>
-				</td>
-			`
+    <td width="${pct}%" valign="top" style="vertical-align:top; width:${pct}%;">
+      ${innerTable}
+    </td>
+  `
 
-			const row = `${spacerTd(leftSpacer)}${contentTd}${spacerTd(rightSpacer)}`
 			return `
-				<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
-					<tr>${row}</tr>
-				</table>
-			`
+    <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+      <tr>${spacerTd(leftSpacer)}${contentTd}${spacerTd(rightSpacer)}</tr>
+    </table>
+  `
 		}
 
 		default:

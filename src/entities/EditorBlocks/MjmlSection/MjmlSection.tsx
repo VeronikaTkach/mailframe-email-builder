@@ -26,8 +26,8 @@ export const MjmlSection = ({
 		connectors: { connect }
 	} = useNode()
 
-	const BLOCK_SIDE_PAD = 32
-	const effectiveGap = Math.max(0, Number(gap) - BLOCK_SIDE_PAD)
+	// никакой компенсации: используем gap "как есть"
+	const effectiveGap = Number(gap)
 
 	return (
 		// ВНЕШНЯЯ ОБЁРТКА — расширяет секцию за края канваса за счёт content-box padding
@@ -59,7 +59,6 @@ export const MjmlSection = ({
 					paddingRight,
 					paddingBottom,
 					paddingLeft,
-					marginRight: `-${PROTRUSION}px`,
 					boxSizing: 'border-box',
 					borderRadius,
 					background: containersBackground,

@@ -12,4 +12,16 @@ export interface MjmlBlockProps {
 	paddingBottom?: string
 	paddingLeft?: string
 	borderRadius?: string
+
+	/** Фоновое изображение */
+	hasBgImage?: boolean
+	bgImageUrl?: string | null
+	bgSize?: string
+	bgRepeat?: string
+	bgPosition?: string
+
+	/** Включить «выпирающие» прозрачные боковые поля (по умолчанию true) */
+	protrude?: boolean
+	/** Размер этих полей, px (по умолчанию 32) */
+	protrudePx?: number
 }
