@@ -127,6 +127,8 @@ export const ComponentItem: React.FC<ComponentItemProps> = ({
 		)
 	}
 
+	const DRAG_ICON_PX = 16
+
 	return (
 		<div
 			ref={(ref: HTMLDivElement | null) => {
@@ -135,7 +137,7 @@ export const ComponentItem: React.FC<ComponentItemProps> = ({
 				if (!el) return
 				connectors.create(ref, buildFinalElement(el))
 			}}
-			className='group relative flex h-27 w-27 cursor-pointer flex-col items-center justify-between rounded-xl border border-gray-200 bg-white p-2 transition hover:shadow'
+			className='group relative flex h-27 w-27 cursor-pointer flex-col items-center justify-between rounded-xl border border-gray-200 bg-white p-2 text-[14px] transition hover:shadow'
 			onClick={onClick}
 			title={title}
 		>
@@ -148,7 +150,17 @@ export const ComponentItem: React.FC<ComponentItemProps> = ({
 				</Text>
 			</div>
 			<div className='flex justify-center pb-2'>
-				<IconDraggable size='s' className='rotate-90 transform text-gray-300' />
+				<span
+					className='inline-flex shrink-0 items-center justify-center'
+					style={{ width: DRAG_ICON_PX, height: DRAG_ICON_PX, lineHeight: 0 }}
+				>
+					<IconDraggable
+						size='s'
+						className='rotate-90 transform text-gray-300'
+						style={{ width: DRAG_ICON_PX, height: DRAG_ICON_PX, fontSize: DRAG_ICON_PX }}
+						aria-hidden
+					/>
+				</span>
 			</div>
 		</div>
 	)
