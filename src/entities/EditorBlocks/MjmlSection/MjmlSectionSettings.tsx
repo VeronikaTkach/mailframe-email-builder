@@ -158,12 +158,12 @@ export const MjmlSectionSettings: React.FC = () => {
 
 	/** Равномерно распределить ширины */
 	const redistributeEven = (ids: string[]) => {
-		const each = Math.floor(100 / Math.max(1, ids.length))
-		const lastRemainder = 100 - each * (ids.length - 1)
-		ids.forEach((cid, i) =>
+		if (!ids.length) return
+		const each = 100 / ids.length
+		const eachPct = Number(each.toFixed(4))
+		ids.forEach(cid =>
 			actions.setProp(cid, (p: unknown) => {
-				const props = p as MjmlBlockProps
-				props.widthPercent = i === ids.length - 1 ? lastRemainder : each
+				;(p as MjmlBlockProps).widthPercent = eachPct
 			})
 		)
 	}

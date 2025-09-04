@@ -228,36 +228,31 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 			const allAre100 = definedIdx.length === N && definedIdx.every(i => raw[i] === 100)
 			const radiusStyle = props.borderRadius ? `border-radius:${props.borderRadius};` : ''
 
+			const toPct = (v: number) => Math.max(0, Number(v.toFixed(3)))
+
 			const pcts: number[] = new Array(N).fill(0)
 
 			if (definedIdx.length === 0 || allAre100) {
-				const each = Math.floor(100 / Math.max(1, N))
-				for (let i = 0; i < N - 1; i++) pcts[i] = each
-				pcts[N - 1] = 100 - each * (N - 1)
+				const each = 100 / Math.max(1, N)
+				for (let i = 0; i < N; i++) pcts[i] = toPct(each)
 			} else {
 				const sumDef = definedIdx.reduce((s, i) => s + (raw[i] as number), 0)
+
 				if (!Number.isFinite(sumDef) || sumDef <= 0) {
-					const each = Math.floor(100 / Math.max(1, N))
-					for (let i = 0; i < N - 1; i++) pcts[i] = each
-					pcts[N - 1] = 100 - each * (N - 1)
+					const each = 100 / Math.max(1, N)
+					for (let i = 0; i < N; i++) pcts[i] = toPct(each)
 				} else {
 					let used = 0
-					for (let k = 0; k < definedIdx.length - 1; k++) {
-						const i = definedIdx[k]
-						const v = Math.max(0, Math.round(((raw[i] as number) / sumDef) * 100))
-						pcts[i] = v
-						used += v
+					for (const i of definedIdx) {
+						const v = ((raw[i] as number) / sumDef) * 100
+						pcts[i] = toPct(v)
+						used += pcts[i]
 					}
-					const lastDefined = definedIdx[definedIdx.length - 1]
-					pcts[lastDefined] = Math.max(0, 100 - used)
-
 					const undefinedIdx = cols.map((_, i) => i).filter(i => !definedIdx.includes(i))
-					const remain = Math.max(0, 100 - pcts.reduce((a, b) => a + b, 0))
+					const remain = Math.max(0, 100 - used)
 					if (undefinedIdx.length > 0) {
-						const eachU = Math.floor(remain / undefinedIdx.length)
-						undefinedIdx.forEach((i, k) => {
-							pcts[i] = k === undefinedIdx.length - 1 ? remain - eachU * k : eachU
-						})
+						const eachU = remain / undefinedIdx.length
+						for (const i of undefinedIdx) pcts[i] = toPct(eachU)
 					}
 				}
 			}
@@ -493,64 +488,57 @@ const convertNodeToHtml = (nodeId: NodeId, nodes: Record<NodeId, SerializedNode>
 		case 'MjmlText': {
 			const htmlContent = markdownToHtml(props.text || 'Введите текст...')
 
-			const paddingStyles =
-				`padding-top:${props.paddingTop || '0px'};` +
-				`padding-right:calc(${props.paddingRight || '0px'} + 10px);` +
-				`padding-bottom:${props.paddingBottom || '0px'};` +
-				`padding-left:calc(${props.paddingLeft || '0px'} + 10px);`
-
-			const containerStyle = `
-				font-size: ${props.fontSize || '14px'};
-				font-family: ${props.fontFamily || 'Arial'};
-				font-weight: ${props.fontWeight || 'normal'};
-				font-style: ${props.fontStyle || 'normal'};
-				text-decoration: ${props.textDecoration || 'none'};
-				text-align: ${props.textAlign || 'left'};
-				line-height: ${props.lineHeight || '1.5'};
-				color: ${props.color || '#33363C'};
-				${paddingStyles}
-				text-transform: ${props.textTransform || 'none'};
-				background-color: ${props.backgroundColor || 'transparent'};
-				border-radius: ${props.borderRadius || '0px'};
-				letter-spacing: ${props.letterSpacing || 'normal'};
+			const pt = props.paddingTop || '0px'
+			const pr = props.paddingRight || '0px'
+			const pb = props.paddingBottom || '0px'
+			const pl = props.paddingLeft || '0px'
+			const bg = props.backgroundColor || 'transparent'
+			const radius = props.borderRadius || '0px'
+			const align = props.textAlign || 'left'
+			const textStyle = `
+				font-size:${props.fontSize || '14px'};
+				font-family:${props.fontFamily || 'Arial'};
+				font-weight:${props.fontWeight || 'normal'};
+				font-style:${props.fontStyle || 'normal'};
+				text-decoration:${props.textDecoration || 'none'};
+				text-align:${align};
+				line-height:${props.lineHeight || '1.5'};
+				color:${props.color || '#33363C'};
+				text-transform:${props.textTransform || 'none'};
+				letter-spacing:${props.letterSpacing || 'normal'};
 			`.replace(/\s+/g, ' ')
 
 			const additionalStyles = `
 				<style>
-					.mjml-text-container p {
-						margin: 0 0;
-					}
+					.mjml-text-container p { margin: 0 0; padding-left: 10px }
 					.mjml-text-container h1, .mjml-text-container h2, .mjml-text-container h3, .mjml-text-container h4 {
-						margin-top: 15px;
-						margin-bottom: 10px;
+						margin-top: 15px; margin-bottom: 10px;
 					}
 					.mjml-text-container code {
-						background-color: #f5f5f5;
-						padding: 2px 4px;
-						border-radius: 3px;
-						font-family: monospace;
+						background-color:#f5f5f5; padding:2px 4px; border-radius:3px; font-family:monospace;
 					}
 					.mjml-text-container pre {
-						background-color: #f5f5f5;
-						padding: 10px;
-						border-radius: 3px;
-						overflow-x: auto;
+						background-color:#f5f5f5; padding:10px; border-radius:3px; overflow-x:auto;
 					}
 					.mjml-text-container blockquote {
-						border-left: 4px solid #ddd;
-						padding-left: 15px;
-						margin-left: 0;
-						margin-right: 0;
-						font-style: italic;
+						border-left:4px solid #ddd; padding-left:15px; margin-left:0; margin-right:0; font-style:italic;
 					}
-					.mjml-text-container a {
-						color: inherit;
-						text-decoration: inherit;
-					}
+					.mjml-text-container a { color: inherit; text-decoration: inherit; }
 				</style>
 			`
 
-			return `${additionalStyles}<div class="mjml-text-container" style="${containerStyle}">${htmlContent}</div>`
+			return `
+				${additionalStyles}
+				<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
+					<tr>
+						<td align="${align}" style="padding:${pt} ${pr} ${pb} ${pl}; background:${bg}; border-radius:${radius};">
+							<div class="mjml-text-container" style="${textStyle}">
+								${htmlContent}
+							</div>
+						</td>
+					</tr>
+				</table>
+			`
 		}
 
 		case 'MjmlButton': {
