@@ -3,6 +3,7 @@ import { TextField } from '@consta/uikit/TextField'
 import { useNode } from '@craftjs/core'
 import React from 'react'
 
+import { BackgroundControl, ColorControl } from '@/shared/ui'
 import { AlignButtons } from '@/shared/ui/AlignButtons/AlignButtons'
 import { PaddingsControl } from '@/shared/ui/PaddingControl'
 import { RadiusField } from '@/shared/ui/RadiusField'
@@ -59,51 +60,33 @@ export const MjmlButtonSettings: React.FC = () => {
 			</div>
 
 			{/* Цвет текста */}
-			<div className='flex items-center justify-between'>
-				<CUIText size='s' weight='light' className='w-[100px] truncate text-gray-500'>
-					Цвет текста
-				</CUIText>
-				<div className='flex items-center gap-2 rounded-lg bg-[#F3F5F7] px-3 py-2'>
-					<input
-						type='color'
-						value={props.color || '#ffffff'}
-						onChange={e => setProp((p: MjmlButtonProps) => (p.color = e.target.value))}
-						className='h-6 w-6 rounded border-none bg-transparent p-0'
-					/>
-					<input
-						type='text'
-						readOnly
-						value={props.color || '#ffffff'}
-						className='w-20 border-none bg-transparent text-sm font-light text-[#23272F] focus:outline-none'
-					/>
-				</div>
-			</div>
+			<ColorControl
+				label='Цвет текста'
+				value={props.color || '#ffffff'}
+				fallback='#ffffff'
+				onChange={val =>
+					setProp((p: MjmlButtonProps) => {
+						p.color = val
+					})
+				}
+			/>
 
 			{/* Цвет фона */}
-			<div className='flex items-center justify-between'>
-				<CUIText size='s' weight='light' className='w-[80px] truncate text-gray-500'>
-					Цвет фона
-				</CUIText>
-				<div className='flex items-center gap-2 rounded-lg bg-[#F3F5F7] px-3 py-2'>
-					<input
-						type='color'
-						value={props.backgroundColor || '#007bff'}
-						onChange={e => setProp((p: MjmlButtonProps) => (p.backgroundColor = e.target.value))}
-						className='h-6 w-6 rounded border-none bg-transparent p-0'
-					/>
-					<input
-						type='text'
-						readOnly
-						value={props.backgroundColor || '#007bff'}
-						className='w-20 border-none bg-transparent text-sm font-light text-[#23272F] focus:outline-none'
-					/>
-				</div>
-			</div>
+			<BackgroundControl
+				value={props.backgroundColor || '#007bff'}
+				onChange={val =>
+					setProp((p: MjmlButtonProps) => {
+						p.backgroundColor = val
+					})
+				}
+				label='Цвет фона'
+				transparentLabel='Прозрачный фон'
+				defaultColor='#007bff'
+			/>
 
 			{/* Скругление углов */}
 			<RadiusField
 				value={props.borderRadius}
-				// если для кнопки не нужна поддержка 'auto', выключаем:
 				allowAuto={false}
 				onChange={next =>
 					setProp((p: MjmlButtonProps) => {

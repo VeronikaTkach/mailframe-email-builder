@@ -4,7 +4,7 @@ import { Text as CUIText } from '@consta/uikit/Text'
 import { useNode } from '@craftjs/core'
 import React from 'react'
 
-import { PaddingsControl, StepperField } from '@/shared/ui'
+import { ColorControl, PaddingsControl, StepperField } from '@/shared/ui'
 
 import { ALIGN_OPTIONS_TEXT } from '../constants.editor'
 
@@ -198,29 +198,16 @@ export const MjmlTextSettings: React.FC = () => {
 			/>
 
 			{/* Цвет текста */}
-			<div className='flex items-center justify-between'>
-				<CUIText size='s' weight='light' className='mb-1 text-gray-500'>
-					Цвет текста
-				</CUIText>
-				<div className='flex items-center gap-2 rounded-lg bg-[#F3F5F7] px-3 py-2'>
-					<input
-						type='color'
-						value={props.color || '#ffffff'}
-						onChange={e =>
-							setProp((p: { color: string }) => {
-								p.color = e.target.value
-							})
-						}
-						className='h-6 w-6 rounded border-none bg-transparent p-0'
-					/>
-					<input
-						type='text'
-						readOnly
-						value={props.color || '#ffffff'}
-						className='w-17.5 border-none bg-transparent text-sm font-light text-[#23272F] focus:outline-none'
-					/>
-				</div>
-			</div>
+			<ColorControl
+				label='Цвет текста'
+				value={props.color}
+				fallback='#33363C'
+				onChange={val =>
+					setProp((p: { color: string }) => {
+						p.color = val
+					})
+				}
+			/>
 			{/* Внешние отступы */}
 			<PaddingsControl
 				value={{
