@@ -31,7 +31,6 @@ export const BackgroundControl: React.FC<BackgroundControlProps> = ({
 	// Синхронизация при внешних изменениях
 	React.useEffect(() => {
 		if (value === 'transparent') {
-			// показываем последний выбранный цвет в инпуте
 			setTextValue(lastColor || defaultColor)
 		} else {
 			setLastColor(value)
@@ -43,7 +42,7 @@ export const BackgroundControl: React.FC<BackgroundControlProps> = ({
 	const applyHexIfValid = (hex: string) => {
 		if (isHex6(hex)) {
 			setLastColor(hex)
-			onChange(hex) // если был transparent — автоматически выключится
+			onChange(hex)
 			return true
 		}
 		return false
@@ -51,12 +50,10 @@ export const BackgroundControl: React.FC<BackgroundControlProps> = ({
 
 	const handleTextChange = (hex: string) => {
 		setTextValue(hex)
-		// применяем на лету при валидном значении
 		applyHexIfValid(hex)
 	}
 
 	const handleTextBlur = () => {
-		// если оставили невалидное — откатим к актуальному значению
 		if (!isHex6(textValue)) {
 			const fallback = value === 'transparent' ? lastColor || defaultColor : value
 			setTextValue(fallback)
