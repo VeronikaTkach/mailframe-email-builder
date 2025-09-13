@@ -1,19 +1,26 @@
-# craftjs-mjml-email-editor
+## Mailframe — фронтенд редактора email-шаблонов
 
-To install dependencies:
+Кодовая база для создания и редактирования шаблонов email-рассылок с помощью библиотеки Craft.js (фронтенд-часть проекта Mailframe).
 
-```bash
-bun install
+Стек:
+
+- Vite
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- Consta UI
+- Craft.js (@craftjs/core)
+
+### Быстрый старт
+
+Требования: Node 22+, установленный Bun.
+
 ```
+### Установка зависимостей
+bun install
 
-To run:
-
-```bash
+### Запуск в режиме разработки
 bun run dev
 ```
 
-отправить тестовое письмо
-Скачать шаблон
-Переименовать ?
-скопировать\дублировать шаблон
-Удалить шаблон
+Откройте адрес из консоли (http://localhost:5173)
